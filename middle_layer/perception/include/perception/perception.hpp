@@ -71,6 +71,10 @@ struct StopLine {
     int id = 0;
     Kind kind = red_light;
     double s = 0.0;  // along the route [m]
+    // A stop sign: where along the route its trigger area's centre is [m]. A stop counts (Bench2Drive's
+    // RunningStopTest) only with the car's centre within 4 m of it: route 18 stood 4.4 m off, 2 m short of `s`, was
+    // released and drove on, a stop infraction. -INF: not known.
+    double at = -INF;
 };
 
 // A lane of the junction ahead that merges with the route (it ends in the lane the route leaves the junction by) or

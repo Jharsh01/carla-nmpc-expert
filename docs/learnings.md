@@ -501,6 +501,30 @@ whenever a run, a test or a dead end teaches something not obvious from the code
   stopping" so it did not brake at the limit), 18 (ran a stop sign on a "cross: clear"), 114 (a stop gate 5.9 m ahead
   never cleared at a green light; gate source not logged), 80 (ControlLoss debris treated as blockers, waited to go
   round). Video time != sim time: frames are fewer than ticks; sim t = video t * run length / video length.
+- **Routes 114 and 18 from the sweep fixed (22 Nov, new machine: RTX 5070 Ti, SimLingo on PyTorch 2.7).** One run each.
+  - **114 (green light, 0 %) was wheels wound to full lock at a red light, then the watchdog.** The route starts
+    half a metre short of a red light; the scenario turns it green only when the car reaches its trigger point,
+    about 4-5 m past the stop line, so the car must wait for the light's own cycle (green came at 5 s and at 14.6 s in
+    two runs). Each plan crept the half metre to the line (1.2 m/s, at rest again by 1 s), so `at_rest` was false
+    on one tick in four, and on those the wheels turned for the left turn ahead, rate-limited, to 0.91 rad in 6 s.
+    At green no plan got off the line (0.2 m per plan). Now at rest with a red or amber light within `LIGHT_NEAR`
+    (8 m) the wheels stay as they are too: 100 %, wheels under 0.16 rad while waiting (r114_atlight). The first
+    try, any plan under 1 m/s at 1 s, broke route 4: its creep forward to peek past the works needs its steering
+    (27 %, wheels frozen at 0.2-0.5 rad, regress_stopfix). `--max-stopped 30` fails route 114 whenever the light
+    takes longer than 30 s; Bench2Drive's own limit is 180 s (AgentBlockedTest, under 0.1 m/s).
+  - **18 (stop infraction, 80 %): a stop counts only with the car's centre within 4 m of the sign's trigger
+    area's centre** (RunningStopTest: PROXIMITY_THRESHOLD, the car's own waypoint). The car stopped 4.4 m off, 2 m
+    short of our line; our rule (front within 4 m of the line) released it and it drove on. `StopLine.at` is now the
+    trigger centre along the route (map.py), and a sign is held only with the car's centre within
+    `stop_sign_reach` (3 m) of it; without `at`, the old rule. 100 % (r18_stopreach): stopped at 4.4 m, crept on,
+    stopped at 1.8 m, went.
+  - Regression (one run each, before the at-light narrowing, which only holds less): 0, 1, 6, 8, 9, 13, 25, 26,
+    29, 193 at 100 %; route 4 at 100 % again after it. **Route 10 at 60 % (collision) with and without these
+    changes** on this machine (100 % in the sweep): not yet known whether it is the new SimLingo environment or
+    run-to-run spread. The plan flips between merge and cross every 0.2 s while inching forward, as on route 210.
+  - `build/` was older than b012cdd (no `Scene.v_traffic`: every NMPC run crashed on its first tick); rebuild after
+    pulling. ctest's urban.scenarios has 13 failing rows on b012cdd as well (pedestrian_behind_van, parked_car_wait,
+    tight_turn_*). `pkill -f "carla-rpc-port=2000[0-9]"` in a shell command matches that shell itself.
 - **Seven untried types, one route each (15 Nov, final code).** 100 %: route 2 HazardAtSideLane, 79 HardBreakRoute, 14
   OppositeVehicleTakingPriority, 122 DynamicObjectCrossing, 25 VanillaSignalizedTurnEncounterRedLight. Route 103
   (SignalizedJunctionLeftTurn) 26.9 %: away at green at 12.2 s, 10 m/s and still straight 17 m on, a new crosser

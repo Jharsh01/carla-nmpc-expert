@@ -230,8 +230,9 @@ PYBIND11_MODULE(expertctl, m) {
         .value("amber_light", ex::StopLine::amber_light)
         .value("stop_sign", ex::StopLine::stop_sign)
         .value("route_end", ex::StopLine::route_end);
-    stop.def(py::init([](int id, ex::StopLine::Kind kind, double s) { return ex::StopLine{id, kind, s}; }),
-             py::arg("id"), py::arg("kind"), py::arg("s"))
+    stop.def(py::init([](int id, ex::StopLine::Kind kind, double s, double at) { return ex::StopLine{id, kind, s, at}; }),
+             py::arg("id"), py::arg("kind"), py::arg("s"), py::arg("at") = -ex::INF)
+        .def_readwrite("at", &ex::StopLine::at)
         .def_readwrite("id", &ex::StopLine::id)
         .def_readwrite("kind", &ex::StopLine::kind)
         .def_readwrite("s", &ex::StopLine::s);
@@ -285,7 +286,7 @@ PYBIND11_MODULE(expertctl, m) {
     bopt.def(py::init<>());
 #define BFIELD(name) bopt.def_readwrite(#name, &BOpt::name)
     BFIELD(pool); BFIELD(look_ahead); BFIELD(gate_margin); BFIELD(gate_buffer); BFIELD(blocker_range); BFIELD(blocker_overlap); BFIELD(static_margin);
-    BFIELD(oncoming_gap); BFIELD(lane_gap); BFIELD(merge_time); BFIELD(pass_progress); BFIELD(stop_hold); BFIELD(dilemma_decel); BFIELD(hysteresis); BFIELD(w_out_of_lane);
+    BFIELD(oncoming_gap); BFIELD(lane_gap); BFIELD(merge_time); BFIELD(pass_progress); BFIELD(stop_hold); BFIELD(stop_sign_reach); BFIELD(dilemma_decel); BFIELD(hysteresis); BFIELD(w_out_of_lane);
     BFIELD(pass_penalty); BFIELD(slack_ok);
     BFIELD(overtake_over_limit); BFIELD(peek_back); BFIELD(peek_run); BFIELD(peek_over); BFIELD(peek_min_gap); BFIELD(peek_rear_gap); BFIELD(peek_speed); BFIELD(merge_gap); BFIELD(merge_lead_gap); BFIELD(merge_lag); BFIELD(merge_run_up); BFIELD(merge_a_lat); BFIELD(merge_chaser_brake); BFIELD(ignore_mergers); BFIELD(cross_buffer); BFIELD(cross_forecast); BFIELD(cross_speed_max); BFIELD(cross_wait_margin); BFIELD(cross_slow_speed); BFIELD(cross_slow_horizon); BFIELD(cross_side); BFIELD(junction_slack); BFIELD(junction_cut);
 #undef BFIELD

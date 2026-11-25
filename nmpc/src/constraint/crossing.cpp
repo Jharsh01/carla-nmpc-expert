@@ -85,10 +85,21 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
         const Actor& a = *tr->actor;
         Way w{&x, {}};
         const double until = tr->speed < opt.cross_slow_speed ? opt.cross_slow_horizon : INF;
+        // PDM-Lite's growth of a moving car's box with how far ahead it is forecast (autopilot.py
+        // predict_other_actors_bounding_boxes: length x max(1.2, 1.5 t/2 s), width x max(1.0, 1.3 t/2 s) above 1 m/s).
+        // The fixed THEIR_END/THEIR_SIDE alone were under PDM-Lite's from 0.8 s on, and with cross_buffer 0 a gap
+        // judged on them left no room for the plan trailing its drive (pdmgap: route 10 at 60 %, struck by a car 1.3 s
+        // out it was judged to clear; route 103 the same).
+        const bool moving = tr->speed >= 1.0;
         for (size_t i = 0; i < tr->t.size() && i < a.t.size(); ++i)
-            if (tr->t[i] <= until && std::fabs(tr->e[i]) - tr->ext_e[i] < reach && tr->s[i] + tr->ext_s[i] + opt.gate_margin > p.rear0)
+            if (tr->t[i] <= until && std::fabs(tr->e[i]) - tr->ext_e[i] < reach && tr->s[i] + tr->ext_s[i] + opt.gate_margin > p.rear0) {
+                const double fx = moving ? std::max(1.2, 1.5 * tr->t[i] / 2.0) : 1.0;
+                const double fy = moving ? std::max(1.0, 1.3 * tr->t[i] / 2.0) : 1.0;
+                const double hl = std::max(0.5 * a.length + THEIR_END, fx * 0.5 * a.length);
+                const double hw = std::max(0.5 * a.width + THEIR_SIDE, fy * 0.5 * a.width);
                 w.spots.push_back({tr->t[i], tr->s[i] - tr->ext_s[i] - opt.gate_margin, tr->s[i] + tr->ext_s[i] + opt.gate_margin,
-                                   tr->s[i], Box{a.x[i], a.y[i], 0.5 * a.length + THEIR_END, 0.5 * a.width + THEIR_SIDE, a.psi[i]}});
+                                   tr->s[i], Box{a.x[i], a.y[i], hl, hw, a.psi[i]}});
+            }
         if (!w.spots.empty()) ways.push_back(std::move(w));
     }
     if (ways.empty()) return;
@@ -183,6 +194,7 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
     std::vector<std::string> why;
     // set off already on this gap: the window counted from then (at least CROSS_MIN_WINDOW on, for what is near)
     constexpr double CROSS_MIN_WINDOW = 0.5;
+    static const bool CROSS_FRESH = std::getenv("CROSS_SETOFF_WINDOW") == nullptr;  // the old window, to compare
     const bool set_off = going && cs.cross_go_t >= 0.0;
     double window = opt.cross_forecast;
     auto judge = [&](const std::vector<double>& front, double t_go) {
@@ -219,8 +231,13 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
     std::sort(holds.begin(), holds.end());
     double t_hold = -1.0;
     for (double h : holds) {
-        window = set_off && h <= 0.0 ? std::max(CROSS_MIN_WINDOW, opt.cross_forecast - (sc.t - cs.cross_go_t))
-                                     : opt.cross_forecast;
+        // Every plan judges the next cross_forecast afresh, as PDM-Lite does each tick. (Counted from the set-off, at
+        // least CROSS_MIN_WINDOW, as before 22 Nov, a car whose crossing was over 2 s off at the set-off was never
+        // judged: route 103, pdmgap r103_turn1, 1.4 s after setting off the window was 0.6 s, the oncoming car due
+        // across the turn at 1.25-2.5 s overlapped the judged drive at 1.75 s and was not looked at; it hit the ego.)
+        window = CROSS_FRESH || !(set_off && h <= 0.0)
+                     ? opt.cross_forecast
+                     : std::max(CROSS_MIN_WINDOW, opt.cross_forecast - (sc.t - cs.cross_go_t));
         if (judge(drive_from(h), h)) {
             t_hold = h;
             break;
@@ -246,6 +263,17 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
         return;
     }
     const std::vector<double> front = drive_from(t_hold);
+    if (std::getenv("CROSS_DEBUG") != nullptr)  // each crosser's moments on the path against the judged drive
+        for (const Way& w : ways) {
+            std::string d = "cross dbg " + std::to_string(w.x->id) + ":";
+            for (const Spot& sp : w.spots) {
+                char b[96];
+                std::snprintf(b, sizeof b, " t%.2f s%.1f[%.1f,%.1f] f%.1f", sp.t, sp.s - p.front0, sp.lo - p.front0,
+                              sp.hi - p.front0, front_at(front, sp.t) - p.front0);
+                d += b;
+            }
+            out.notes.push_back(d);
+        }
     // which it goes ahead of: its centre past theirs when they are on the path
     int first_ahead = 0;
     double t_first = INF;

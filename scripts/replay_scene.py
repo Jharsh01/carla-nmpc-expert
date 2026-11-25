@@ -39,7 +39,7 @@ def scene(r):
         a.t, a.x, a.y, a.psi = t, x, y, psi
         actors.append(a)
     sc.actors = actors
-    sc.stops = [expertctl.StopLine(i, getattr(expertctl.StopLine.Kind, k), s) for i, k, s in r["stops"]]
+    sc.stops = [expertctl.StopLine(i, getattr(expertctl.StopLine.Kind, k), *rest) for i, k, *rest in r["stops"]]
     sc.sight_left, sc.sight_right = r["sight"]
     sc.asks_change = r["asks_change"]
     return sc

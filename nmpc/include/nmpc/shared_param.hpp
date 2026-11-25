@@ -238,6 +238,7 @@ struct ConstraintOptions : PerceptionOptions {
     // the stream's cars do not slow for the ego.
     bool ignore_mergers = false;
     double stop_hold = 1.0;  // [s] at a stop sign
+    double stop_sign_reach = 3.0;  // [m] the car's centre this near a stop sign's trigger area's centre to hold there (Bench2Drive: 4)
     double dilemma_decel = 4.6;  // a light turning red that needs more than this to stop for is driven through [m/s^2]
                                  // (no more than the braking limit, -a_min: a stop needing more cannot be made)
 };

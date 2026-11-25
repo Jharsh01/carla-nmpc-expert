@@ -48,6 +48,16 @@ STOP_DECEL = 3.0  # the most it is expected to brake for the sign [m/s^2]
 STOP_REACH = 30.0  # stop signs looked for this far ahead on its lane [m]
 STOP_DONE = 4.0  # at rest this near its stop sign, it has stopped there [m]
 STOP_MEMORY = 20.0  # and goes on for this long after [s]
+# A car turning (its yaw rate, from the tracker's headings, over YAW_RATE_MIN) whose turn its lane's prediction does not
+# follow (the lane's heading TURN_CHECK on more than TURN_OFF from where its turn takes it) is predicted on its turn
+# instead: its yaw rate fading with time constant TURN_TAU, at its speed. Bench2Drive route 103 (pdmgap r103_base): an
+# oncoming car turning left across the ego's lane in the junction stayed predicted straight down its lane (the branch
+# by its heading, and in the junction the nearest lane), the ego went on at 9 m/s and met it head on. PDM-Lite rolls
+# other cars on with a bicycle model from their steering; a perception stack has their yaw rate instead.
+YAW_RATE_MIN = 0.1  # [rad/s]
+TURN_CHECK = 1.0  # [s]
+TURN_OFF = 0.15  # [rad]
+TURN_TAU = 1.5  # [s]
 
 
 class Track:
@@ -85,6 +95,18 @@ class Track:
 
     def speed(self):
         return math.hypot(*self.velocity())
+
+    def yaw_rate(self):
+        """[rad/s] from a straight-line fit to the last half second of headings; zero until there are three."""
+        h = [p for p in self.history if p[0] >= self.history[-1][0] - 0.5]
+        if len(h) < 3:
+            return 0.0
+        t = np.array([p[0] for p in h])
+        t = t - t.mean()
+        if np.allclose(t, 0.0):
+            return 0.0
+        psi = np.unwrap([p[3] for p in h])
+        return float(np.dot(t, psi) / np.dot(t, t))
 
     def accel(self):
         """Along its heading, from the speeds of the first and second halves of the last second; 0 if too short."""
@@ -357,6 +379,12 @@ class Actors:
             except RuntimeError:
                 gone.append(track.id)
                 continue
+            rate = track.yaw_rate() if track.kind in ("vehicle", "bike") and speed >= 1.0 else 0.0
+            if abs(rate) >= YAW_RATE_MIN:
+                turned = psi0 + rate * TURN_TAU * (1.0 - math.exp(-TURN_CHECK / TURN_TAU))
+                lane_psi = None if predicted is None else float(np.interp(TURN_CHECK, predicted[0], np.unwrap(predicted[3])))
+                if lane_psi is None or abs((lane_psi - turned + math.pi) % (2.0 * math.pi) - math.pi) > TURN_OFF:
+                    predicted = _on_turn(x0, y0, psi0, speed, rate)
             if predicted is None:  # constant velocity (at rest for a parked car or an object)
                 times = np.arange(0.0, HORIZON + 1e-9, STEP)
                 moving = track.kind != "object" and not a.parked and speed >= 0.2
@@ -376,6 +404,18 @@ class Actors:
         for aid in gone:
             del self.tracks[aid]
         return out
+
+
+def _on_turn(x0, y0, psi0, speed, rate):
+    """Its yaw rate fading over TURN_TAU, at its speed, for HORIZON (YAW_RATE_MIN)."""
+    times = np.arange(0.0, HORIZON + 1e-9, STEP)
+    psi = psi0 + rate * TURN_TAU * (1.0 - np.exp(-times / TURN_TAU))
+    x, y = [x0], [y0]
+    for k in range(1, len(times)):
+        mid = 0.5 * (psi[k] + psi[k - 1])
+        x.append(x[-1] + speed * STEP * math.cos(mid))
+        y.append(y[-1] + speed * STEP * math.sin(mid))
+    return times, np.array(x), np.array(y), psi
 
 
 def _rotate(x, y, yaw_deg):

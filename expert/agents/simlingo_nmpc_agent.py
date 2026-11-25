@@ -67,6 +67,7 @@ REVERSE_THROTTLE = 0.4
 # speed. The plan's jerk limit ramped each start from the measured acceleration (0.8-0.95 then 0.7 throttle, 0.15 s
 # slower to 5 m/s), where crossing.cpp judges gaps on a full-throttle launch.
 LAUNCH_FROM, LAUNCH_GAIN, LAUNCH_END = 0.5, 2.0, 1.0  # [m/s]
+LIGHT_NEAR = 8.0  # [m] a red or amber light's line this near the car (from its centre of mass): at rest there the wheels stay
 # The speed limit as PDM-Lite reads it: its table of the map's limits (SimLingo's team_code/speed_limits/<map>_speed_
 # limits.npy: CARLA x, y, z and km/h), the nearest point within SPEED_TABLE_NEAR. CARLA's get_speed_limit (the last
 # sign passed) said 30 km/h through route 10's junction where the table says 50, and the left turn across the stream
@@ -193,7 +194,7 @@ def _scene_record(t, sc, path):
                        l.right_width, l.right_oncoming, l.right_allowed, l.way_lo, l.way_hi] for l in sc.lanes],
             "actors": [[a.id, str(a.kind).split(".")[-1], a.length, a.width, a.parked, a.stays_out, f(a.t), f(a.x), f(a.y),
                         f(a.psi)] for a in sc.actors],
-            "stops": [[st.id, str(st.kind).split(".")[-1], st.s] for st in sc.stops],
+            "stops": [[st.id, str(st.kind).split(".")[-1], st.s] + ([st.at] if math.isfinite(st.at) else []) for st in sc.stops],
             "sight": [sc.sight_left, sc.sight_right], "asks_change": sc.asks_change}
 
 
@@ -334,6 +335,7 @@ class SimLingoNMPCAgent(LingoAgent):
         self.t_plan = 0.0
         self.steer = self.a_filtered = self.delta_command = 0.0
         self.launching = False
+        self.at_light = False  # a red or amber light just ahead, at the last plan (LIGHT_NEAR)
         self.logged_step = None  # the last prediction written to the log
         self.intent = expertctl.PathIntent()
         save = os.environ.get("SAVE_PATH")
@@ -474,6 +476,8 @@ class SimLingoNMPCAgent(LingoAgent):
                 scene.actors = self.actors.scene_actors(t, frame, lambda x, y: self.route.ego_lanes(path, x, y))
             with timing.stage("nmpc.stops"):
                 scene.stops = self.route.stops(path, s_now, frame)
+            self.at_light = any(st.kind in (expertctl.StopLine.Kind.red_light, expertctl.StopLine.Kind.amber_light)
+                                and st.s - s_now < LIGHT_NEAR for st in scene.stops)
             with timing.stage("nmpc.sight"):  # as far as the depth camera sees, and no further than cars are reported
                 sides = self.sight.sides()
                 for name in ("left", "right"):
@@ -503,11 +507,14 @@ class SimLingoNMPCAgent(LingoAgent):
         a_ref = self._plan_at(since + 0.25, 4)  # the acceleration a lag ahead: the drivetrain takes that long
         delta_ref = self._plan_at(since + 0.15, 5)  # the steering's lag (scripts/identify_ego.py)
         at_rest = self._plan_at(since, 3) < 0.2 and self._plan_at(since + 1.0, 3) < 0.2
-        if at_rest and speed < 0.3:
+        if speed < 0.3 and (at_rest or self.at_light):
             # planned at rest: the wheels stay where they are. Each plan at rest steers for the turn it will make
             # later, and turned in place plan after plan the wheels reached full lock (0.94 of 0.95 rad, route 10
             # waiting to turn left, pdmgap2_r10); a plan from there backs off while it unwinds them, the first steps
-            # brake, and no gap judged clear was ever taken
+            # brake, and no gap judged clear was ever taken. At a red light too: half a metre short of the line each
+            # plan creeps up to it (1.2 m/s, at rest again by 1 s), not `at_rest` on one tick in four, and on those
+            # the wheels turned on, to 0.91 rad in 6 s; at green no plan got off the line (route 114, r114_wait).
+            # Not every slow plan: route 4's creep forward to peek past the works, under 1 m/s, needs its steering
             delta_ref = self.delta_command
         delta_ref = self.delta_command = rate_limited(delta_ref, self.delta_command, self.params.delta_rate_max, DT)
         if at_rest:

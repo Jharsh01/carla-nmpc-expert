@@ -564,7 +564,10 @@ class Route:
             if inside and s_ego - 5.0 < max(inside) < s_ego + look_ahead:
                 # the front may go to the far end of the trigger volume, less a margin; the hold rule needs the car
                 # at rest within 4 m of the line
-                out.append(ex.StopLine(100000 + sign.id, ex.StopLine.Kind.stop_sign, max(min(inside), max(inside) - 1.0)))
+                # and where the stop counts: the trigger area's centre (Bench2Drive's RunningStopTest wants the
+                # car's centre within 4 m of it)
+                out.append(ex.StopLine(100000 + sign.id, ex.StopLine.Kind.stop_sign, max(min(inside), max(inside) - 1.0),
+                                       s_c))
         if self.route_end is not None:
             s = self._on_path(path, *frame.to_car(*self.route_end), max_offset=3.5)
             if s is not None and s_ego < s < s_ego + look_ahead + 20.0:

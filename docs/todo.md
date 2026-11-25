@@ -1,8 +1,27 @@
 # To do
 
 Open work, most pressing first. When a task is done, delete it here and, if it taught something, add that to
-[learnings.md](learnings.md). Last updated 13 November 2026, on lane-band-worker-timing. Latest report:
+[learnings.md](learnings.md). Last updated 23 November 2026, on lane-band-worker-timing. Latest report:
 [reports/2026-11-12-overtakes-and-turns](reports/2026-11-12-overtakes-and-turns/README.md).
+
+## Now: closing the sweep's gap to PDM-Lite (docs/improvements_vs_pdm.md)
+
+Uncommitted on lane-band-worker-timing: the 22 Nov changes (routes 114, 18) and the junction changes 1-3 in
+improvements_vs_pdm.md (yaw-rate prediction, PDM-Lite's box growth, a fresh 2 s crossing window every plan).
+So far, one run each: 103 at 100 (was 28.6), 210 at 100 (was 29.9), 10 still 100.
+
+1. **Route 14** (OppositeVehicleTakingPriority, 22.5 in the sweep): run on the new code. r14_fresh2 was stopped
+   mid-run on 22 Nov and is not a result. If it still fails: yield to a car on a crossing course that is not slowing.
+2. **Routes 19 and 136**: run on the new code. 19 never finds a gap (try PDM-Lite's gap acceptance); 136 waits
+   too long, clips the verge, and hung once.
+3. **Regression check**: routes 0, 1, 4, 6, 8 have not been run with changes 1-3. Then commit.
+4. **Route 63**: brake at the limit for a pedestrian even when a full stop is not possible; slower past parked cars.
+5. **Routes 73, 80**: the open door in the parked car's footprint; debris driven over.
+6. **Route 39**: cap speed beside a stopped queue in the next lane.
+7. **Route 66**: yield to emergency vehicles, then sweep the highway types.
+
+Housekeeping: delete `results/pdmgap/r103_fresh1` (cut off when CARLA was shut down). Run routes in a batch from a
+script file: `pkill -f leaderboard_evaluator` in an inline loop matches the loop's own shell and kills it.
 
 ## Now: routes 0, 1, 4, 6 and 8 drive; route 10 does not get through its stream
 
@@ -39,7 +58,7 @@ Open work, most pressing first. When a task is done, delete it here and, if it t
     PDM-Lite's launch, the drive asked for, commitment), `cross_buffer` 0.1, `cross_side`, `cross_slow_*`; light
     w_accel/w_lat in cross problems (Problem::w_accel, w_lat); `junction_slack` moved from map.py's band to the
     corridor (lane.cpp). **Route 8 not re-run since the slack moved: re-run it first.** Routes 0, 1, 4, 6 not re-run
-    with any route 10 change. 14 Nov: junction bends now at mu g (learnings "In a junction only grip"), not yet run on route 10 or 8. 14 Nov: launch as PDM-Lite done (full throttle, learnings "launching as PDM-Lite"); launch3_r10 54.5 %, route 100 %, hit by the car crossed ahead of 3 s after the start: grip measured (mu 1.6, scripts/identify_grip.py), the turn kept on the route's junction lane (map.py `_lane_at`): routelane_r10 60 %, route 100 %, still struck 3.15 s after the start at 7 m/s. 15 Nov: v_max from PDM-Lite's table (vlimit_r10 60 %, route 100 %, struck mid-turn: came into the corner at 10.3 m/s, mu 1.6 allows 8.9, the live plan braked to 6.2 in front of 3721). 15 Nov: route 10 100 % (pdmturn3_r10, one run) with PDM-Lite's turn profile (learnings "as PDM-Lite drives it"). 15 Nov regression check done (learnings "Regression check after the route 10 work"): routes 0, 1, 4, 6, 8, 10 all 100 % on the final code. Open: offline solve time, merge_into_stream@local 46 -> 60 ms p95 (cause not found) and merge_from_rest_1 38 -> 106 ms (mostly `seed_v_ref`: seed only when the warm plan strays from the judged drive?). 15 Nov: seven more types tried (learnings "Seven untried types"): route 103 signalized left turn collides mid-crossing (to look at), route 66 needs a yield-to-emergency-vehicle rule. 15 Nov: all 39 non-highway types run once (scenario_sweep/report.md): 28/39 pass. Next, in order: junction gap decisions (103, 210, 14, 19, 136), pedestrian braking (63), obstacle shapes (73 door, 80 debris), speed past a stopped queue (39), gate sources (114, 18 stop sign), the hang (136). Older: run route 10 with it, then read cross5_r10 (the first run with the light weights): does the plan now keep up
+    with any route 10 change. 14 Nov: junction bends now at mu g (learnings "In a junction only grip"), not yet run on route 10 or 8. 14 Nov: launch as PDM-Lite done (full throttle, learnings "launching as PDM-Lite"); launch3_r10 54.5 %, route 100 %, hit by the car crossed ahead of 3 s after the start: grip measured (mu 1.6, scripts/identify_grip.py), the turn kept on the route's junction lane (map.py `_lane_at`): routelane_r10 60 %, route 100 %, still struck 3.15 s after the start at 7 m/s. 15 Nov: v_max from PDM-Lite's table (vlimit_r10 60 %, route 100 %, struck mid-turn: came into the corner at 10.3 m/s, mu 1.6 allows 8.9, the live plan braked to 6.2 in front of 3721). 15 Nov: route 10 100 % (pdmturn3_r10, one run) with PDM-Lite's turn profile (learnings "as PDM-Lite drives it"). 15 Nov regression check done (learnings "Regression check after the route 10 work"): routes 0, 1, 4, 6, 8, 10 all 100 % on the final code. Open: offline solve time, merge_into_stream@local 46 -> 60 ms p95 (cause not found) and merge_from_rest_1 38 -> 106 ms (mostly `seed_v_ref`: seed only when the warm plan strays from the judged drive?). 15 Nov: seven more types tried (learnings "Seven untried types"): route 103 signalized left turn collides mid-crossing (to look at), route 66 needs a yield-to-emergency-vehicle rule. 15 Nov: all 39 non-highway types run once (scenario_sweep/report.md): 28/39 pass. Next, in order: junction gap decisions (103, 210, 14, 19, 136), pedestrian braking (63), obstacle shapes (73 door, 80 debris), speed past a stopped queue (39), the hang (136). 22 Nov: 114 and 18 at 100 % (learnings "Routes 114 and 18"); route 10 at 60 % (collision) on the new machine with and without them: find out why before the junction work. Decide `--max-stopped` (30 s fails a long red; Bench2Drive allows 180 s). Older: run route 10 with it, then read cross5_r10 (the first run with the light weights): does the plan now keep up
     with the judged drive, and are gaps kept. Tools: scenes.jsonl + scripts/replay_scene.py.
 0000. **Route 4 finishes with `oncoming_gap` 5 m in the agent (12 Nov, one run), about 0.3 s clear of the next car.**
     Decide whether to keep 5 m. Run twice now (100 % both), route 6 once (100 %); routes 0 and 1 not yet run with

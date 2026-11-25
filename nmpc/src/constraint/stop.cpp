@@ -30,7 +30,10 @@ std::vector<Gate> StopRules::gates(const Percept& p, const Scene& sc, double a_r
             case StopLine::route_end: out.push_back({st.s, 0.0, INF, true, true}); break;
             case StopLine::stop_sign:
                 if (released_.count(st.id)) break;
-                if (v0 < 0.1 && to_line < 4.0) {
+                // at rest where the stop counts: the car's centre near the trigger area's centre when the map
+                // gives it, else the front within 4 m of the line
+                if (v0 < 0.1 && (std::isfinite(st.at) ? std::fabs(0.5 * (p.front0 + p.rear0) - st.at) < opt.stop_sign_reach
+                                                      : to_line < 4.0)) {
                     if (!stopped_since_.count(st.id)) stopped_since_[st.id] = sc.t;
                     if (sc.t - stopped_since_[st.id] >= opt.stop_hold) {
                         released_.insert(st.id);
