@@ -220,8 +220,23 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
         return true;
     };
 
-    // past where it could stop short of their path, the ego goes on with the gap it chose
-    const bool in_already = p.front0 + p.v0 * p.v0 / (2.0 * std::fabs(no.a_min)) > s_gate + 0.5;
+    // Past where it could stop short of their path, the ego goes on with the gap it chose. "Short of their path" is
+    // the furthest point it may wait at, s_hold (its box clear of every crosser's at every moment predicted), when that
+    // is beyond s_gate. Against s_gate alone, which is clamped to the front and which the wait point may be up to 8 m
+    // past, a car crept up to its wait point read as committed from 2.15 m/s (v^2 / 2|a_min| > 0.5 m), and went at full
+    // throttle into a gap that had shut (sweep 24 Nov: routes 10, 103 at 2.4-2.5 m/s; 18 at 4.3 m/s, a pedestrian).
+    const double s_stop_ok = std::max(s_gate, s_hold);
+    const double stop_at = p.front0 + p.v0 * p.v0 / (2.0 * std::fabs(no.a_min));
+    // Never committed past a pedestrian: braking for one is always right (route 18 sped up into one).
+    bool walker = false;
+    for (const Way& w : ways)
+        for (const Track& t : p.tracks)
+            if (t.actor->id == w.x->id && t.actor->kind == Actor::walker) walker = true;
+    const bool in_already = !walker && stop_at > s_stop_ok + 0.5;
+    // Waiting is still given up (base hopeless, below) on the old test, past s_gate: moving through a junction the
+    // clear wait point runs on ahead, and with base kept the plan swapped cross/merge/base mid-turn and swung wide
+    // (route 29 out of its lanes in 2 of 3 runs with in_already there, 0 of 2 without).
+    const bool past_gate = !walker && stop_at > s_gate + 0.5;
     std::vector<double> holds{0.0};
     for (const Way& w : ways)
         for (double lag = -0.5; lag < 1.05; lag += 0.1) {
@@ -248,7 +263,11 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
     // 2.6 s was clear, it braked to rest in the lane and the car hit it)
     if (t_hold != 0.0 && going && in_already) {
         t_hold = 0.0;
-        out.notes.push_back("cross: no stopping short of their path now, going on");
+        char buf[160];
+        std::snprintf(buf, sizeof buf,
+                      "cross: no stopping short of their path now, going on (stops %.1f m on, clear to %.1f m on)",
+                      stop_at - p.front0, s_stop_ok - p.front0);
+        out.notes.push_back(buf);
     }
     // going now: when it set off (kept while it goes on), else not going
     if (t_hold == 0.0) {
@@ -332,7 +351,7 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
     out.cross = c.label;
     out.candidates.push_back(std::move(c));
     // waiting is over once the ego is on its way across and cannot stop short
-    if (going && in_already) out.candidates.front().hopeless = true;
+    if (going && past_gate) out.candidates.front().hopeless = true;
 }
 
 std::vector<double> pass_profile(const std::vector<Gate>& gates, const std::vector<Chaser>& chasers,
