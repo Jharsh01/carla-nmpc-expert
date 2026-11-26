@@ -25,3 +25,5 @@ results/
 
 # scenario sweep raw run outputs (large)
 scenario_sweep/runs/*/
+scenario_sweep_220/runs/*/
+scenario_sweep_nov24/runs/*/

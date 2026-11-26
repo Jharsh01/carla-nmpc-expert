@@ -1,0 +1,8 @@
+== bench2drive_145 (attempt 1/1)  07:02:04
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 30.0 s simulated in 24.4 s wall clock, 1.229x real time, 0 irregular ticks
+   Completed: score 50.0, route 100.0%, penalty 0.50, collisions_pedestrian
+   video: 335 frames, 33.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/145_ParkingCrossingPedestrian/videos/145_ParkingCrossingPedestrian.mp4
+
+1 routes: driving score 50.00, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/145_ParkingCrossingPedestrian/res/merged.json

@@ -1,0 +1,535 @@
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index 4d5cd96..5397f51 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -11,9 +11,9 @@ jobs:
+         run: sudo apt-get update -q && sudo apt-get install -y -q --no-install-recommends cmake libeigen3-dev
+       - name: uv
+         run: curl -LsSf https://astral.sh/uv/install.sh | sh
+-      - name: Python 3.8 environment
++      - name: Python 3.10 environment
+         run: |
+-          ~/.local/bin/uv venv --python 3.8 .venv
++          ~/.local/bin/uv venv --python 3.10 .venv
+           ~/.local/bin/uv pip install --python .venv/bin/python -r requirements.txt
+       - name: build
+         run: |
+diff --git a/README.md b/README.md
+index d2ee58a..3856e94 100644
+--- a/README.md
++++ b/README.md
+@@ -41,7 +41,7 @@ notes: [docs/STATUS.md](docs/STATUS.md). Where the code came from: [PROVENANCE.m
+ 
+ ```bash
+ scripts/install_carla.sh        # CARLA 0.9.15 into external/carla
+-scripts/install_simlingo.sh     # SimLingo, its checkpoint, Bench2Drive and the Python 3.8 environment
++scripts/install_simlingo.sh     # SimLingo, its checkpoint, Bench2Drive and the Python 3.10 environment
+ cmake -S . -B build && cmake --build build -j    # builds against external/simlingo_venv's Python
+ ctest --test-dir build --output-on-failure
+ external/simlingo_venv/bin/python -m pytest -q
+diff --git a/bindings/expertctl.cpp b/bindings/expertctl.cpp
+index 63dbc8e..b310c4c 100644
+--- a/bindings/expertctl.cpp
++++ b/bindings/expertctl.cpp
+@@ -230,8 +230,9 @@ PYBIND11_MODULE(expertctl, m) {
+         .value("amber_light", ex::StopLine::amber_light)
+         .value("stop_sign", ex::StopLine::stop_sign)
+         .value("route_end", ex::StopLine::route_end);
+-    stop.def(py::init([](int id, ex::StopLine::Kind kind, double s) { return ex::StopLine{id, kind, s}; }),
+-             py::arg("id"), py::arg("kind"), py::arg("s"))
++    stop.def(py::init([](int id, ex::StopLine::Kind kind, double s, double at) { return ex::StopLine{id, kind, s, at}; }),
++             py::arg("id"), py::arg("kind"), py::arg("s"), py::arg("at") = -ex::INF)
++        .def_readwrite("at", &ex::StopLine::at)
+         .def_readwrite("id", &ex::StopLine::id)
+         .def_readwrite("kind", &ex::StopLine::kind)
+         .def_readwrite("s", &ex::StopLine::s);
+@@ -285,7 +286,7 @@ PYBIND11_MODULE(expertctl, m) {
+     bopt.def(py::init<>());
+ #define BFIELD(name) bopt.def_readwrite(#name, &BOpt::name)
+     BFIELD(pool); BFIELD(look_ahead); BFIELD(gate_margin); BFIELD(gate_buffer); BFIELD(blocker_range); BFIELD(blocker_overlap); BFIELD(static_margin);
+-    BFIELD(oncoming_gap); BFIELD(lane_gap); BFIELD(merge_time); BFIELD(pass_progress); BFIELD(stop_hold); BFIELD(dilemma_decel); BFIELD(hysteresis); BFIELD(w_out_of_lane);
++    BFIELD(oncoming_gap); BFIELD(lane_gap); BFIELD(merge_time); BFIELD(pass_progress); BFIELD(stop_hold); BFIELD(stop_sign_reach); BFIELD(dilemma_decel); BFIELD(hysteresis); BFIELD(w_out_of_lane);
+     BFIELD(pass_penalty); BFIELD(slack_ok);
+     BFIELD(overtake_over_limit); BFIELD(peek_back); BFIELD(peek_run); BFIELD(peek_over); BFIELD(peek_min_gap); BFIELD(peek_rear_gap); BFIELD(peek_speed); BFIELD(merge_gap); BFIELD(merge_lead_gap); BFIELD(merge_lag); BFIELD(merge_run_up); BFIELD(merge_a_lat); BFIELD(merge_chaser_brake); BFIELD(ignore_mergers); BFIELD(cross_buffer); BFIELD(cross_forecast); BFIELD(cross_speed_max); BFIELD(cross_wait_margin); BFIELD(cross_slow_speed); BFIELD(cross_slow_horizon); BFIELD(cross_side); BFIELD(junction_slack); BFIELD(junction_cut);
+ #undef BFIELD
+diff --git a/docs/learnings.md b/docs/learnings.md
+index 654eee8..e1992bc 100644
+--- a/docs/learnings.md
++++ b/docs/learnings.md
+@@ -501,6 +501,30 @@ whenever a run, a test or a dead end teaches something not obvious from the code
+   stopping" so it did not brake at the limit), 18 (ran a stop sign on a "cross: clear"), 114 (a stop gate 5.9 m ahead
+   never cleared at a green light; gate source not logged), 80 (ControlLoss debris treated as blockers, waited to go
+   round). Video time != sim time: frames are fewer than ticks; sim t = video t * run length / video length.
++- **Routes 114 and 18 from the sweep fixed (22 Nov, new machine: RTX 5070 Ti, SimLingo on PyTorch 2.7).** One run each.
++  - **114 (green light, 0 %) was wheels wound to full lock at a red light, then the watchdog.** The route starts
++    half a metre short of a red light; the scenario turns it green only when the car reaches its trigger point,
++    about 4-5 m past the stop line, so the car must wait for the light's own cycle (green came at 5 s and at 14.6 s in
++    two runs). Each plan crept the half metre to the line (1.2 m/s, at rest again by 1 s), so `at_rest` was false
++    on one tick in four, and on those the wheels turned for the left turn ahead, rate-limited, to 0.91 rad in 6 s.
++    At green no plan got off the line (0.2 m per plan). Now at rest with a red or amber light within `LIGHT_NEAR`
++    (8 m) the wheels stay as they are too: 100 %, wheels under 0.16 rad while waiting (r114_atlight). The first
++    try, any plan under 1 m/s at 1 s, broke route 4: its creep forward to peek past the works needs its steering
++    (27 %, wheels frozen at 0.2-0.5 rad, regress_stopfix). `--max-stopped 30` fails route 114 whenever the light
++    takes longer than 30 s; Bench2Drive's own limit is 180 s (AgentBlockedTest, under 0.1 m/s).
++  - **18 (stop infraction, 80 %): a stop counts only with the car's centre within 4 m of the sign's trigger
++    area's centre** (RunningStopTest: PROXIMITY_THRESHOLD, the car's own waypoint). The car stopped 4.4 m off, 2 m
++    short of our line; our rule (front within 4 m of the line) released it and it drove on. `StopLine.at` is now the
++    trigger centre along the route (map.py), and a sign is held only with the car's centre within
++    `stop_sign_reach` (3 m) of it; without `at`, the old rule. 100 % (r18_stopreach): stopped at 4.4 m, crept on,
++    stopped at 1.8 m, went.
++  - Regression (one run each, before the at-light narrowing, which only holds less): 0, 1, 6, 8, 9, 13, 25, 26,
++    29, 193 at 100 %; route 4 at 100 % again after it. **Route 10 at 60 % (collision) with and without these
++    changes** on this machine (100 % in the sweep): not yet known whether it is the new SimLingo environment or
++    run-to-run spread. The plan flips between merge and cross every 0.2 s while inching forward, as on route 210.
++  - `build/` was older than b012cdd (no `Scene.v_traffic`: every NMPC run crashed on its first tick); rebuild after
++    pulling. ctest's urban.scenarios has 13 failing rows on b012cdd as well (pedestrian_behind_van, parked_car_wait,
++    tight_turn_*). `pkill -f "carla-rpc-port=2000[0-9]"` in a shell command matches that shell itself.
+ - **Seven untried types, one route each (15 Nov, final code).** 100 %: route 2 HazardAtSideLane, 79 HardBreakRoute, 14
+   OppositeVehicleTakingPriority, 122 DynamicObjectCrossing, 25 VanillaSignalizedTurnEncounterRedLight. Route 103
+   (SignalizedJunctionLeftTurn) 26.9 %: away at green at 12.2 s, 10 m/s and still straight 17 m on, a new crosser
+diff --git a/docs/todo.md b/docs/todo.md
+index 442882d..56b5507 100644
+--- a/docs/todo.md
++++ b/docs/todo.md
+@@ -1,9 +1,28 @@
+ # To do
+ 
+ Open work, most pressing first. When a task is done, delete it here and, if it taught something, add that to
+-[learnings.md](learnings.md). Last updated 13 November 2026, on lane-band-worker-timing. Latest report:
++[learnings.md](learnings.md). Last updated 23 November 2026, on lane-band-worker-timing. Latest report:
+ [reports/2026-11-12-overtakes-and-turns](reports/2026-11-12-overtakes-and-turns/README.md).
+ 
++## Now: closing the sweep's gap to PDM-Lite (docs/improvements_vs_pdm.md)
++
++Uncommitted on lane-band-worker-timing: the 22 Nov changes (routes 114, 18) and the junction changes 1-3 in
++improvements_vs_pdm.md (yaw-rate prediction, PDM-Lite's box growth, a fresh 2 s crossing window every plan).
++So far, one run each: 103 at 100 (was 28.6), 210 at 100 (was 29.9), 10 still 100.
++
++1. **Route 14** (OppositeVehicleTakingPriority, 22.5 in the sweep): run on the new code. r14_fresh2 was stopped
++   mid-run on 22 Nov and is not a result. If it still fails: yield to a car on a crossing course that is not slowing.
++2. **Routes 19 and 136**: run on the new code. 19 never finds a gap (try PDM-Lite's gap acceptance); 136 waits
++   too long, clips the verge, and hung once.
++3. **Regression check**: routes 0, 1, 4, 6, 8 have not been run with changes 1-3. Then commit.
++4. **Route 63**: brake at the limit for a pedestrian even when a full stop is not possible; slower past parked cars.
++5. **Routes 73, 80**: the open door in the parked car's footprint; debris driven over.
++6. **Route 39**: cap speed beside a stopped queue in the next lane.
++7. **Route 66**: yield to emergency vehicles, then sweep the highway types.
++
++Housekeeping: delete `results/pdmgap/r103_fresh1` (cut off when CARLA was shut down). Run routes in a batch from a
++script file: `pkill -f leaderboard_evaluator` in an inline loop matches the loop's own shell and kills it.
++
+ ## Now: routes 0, 1, 4, 6 and 8 drive; route 10 does not get through its stream
+ 
+ 0. **The lanes either side on routes 4, 6, 8, 10: run, 13 Nov (jslack_*: 100, 100, 100, 35.5 %).** Not yet
+@@ -39,7 +58,7 @@ Open work, most pressing first. When a task is done, delete it here and, if it t
+     PDM-Lite's launch, the drive asked for, commitment), `cross_buffer` 0.1, `cross_side`, `cross_slow_*`; light
+     w_accel/w_lat in cross problems (Problem::w_accel, w_lat); `junction_slack` moved from map.py's band to the
+     corridor (lane.cpp). **Route 8 not re-run since the slack moved: re-run it first.** Routes 0, 1, 4, 6 not re-run
+-    with any route 10 change. 14 Nov: junction bends now at mu g (learnings "In a junction only grip"), not yet run on route 10 or 8. 14 Nov: launch as PDM-Lite done (full throttle, learnings "launching as PDM-Lite"); launch3_r10 54.5 %, route 100 %, hit by the car crossed ahead of 3 s after the start: grip measured (mu 1.6, scripts/identify_grip.py), the turn kept on the route's junction lane (map.py `_lane_at`): routelane_r10 60 %, route 100 %, still struck 3.15 s after the start at 7 m/s. 15 Nov: v_max from PDM-Lite's table (vlimit_r10 60 %, route 100 %, struck mid-turn: came into the corner at 10.3 m/s, mu 1.6 allows 8.9, the live plan braked to 6.2 in front of 3721). 15 Nov: route 10 100 % (pdmturn3_r10, one run) with PDM-Lite's turn profile (learnings "as PDM-Lite drives it"). 15 Nov regression check done (learnings "Regression check after the route 10 work"): routes 0, 1, 4, 6, 8, 10 all 100 % on the final code. Open: offline solve time, merge_into_stream@local 46 -> 60 ms p95 (cause not found) and merge_from_rest_1 38 -> 106 ms (mostly `seed_v_ref`: seed only when the warm plan strays from the judged drive?). 15 Nov: seven more types tried (learnings "Seven untried types"): route 103 signalized left turn collides mid-crossing (to look at), route 66 needs a yield-to-emergency-vehicle rule. 15 Nov: all 39 non-highway types run once (scenario_sweep/report.md): 28/39 pass. Next, in order: junction gap decisions (103, 210, 14, 19, 136), pedestrian braking (63), obstacle shapes (73 door, 80 debris), speed past a stopped queue (39), gate sources (114, 18 stop sign), the hang (136). Older: run route 10 with it, then read cross5_r10 (the first run with the light weights): does the plan now keep up
++    with any route 10 change. 14 Nov: junction bends now at mu g (learnings "In a junction only grip"), not yet run on route 10 or 8. 14 Nov: launch as PDM-Lite done (full throttle, learnings "launching as PDM-Lite"); launch3_r10 54.5 %, route 100 %, hit by the car crossed ahead of 3 s after the start: grip measured (mu 1.6, scripts/identify_grip.py), the turn kept on the route's junction lane (map.py `_lane_at`): routelane_r10 60 %, route 100 %, still struck 3.15 s after the start at 7 m/s. 15 Nov: v_max from PDM-Lite's table (vlimit_r10 60 %, route 100 %, struck mid-turn: came into the corner at 10.3 m/s, mu 1.6 allows 8.9, the live plan braked to 6.2 in front of 3721). 15 Nov: route 10 100 % (pdmturn3_r10, one run) with PDM-Lite's turn profile (learnings "as PDM-Lite drives it"). 15 Nov regression check done (learnings "Regression check after the route 10 work"): routes 0, 1, 4, 6, 8, 10 all 100 % on the final code. Open: offline solve time, merge_into_stream@local 46 -> 60 ms p95 (cause not found) and merge_from_rest_1 38 -> 106 ms (mostly `seed_v_ref`: seed only when the warm plan strays from the judged drive?). 15 Nov: seven more types tried (learnings "Seven untried types"): route 103 signalized left turn collides mid-crossing (to look at), route 66 needs a yield-to-emergency-vehicle rule. 15 Nov: all 39 non-highway types run once (scenario_sweep/report.md): 28/39 pass. Next, in order: junction gap decisions (103, 210, 14, 19, 136), pedestrian braking (63), obstacle shapes (73 door, 80 debris), speed past a stopped queue (39), the hang (136). 22 Nov: 114 and 18 at 100 % (learnings "Routes 114 and 18"); route 10 at 60 % (collision) on the new machine with and without them: find out why before the junction work. Decide `--max-stopped` (30 s fails a long red; Bench2Drive allows 180 s). Older: run route 10 with it, then read cross5_r10 (the first run with the light weights): does the plan now keep up
+     with the judged drive, and are gaps kept. Tools: scenes.jsonl + scripts/replay_scene.py.
+ 0000. **Route 4 finishes with `oncoming_gap` 5 m in the agent (12 Nov, one run), about 0.3 s clear of the next car.**
+     Decide whether to keep 5 m. Run twice now (100 % both), route 6 once (100 %); routes 0 and 1 not yet run with
+diff --git a/expert/agents/simlingo_nmpc_agent.py b/expert/agents/simlingo_nmpc_agent.py
+index cdcdfe7..8012e7d 100644
+--- a/expert/agents/simlingo_nmpc_agent.py
++++ b/expert/agents/simlingo_nmpc_agent.py
+@@ -67,6 +67,7 @@ REVERSE_THROTTLE = 0.4
+ # speed. The plan's jerk limit ramped each start from the measured acceleration (0.8-0.95 then 0.7 throttle, 0.15 s
+ # slower to 5 m/s), where crossing.cpp judges gaps on a full-throttle launch.
+ LAUNCH_FROM, LAUNCH_GAIN, LAUNCH_END = 0.5, 2.0, 1.0  # [m/s]
++LIGHT_NEAR = 8.0  # [m] a red or amber light's line this near the car (from its centre of mass): at rest there the wheels stay
+ # The speed limit as PDM-Lite reads it: its table of the map's limits (SimLingo's team_code/speed_limits/<map>_speed_
+ # limits.npy: CARLA x, y, z and km/h), the nearest point within SPEED_TABLE_NEAR. CARLA's get_speed_limit (the last
+ # sign passed) said 30 km/h through route 10's junction where the table says 50, and the left turn across the stream
+@@ -193,7 +194,7 @@ def _scene_record(t, sc, path):
+                        l.right_width, l.right_oncoming, l.right_allowed, l.way_lo, l.way_hi] for l in sc.lanes],
+             "actors": [[a.id, str(a.kind).split(".")[-1], a.length, a.width, a.parked, a.stays_out, f(a.t), f(a.x), f(a.y),
+                         f(a.psi)] for a in sc.actors],
+-            "stops": [[st.id, str(st.kind).split(".")[-1], st.s] for st in sc.stops],
++            "stops": [[st.id, str(st.kind).split(".")[-1], st.s] + ([st.at] if math.isfinite(st.at) else []) for st in sc.stops],
+             "sight": [sc.sight_left, sc.sight_right], "asks_change": sc.asks_change}
+ 
+ 
+@@ -334,6 +335,7 @@ class SimLingoNMPCAgent(LingoAgent):
+         self.t_plan = 0.0
+         self.steer = self.a_filtered = self.delta_command = 0.0
+         self.launching = False
++        self.at_light = False  # a red or amber light just ahead, at the last plan (LIGHT_NEAR)
+         self.logged_step = None  # the last prediction written to the log
+         self.intent = expertctl.PathIntent()
+         save = os.environ.get("SAVE_PATH")
+@@ -474,6 +476,8 @@ class SimLingoNMPCAgent(LingoAgent):
+                 scene.actors = self.actors.scene_actors(t, frame, lambda x, y: self.route.ego_lanes(path, x, y))
+             with timing.stage("nmpc.stops"):
+                 scene.stops = self.route.stops(path, s_now, frame)
++            self.at_light = any(st.kind in (expertctl.StopLine.Kind.red_light, expertctl.StopLine.Kind.amber_light)
++                                and st.s - s_now < LIGHT_NEAR for st in scene.stops)
+             with timing.stage("nmpc.sight"):  # as far as the depth camera sees, and no further than cars are reported
+                 sides = self.sight.sides()
+                 for name in ("left", "right"):
+@@ -503,11 +507,14 @@ class SimLingoNMPCAgent(LingoAgent):
+         a_ref = self._plan_at(since + 0.25, 4)  # the acceleration a lag ahead: the drivetrain takes that long
+         delta_ref = self._plan_at(since + 0.15, 5)  # the steering's lag (scripts/identify_ego.py)
+         at_rest = self._plan_at(since, 3) < 0.2 and self._plan_at(since + 1.0, 3) < 0.2
+-        if at_rest and speed < 0.3:
++        if speed < 0.3 and (at_rest or self.at_light):
+             # planned at rest: the wheels stay where they are. Each plan at rest steers for the turn it will make
+             # later, and turned in place plan after plan the wheels reached full lock (0.94 of 0.95 rad, route 10
+             # waiting to turn left, pdmgap2_r10); a plan from there backs off while it unwinds them, the first steps
+-            # brake, and no gap judged clear was ever taken
++            # brake, and no gap judged clear was ever taken. At a red light too: half a metre short of the line each
++            # plan creeps up to it (1.2 m/s, at rest again by 1 s), not `at_rest` on one tick in four, and on those
++            # the wheels turned on, to 0.91 rad in 6 s; at green no plan got off the line (route 114, r114_wait).
++            # Not every slow plan: route 4's creep forward to peek past the works, under 1 m/s, needs its steering
+             delta_ref = self.delta_command
+         delta_ref = self.delta_command = rate_limited(delta_ref, self.delta_command, self.params.delta_rate_max, DT)
+         if at_rest:
+diff --git a/middle_layer/perception/include/perception/perception.hpp b/middle_layer/perception/include/perception/perception.hpp
+index 338fe3a..af024d8 100644
+--- a/middle_layer/perception/include/perception/perception.hpp
++++ b/middle_layer/perception/include/perception/perception.hpp
+@@ -71,6 +71,10 @@ struct StopLine {
+     int id = 0;
+     Kind kind = red_light;
+     double s = 0.0;  // along the route [m]
++    // A stop sign: where along the route its trigger area's centre is [m]. A stop counts (Bench2Drive's
++    // RunningStopTest) only with the car's centre within 4 m of it: route 18 stood 4.4 m off, 2 m short of `s`, was
++    // released and drove on, a stop infraction. -INF: not known.
++    double at = -INF;
+ };
+ 
+ // A lane of the junction ahead that merges with the route (it ends in the lane the route leaves the junction by) or
+diff --git a/middle_layer/perception/sensors/actors.py b/middle_layer/perception/sensors/actors.py
+index a9fc461..9c660dd 100644
+--- a/middle_layer/perception/sensors/actors.py
++++ b/middle_layer/perception/sensors/actors.py
+@@ -48,6 +48,16 @@ STOP_DECEL = 3.0  # the most it is expected to brake for the sign [m/s^2]
+ STOP_REACH = 30.0  # stop signs looked for this far ahead on its lane [m]
+ STOP_DONE = 4.0  # at rest this near its stop sign, it has stopped there [m]
+ STOP_MEMORY = 20.0  # and goes on for this long after [s]
++# A car turning (its yaw rate, from the tracker's headings, over YAW_RATE_MIN) whose turn its lane's prediction does not
++# follow (the lane's heading TURN_CHECK on more than TURN_OFF from where its turn takes it) is predicted on its turn
++# instead: its yaw rate fading with time constant TURN_TAU, at its speed. Bench2Drive route 103 (pdmgap r103_base): an
++# oncoming car turning left across the ego's lane in the junction stayed predicted straight down its lane (the branch
++# by its heading, and in the junction the nearest lane), the ego went on at 9 m/s and met it head on. PDM-Lite rolls
++# other cars on with a bicycle model from their steering; a perception stack has their yaw rate instead.
++YAW_RATE_MIN = 0.1  # [rad/s]
++TURN_CHECK = 1.0  # [s]
++TURN_OFF = 0.15  # [rad]
++TURN_TAU = 1.5  # [s]
+ 
+ 
+ class Track:
+@@ -86,6 +96,18 @@ class Track:
+     def speed(self):
+         return math.hypot(*self.velocity())
+ 
++    def yaw_rate(self):
++        """[rad/s] from a straight-line fit to the last half second of headings; zero until there are three."""
++        h = [p for p in self.history if p[0] >= self.history[-1][0] - 0.5]
++        if len(h) < 3:
++            return 0.0
++        t = np.array([p[0] for p in h])
++        t = t - t.mean()
++        if np.allclose(t, 0.0):
++            return 0.0
++        psi = np.unwrap([p[3] for p in h])
++        return float(np.dot(t, psi) / np.dot(t, t))
++
+     def accel(self):
+         """Along its heading, from the speeds of the first and second halves of the last second; 0 if too short."""
+         h = self.history
+@@ -357,6 +379,12 @@ class Actors:
+             except RuntimeError:
+                 gone.append(track.id)
+                 continue
++            rate = track.yaw_rate() if track.kind in ("vehicle", "bike") and speed >= 1.0 else 0.0
++            if abs(rate) >= YAW_RATE_MIN:
++                turned = psi0 + rate * TURN_TAU * (1.0 - math.exp(-TURN_CHECK / TURN_TAU))
++                lane_psi = None if predicted is None else float(np.interp(TURN_CHECK, predicted[0], np.unwrap(predicted[3])))
++                if lane_psi is None or abs((lane_psi - turned + math.pi) % (2.0 * math.pi) - math.pi) > TURN_OFF:
++                    predicted = _on_turn(x0, y0, psi0, speed, rate)
+             if predicted is None:  # constant velocity (at rest for a parked car or an object)
+                 times = np.arange(0.0, HORIZON + 1e-9, STEP)
+                 moving = track.kind != "object" and not a.parked and speed >= 0.2
+@@ -378,6 +406,18 @@ class Actors:
+         return out
+ 
+ 
++def _on_turn(x0, y0, psi0, speed, rate):
++    """Its yaw rate fading over TURN_TAU, at its speed, for HORIZON (YAW_RATE_MIN)."""
++    times = np.arange(0.0, HORIZON + 1e-9, STEP)
++    psi = psi0 + rate * TURN_TAU * (1.0 - np.exp(-times / TURN_TAU))
++    x, y = [x0], [y0]
++    for k in range(1, len(times)):
++        mid = 0.5 * (psi[k] + psi[k - 1])
++        x.append(x[-1] + speed * STEP * math.cos(mid))
++        y.append(y[-1] + speed * STEP * math.sin(mid))
++    return times, np.array(x), np.array(y), psi
++
++
+ def _rotate(x, y, yaw_deg):
+     c, s = math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg))
+     return c * x - s * y, s * x + c * y
+diff --git a/middle_layer/perception/sensors/map.py b/middle_layer/perception/sensors/map.py
+index c47a86c..efcc734 100644
+--- a/middle_layer/perception/sensors/map.py
++++ b/middle_layer/perception/sensors/map.py
+@@ -564,7 +564,10 @@ class Route:
+             if inside and s_ego - 5.0 < max(inside) < s_ego + look_ahead:
+                 # the front may go to the far end of the trigger volume, less a margin; the hold rule needs the car
+                 # at rest within 4 m of the line
+-                out.append(ex.StopLine(100000 + sign.id, ex.StopLine.Kind.stop_sign, max(min(inside), max(inside) - 1.0)))
++                # and where the stop counts: the trigger area's centre (Bench2Drive's RunningStopTest wants the
++                # car's centre within 4 m of it)
++                out.append(ex.StopLine(100000 + sign.id, ex.StopLine.Kind.stop_sign, max(min(inside), max(inside) - 1.0),
++                                       s_c))
+         if self.route_end is not None:
+             s = self._on_path(path, *frame.to_car(*self.route_end), max_offset=3.5)
+             if s is not None and s_ego < s < s_ego + look_ahead + 20.0:
+diff --git a/nmpc/include/nmpc/shared_param.hpp b/nmpc/include/nmpc/shared_param.hpp
+index 126d635..2a160cc 100644
+--- a/nmpc/include/nmpc/shared_param.hpp
++++ b/nmpc/include/nmpc/shared_param.hpp
+@@ -238,6 +238,7 @@ struct ConstraintOptions : PerceptionOptions {
+     // the stream's cars do not slow for the ego.
+     bool ignore_mergers = false;
+     double stop_hold = 1.0;  // [s] at a stop sign
++    double stop_sign_reach = 3.0;  // [m] the car's centre this near a stop sign's trigger area's centre to hold there (Bench2Drive: 4)
+     double dilemma_decel = 4.6;  // a light turning red that needs more than this to stop for is driven through [m/s^2]
+                                  // (no more than the braking limit, -a_min: a stop needing more cannot be made)
+ };
+diff --git a/nmpc/src/constraint/crossing.cpp b/nmpc/src/constraint/crossing.cpp
+index 0018719..eb13d93 100644
+--- a/nmpc/src/constraint/crossing.cpp
++++ b/nmpc/src/constraint/crossing.cpp
+@@ -85,10 +85,21 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
+         const Actor& a = *tr->actor;
+         Way w{&x, {}};
+         const double until = tr->speed < opt.cross_slow_speed ? opt.cross_slow_horizon : INF;
++        // PDM-Lite's growth of a moving car's box with how far ahead it is forecast (autopilot.py
++        // predict_other_actors_bounding_boxes: length x max(1.2, 1.5 t/2 s), width x max(1.0, 1.3 t/2 s) above 1 m/s).
++        // The fixed THEIR_END/THEIR_SIDE alone were under PDM-Lite's from 0.8 s on, and with cross_buffer 0 a gap
++        // judged on them left no room for the plan trailing its drive (pdmgap: route 10 at 60 %, struck by a car 1.3 s
++        // out it was judged to clear; route 103 the same).
++        const bool moving = tr->speed >= 1.0;
+         for (size_t i = 0; i < tr->t.size() && i < a.t.size(); ++i)
+-            if (tr->t[i] <= until && std::fabs(tr->e[i]) - tr->ext_e[i] < reach && tr->s[i] + tr->ext_s[i] + opt.gate_margin > p.rear0)
++            if (tr->t[i] <= until && std::fabs(tr->e[i]) - tr->ext_e[i] < reach && tr->s[i] + tr->ext_s[i] + opt.gate_margin > p.rear0) {
++                const double fx = moving ? std::max(1.2, 1.5 * tr->t[i] / 2.0) : 1.0;
++                const double fy = moving ? std::max(1.0, 1.3 * tr->t[i] / 2.0) : 1.0;
++                const double hl = std::max(0.5 * a.length + THEIR_END, fx * 0.5 * a.length);
++                const double hw = std::max(0.5 * a.width + THEIR_SIDE, fy * 0.5 * a.width);
+                 w.spots.push_back({tr->t[i], tr->s[i] - tr->ext_s[i] - opt.gate_margin, tr->s[i] + tr->ext_s[i] + opt.gate_margin,
+-                                   tr->s[i], Box{a.x[i], a.y[i], 0.5 * a.length + THEIR_END, 0.5 * a.width + THEIR_SIDE, a.psi[i]}});
++                                   tr->s[i], Box{a.x[i], a.y[i], hl, hw, a.psi[i]}});
++            }
+         if (!w.spots.empty()) ways.push_back(std::move(w));
+     }
+     if (ways.empty()) return;
+@@ -183,6 +194,7 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
+     std::vector<std::string> why;
+     // set off already on this gap: the window counted from then (at least CROSS_MIN_WINDOW on, for what is near)
+     constexpr double CROSS_MIN_WINDOW = 0.5;
++    static const bool CROSS_FRESH = std::getenv("CROSS_SETOFF_WINDOW") == nullptr;  // the old window, to compare
+     const bool set_off = going && cs.cross_go_t >= 0.0;
+     double window = opt.cross_forecast;
+     auto judge = [&](const std::vector<double>& front, double t_go) {
+@@ -219,8 +231,13 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
+     std::sort(holds.begin(), holds.end());
+     double t_hold = -1.0;
+     for (double h : holds) {
+-        window = set_off && h <= 0.0 ? std::max(CROSS_MIN_WINDOW, opt.cross_forecast - (sc.t - cs.cross_go_t))
+-                                     : opt.cross_forecast;
++        // Every plan judges the next cross_forecast afresh, as PDM-Lite does each tick. (Counted from the set-off, at
++        // least CROSS_MIN_WINDOW, as before 22 Nov, a car whose crossing was over 2 s off at the set-off was never
++        // judged: route 103, pdmgap r103_turn1, 1.4 s after setting off the window was 0.6 s, the oncoming car due
++        // across the turn at 1.25-2.5 s overlapped the judged drive at 1.75 s and was not looked at; it hit the ego.)
++        window = CROSS_FRESH || !(set_off && h <= 0.0)
++                     ? opt.cross_forecast
++                     : std::max(CROSS_MIN_WINDOW, opt.cross_forecast - (sc.t - cs.cross_go_t));
+         if (judge(drive_from(h), h)) {
+             t_hold = h;
+             break;
+@@ -246,6 +263,17 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
+         return;
+     }
+     const std::vector<double> front = drive_from(t_hold);
++    if (std::getenv("CROSS_DEBUG") != nullptr)  // each crosser's moments on the path against the judged drive
++        for (const Way& w : ways) {
++            std::string d = "cross dbg " + std::to_string(w.x->id) + ":";
++            for (const Spot& sp : w.spots) {
++                char b[96];
++                std::snprintf(b, sizeof b, " t%.2f s%.1f[%.1f,%.1f] f%.1f", sp.t, sp.s - p.front0, sp.lo - p.front0,
++                              sp.hi - p.front0, front_at(front, sp.t) - p.front0);
++                d += b;
++            }
++            out.notes.push_back(d);
++        }
+     // which it goes ahead of: its centre past theirs when they are on the path
+     int first_ahead = 0;
+     double t_first = INF;
+diff --git a/nmpc/src/constraint/stop.cpp b/nmpc/src/constraint/stop.cpp
+index b46fdd8..832bb64 100644
+--- a/nmpc/src/constraint/stop.cpp
++++ b/nmpc/src/constraint/stop.cpp
+@@ -30,7 +30,10 @@ std::vector<Gate> StopRules::gates(const Percept& p, const Scene& sc, double a_r
+             case StopLine::route_end: out.push_back({st.s, 0.0, INF, true, true}); break;
+             case StopLine::stop_sign:
+                 if (released_.count(st.id)) break;
+-                if (v0 < 0.1 && to_line < 4.0) {
++                // at rest where the stop counts: the car's centre near the trigger area's centre when the map
++                // gives it, else the front within 4 m of the line
++                if (v0 < 0.1 && (std::isfinite(st.at) ? std::fabs(0.5 * (p.front0 + p.rear0) - st.at) < opt.stop_sign_reach
++                                                      : to_line < 4.0)) {
+                     if (!stopped_since_.count(st.id)) stopped_since_[st.id] = sc.t;
+                     if (sc.t - stopped_since_[st.id] >= opt.stop_hold) {
+                         released_.insert(st.id);
+diff --git a/requirements.txt b/requirements.txt
+index addc1ec..0822327 100644
+--- a/requirements.txt
++++ b/requirements.txt
+@@ -1,4 +1,4 @@
+-# Everything runs in SimLingo's Python 3.8 environment (external/simlingo_venv, made by scripts/install_simlingo.sh,
++# Everything runs in SimLingo's Python 3.10 environment (external/simlingo_venv, made by scripts/install_simlingo.sh,
+ # which installs these too): the leaderboard and both agents run in one process there.
+ carla==0.9.15
+ casadi==3.7.2  # also the C++ library, FATROP and IPOPT the NMPC links against
+diff --git a/scripts/env.sh b/scripts/env.sh
+index 3a483ea..c365c96 100755
+--- a/scripts/env.sh
++++ b/scripts/env.sh
+@@ -10,8 +10,8 @@ export REPO
+ export EXTERNAL="${EXTERNAL:-$REPO/external}"
+ export CARLA_ROOT="${CARLA_ROOT:-$EXTERNAL/carla}"
+ export CARLA_PORT="${CARLA_PORT:-2000}"
+-# Python 3.8 (the CARLA 0.9.15 client only exists for 3.7 and 3.8): SimLingo's environment, where the
+-# leaderboard and both agents run (scripts/install_simlingo.sh makes it)
++# Python 3.10 (the CARLA 0.9.15 client has wheels for 3.7 to 3.10; PyTorch for Blackwell GPUs needs 3.9 or newer):
++# SimLingo's environment, where the leaderboard and both agents run (scripts/install_simlingo.sh makes it)
+ export PY="$EXTERNAL/simlingo_venv/bin/python"
+ 
+ # the repository's own module (expertctl) and the agents; nothing else, so a sourced ROS 2 setup cannot leak in
+diff --git a/scripts/install_simlingo.sh b/scripts/install_simlingo.sh
+index 0c6a5ea..ed3e2ff 100755
+--- a/scripts/install_simlingo.sh
++++ b/scripts/install_simlingo.sh
+@@ -4,12 +4,17 @@
+ #
+ #   external/simlingo/           the SimLingo repository at SIMLINGO_COMMIT (agent, Bench2Drive leaderboard and scenario
+ #                                runner), with scripts/simlingo.patch: environment switches for run_bench2drive.sh
+-#   external/simlingo_venv/      Python 3.8 with the inference subset of SimLingo's environment.yaml (no conda, no flash-attn)
++#   external/simlingo_venv/      Python 3.10 with the inference subset of SimLingo's environment.yaml (no conda), on
++#                                PyTorch 2.7 / CUDA 12.8 so it also runs on Blackwell GPUs (RTX 50xx, sm_120)
+ #   external/simlingo_ckpt/      the checkpoint from huggingface.co/RenzKa/simlingo (2.6 GB, weights and .hydra config only)
+ #   external/carla/              CARLA's AdditionalMaps (7.4 GB): Bench2Drive drives Town06, 07, 11, 12, 13 and 15 too
+ #
+ # InternVL2-1B, the model SimLingo is built on, is fetched from Hugging Face on the first run.
+-# Run scripts/install_carla.sh first. Each step is skipped when already done.
++# Run scripts/install_carla.sh first. Each step is skipped when already done. Tested on Ubuntu 24.04.
++#
++# SimLingo pins Python 3.8 and PyTorch 2.2 (CUDA 12.1), which have no kernels for Blackwell GPUs, and no CUDA 12.8
++# PyTorch exists for 3.8. CARLA's 0.9.15 client has 3.10 wheels, so the environment is 3.10 with PyTorch 2.7.1;
++# the rest keeps SimLingo's pins where they have 3.10 wheels (shapely 1.7.1 does not: 1.8.5).
+ set -euo pipefail
+ cd "$(dirname "$0")/.."
+ source scripts/env.sh
+@@ -20,9 +25,18 @@ CKPT_URL=https://huggingface.co/RenzKa/simlingo/resolve/main/simlingo
+ SIMLINGO=$EXTERNAL/simlingo
+ VENV=$EXTERNAL/simlingo_venv
+ CKPT=$EXTERNAL/simlingo_ckpt/simlingo
++SIMLINGO_PY=3.10
+ 
+ [[ -f $CARLA_ROOT/.carla-0.9.15 ]] || { echo "CARLA is not installed: run scripts/install_carla.sh" >&2; exit 1; }
+ command -v uv >/dev/null || { echo "uv is needed (curl -LsSf https://astral.sh/uv/install.sh | sh)" >&2; exit 1; }
++missing=()
++for pkg in build-essential cmake libeigen3-dev libomp5 xdg-user-dirs libvulkan1; do
++    dpkg -s "$pkg" >/dev/null 2>&1 || missing+=("$pkg")
++done
++if (( ${#missing[@]} )); then
++    echo "system packages missing: sudo apt-get install -y ${missing[*]}" >&2
++    exit 1
++fi
+ mkdir -p "$EXTERNAL/downloads"
+ 
+ if [[ ! -d $SIMLINGO/.git ]]; then
+@@ -55,30 +69,54 @@ if [[ ! -f $ckpt_file ]]; then
+ fi
+ 
+ if [[ ! -x $VENV/bin/python ]]; then
+-    echo "   Python 3.8 environment"
+-    uv venv -q -p 3.8 "$VENV"
++    echo "   Python $SIMLINGO_PY environment"
++    uv venv -q -p "$SIMLINGO_PY" "$VENV"
+ fi
+-# versions as in SimLingo's environment.yaml; OpenCV headless and newer, as 4.2 has no wheel for this numpy
++# versions as in SimLingo's environment.yaml except PyTorch (see above) and shapely; OpenCV headless and newer,
++# as 4.2 has no wheel for this numpy
+ VIRTUAL_ENV=$VENV uv pip install -q --index-strategy unsafe-best-match \
+-    --extra-index-url https://download.pytorch.org/whl/cu121 \
+-    torch==2.2.0 torchvision==0.17.0 transformers==4.46.3 tokenizers==0.20.3 peft==0.13.2 accelerate==1.0.1 \
++    --extra-index-url https://download.pytorch.org/whl/cu128 \
++    torch==2.7.1+cu128 torchvision==0.22.1+cu128 transformers==4.46.3 tokenizers==0.20.3 peft==0.13.2 accelerate==1.0.1 \
+     safetensors==0.5.2 huggingface-hub==0.27.0 hydra-core==1.3.2 omegaconf==2.3.0 lightning==2.3.3 \
+     pytorch-lightning==2.4.0 torchmetrics==1.3.1 timm==0.9.16 einops==0.7.0 sentencepiece \
+     numpy==1.23.0 scipy==1.10.1 opencv-python-headless==4.8.1.78 pillow==10.2.0 matplotlib==3.5.3 \
+-    filterpy==1.4.5 shapely==1.7.1 networkx==3.1 transforms3d==0.4.1 rdp==0.8 ujson==5.9.0 simplejson \
++    filterpy==1.4.5 shapely==1.8.5.post1 networkx==3.1 transforms3d==0.4.1 rdp==0.8 ujson==5.9.0 simplejson \
+     dictor==0.1.12 ephem==4.1.5 py-trees==0.8.3 six tabulate==0.9.0 xmlschema==1.0.18 \
+     simple-watchdog-timer==0.1.1 retry==0.9.2 requests pexpect pygame==2.5.2 gitpython==3.1.42 \
+     openai==1.76.0 psutil carla==0.9.15 \
+     casadi==3.7.2 pybind11==3.0.4 imageio-ffmpeg pytest  # this repository: the NMPC core and its build, videos, tests
+-# FlashAttention 2, as SimLingo pins it: without it InternVL2 falls back to eager attention, about 1.5x slower
+-FA_WHEEL=flash_attn-2.7.0.post2+cu12torch2.2cxx11abiFALSE-cp38-cp38-linux_x86_64.whl
++# FlashAttention 2 (SimLingo pins 2.7.0.post2, built for PyTorch 2.2): without it InternVL2 falls back to eager
++# attention, about 1.5x slower. PyTorch 2.7's wheels use the new C++ ABI, hence cxx11abiTRUE. If its kernels do not
++# run on this GPU it is removed again, and SimLingo runs without it.
++FA_VERSION=2.8.3
++FA_WHEEL=flash_attn-$FA_VERSION+cu12torch2.7cxx11abiTRUE-cp${SIMLINGO_PY/./}-cp${SIMLINGO_PY/./}-linux_x86_64.whl
+ if ! "$VENV/bin/python" -c "import flash_attn" 2>/dev/null; then
+-    echo "   FlashAttention 2.7.0.post2"
++    echo "   FlashAttention $FA_VERSION"
+     rm -rf "$EXTERNAL/downloads/flash_attn" && mkdir -p "$EXTERNAL/downloads/flash_attn"
+     curl -fsSL -o "$EXTERNAL/downloads/flash_attn/$FA_WHEEL" \
+-        "https://github.com/Dao-AILab/flash-attention/releases/download/v2.7.0.post2/$FA_WHEEL"
++        "https://github.com/Dao-AILab/flash-attention/releases/download/v$FA_VERSION/$FA_WHEEL"
+     VIRTUAL_ENV=$VENV uv pip install -q --no-deps "$EXTERNAL/downloads/flash_attn/$FA_WHEEL"
+     rm -rf "$EXTERNAL/downloads/flash_attn"
++    if ! "$VENV/bin/python" - <<'PYEOF'
++import torch
++from flash_attn import flash_attn_func
++q = torch.randn(1, 64, 4, 64, device="cuda", dtype=torch.float16)
++flash_attn_func(q, q, q)
++torch.cuda.synchronize()
++PYEOF
++    then
++        echo "   FlashAttention does not run on this GPU: removed, SimLingo uses eager attention"
++        VIRTUAL_ENV=$VENV uv pip uninstall -q flash-attn
++    fi
+ fi
+-"$VENV/bin/python" -c "import torch; assert torch.cuda.is_available(), 'PyTorch sees no GPU'"
++# run a kernel, not only torch.cuda.is_available(): a PyTorch without kernels for the GPU still sees it
++"$VENV/bin/python" - <<'PYEOF'
++import torch
++assert torch.cuda.is_available(), "PyTorch sees no GPU"
++name, cap = torch.cuda.get_device_name(), torch.cuda.get_device_capability()
++arch = f"sm_{cap[0]}{cap[1]}"
++assert arch in torch.cuda.get_arch_list(), f"PyTorch {torch.__version__} has no kernels for {name} ({arch})"
++(torch.ones(8, device="cuda") * 2).sum().item()
++print(f"   PyTorch {torch.__version__} on {name} ({arch})")
++PYEOF
+ echo "   SimLingo ready: build the NMPC core (cmake -S . -B build && cmake --build build -j), then scripts/run_bench2drive.sh"
+diff --git a/scripts/replay_scene.py b/scripts/replay_scene.py
+index b11901d..9fa6277 100644
+--- a/scripts/replay_scene.py
++++ b/scripts/replay_scene.py
+@@ -39,7 +39,7 @@ def scene(r):
+         a.t, a.x, a.y, a.psi = t, x, y, psi
+         actors.append(a)
+     sc.actors = actors
+-    sc.stops = [expertctl.StopLine(i, getattr(expertctl.StopLine.Kind, k), s) for i, k, s in r["stops"]]
++    sc.stops = [expertctl.StopLine(i, getattr(expertctl.StopLine.Kind, k), *rest) for i, k, *rest in r["stops"]]
+     sc.sight_left, sc.sight_right = r["sight"]
+     sc.asks_change = r["asks_change"]
+     return sc

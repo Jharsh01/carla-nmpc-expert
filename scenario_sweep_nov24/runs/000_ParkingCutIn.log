@@ -1,0 +1,8 @@
+== bench2drive_00 (attempt 1/1)  15:00:54
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 20.0 s simulated in 28.1 s wall clock, 0.712x real time, 0 irregular ticks
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 149 frames, 14.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_nov24/runs/000_ParkingCutIn/videos/00_ParkingCutIn.mp4
+
+1 routes: driving score 100.00, success rate 100.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_nov24/runs/000_ParkingCutIn/res/merged.json

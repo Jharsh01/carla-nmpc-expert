@@ -1,0 +1,8 @@
+== bench2drive_179 (attempt 1/1)  08:01:13
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 10.0 s simulated in 8.1 s wall clock, 1.235x real time, 0 irregular ticks
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 76 frames, 7.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/179_HazardAtSideLaneTwoWays/videos/179_HazardAtSideLaneTwoWays.mp4
+
+1 routes: driving score 100.00, success rate 100.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/179_HazardAtSideLaneTwoWays/res/merged.json

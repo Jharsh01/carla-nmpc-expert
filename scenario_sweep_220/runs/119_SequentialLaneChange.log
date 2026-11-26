@@ -1,0 +1,8 @@
+== bench2drive_119 (attempt 1/1)  06:01:09
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 30.0 s simulated in 55.1 s wall clock, 0.545x real time, 0 irregular ticks
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 307 frames, 30.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/119_SequentialLaneChange/videos/119_SequentialLaneChange.mp4
+
+1 routes: driving score 100.00, success rate 100.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/119_SequentialLaneChange/res/merged.json

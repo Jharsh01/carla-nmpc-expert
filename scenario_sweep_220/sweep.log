@@ -1,0 +1,1316 @@
+sweep start 2026-11-25 01:34:10 on 23e6e11 + working tree
+[1/220] route 0 ParkingCutIn  start 01:34:10
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 157 frames, 15.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/000_ParkingCutIn/videos/00_ParkingCutIn.mp4
+video -> scenario_sweep_220/videos/000_ParkingCutIn.mp4
+end 01:36:18
+[2/220] route 1 ParkedObstacle  start 01:36:18
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 227 frames, 22.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/001_ParkedObstacle/videos/01_ParkedObstacle.mp4
+video -> scenario_sweep_220/videos/001_ParkedObstacle.mp4
+end 01:38:30
+[3/220] route 2 HazardAtSideLane  start 01:38:30
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 184 frames, 18.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/002_HazardAtSideLane/videos/02_HazardAtSideLane.mp4
+video -> scenario_sweep_220/videos/002_HazardAtSideLane.mp4
+end 01:40:56
+[4/220] route 3 HazardAtSideLane  start 01:40:56
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 173 frames, 17.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/003_HazardAtSideLane/videos/03_HazardAtSideLane.mp4
+video -> scenario_sweep_220/videos/003_HazardAtSideLane.mp4
+end 01:42:55
+[5/220] route 4 ConstructionObstacleTwoWays  start 01:42:55
+exit 0
+   Failed - Simulation crashed (watchdog: route over 70 s of simulation time): score 28.8, route 28.8%, penalty 1.00
+   video: 471 frames, 47.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/004_ConstructionObstacleTwoWays/videos/04_ConstructionObstacleTwoWays.mp4
+video -> scenario_sweep_220/videos/004_ConstructionObstacleTwoWays.mp4
+end 01:45:43
+[6/220] route 5 ConstructionObstacleTwoWays  start 01:45:43
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 28.6, route 28.6%, penalty 1.00
+   video: 316 frames, 31.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/005_ConstructionObstacleTwoWays/videos/05_ConstructionObstacleTwoWays.mp4
+video -> scenario_sweep_220/videos/005_ConstructionObstacleTwoWays.mp4
+end 01:48:13
+[7/220] route 6 AccidentTwoWays  start 01:48:13
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 246 frames, 24.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/006_AccidentTwoWays/videos/06_AccidentTwoWays.mp4
+video -> scenario_sweep_220/videos/006_AccidentTwoWays.mp4
+end 01:50:42
+[8/220] route 7 ParkingExit  start 01:50:42
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 103 frames, 10.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/007_ParkingExit/videos/07_ParkingExit.mp4
+video -> scenario_sweep_220/videos/007_ParkingExit.mp4
+end 01:52:53
+[9/220] route 8 SignalizedJunctionRightTurn  start 01:52:53
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 141 frames, 14.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/008_SignalizedJunctionRightTurn/videos/08_SignalizedJunctionRightTurn.mp4
+video -> scenario_sweep_220/videos/008_SignalizedJunctionRightTurn.mp4
+end 01:54:55
+[10/220] route 9 OppositeVehicleRunningRedLight  start 01:54:55
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 74 frames, 7.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/009_OppositeVehicleRunningRedLight/videos/09_OppositeVehicleRunningRedLight.mp4
+video -> scenario_sweep_220/videos/009_OppositeVehicleRunningRedLight.mp4
+end 01:56:58
+[11/220] route 10 NonSignalizedJunctionLeftTurn  start 01:56:58
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 383 frames, 38.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/010_NonSignalizedJunctionLeftTurn/videos/10_NonSignalizedJunctionLeftTurn.mp4
+video -> scenario_sweep_220/videos/010_NonSignalizedJunctionLeftTurn.mp4
+end 01:59:39
+[12/220] route 11 NonSignalizedJunctionLeftTurn  start 01:59:39
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 236 frames, 23.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/011_NonSignalizedJunctionLeftTurn/videos/11_NonSignalizedJunctionLeftTurn.mp4
+video -> scenario_sweep_220/videos/011_NonSignalizedJunctionLeftTurn.mp4
+end 02:01:57
+[13/220] route 12 NonSignalizedJunctionLeftTurn  start 02:01:57
+exit 0
+   Failed - Simulation crashed (watchdog: route over 70 s of simulation time): score 23.8, route 23.8%, penalty 1.00
+   video: 532 frames, 53.2 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/012_NonSignalizedJunctionLeftTurn/videos/12_NonSignalizedJunctionLeftTurn.mp4
+video -> scenario_sweep_220/videos/012_NonSignalizedJunctionLeftTurn.mp4
+end 02:04:38
+[14/220] route 13 NonSignalizedJunctionRightTurn  start 02:04:38
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 234 frames, 23.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/013_NonSignalizedJunctionRightTurn/videos/13_NonSignalizedJunctionRightTurn.mp4
+video -> scenario_sweep_220/videos/013_NonSignalizedJunctionRightTurn.mp4
+end 02:06:50
+[15/220] route 14 OppositeVehicleTakingPriority  start 02:06:50
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 89 frames, 8.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/014_OppositeVehicleTakingPriority/videos/14_OppositeVehicleTakingPriority.mp4
+video -> scenario_sweep_220/videos/014_OppositeVehicleTakingPriority.mp4
+end 02:08:50
+[16/220] route 15 OppositeVehicleTakingPriority  start 02:08:50
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 148 frames, 14.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/015_OppositeVehicleTakingPriority/videos/15_OppositeVehicleTakingPriority.mp4
+video -> scenario_sweep_220/videos/015_OppositeVehicleTakingPriority.mp4
+end 02:11:09
+[17/220] route 16 OppositeVehicleTakingPriority  start 02:11:09
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 193 frames, 19.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/016_OppositeVehicleTakingPriority/videos/16_OppositeVehicleTakingPriority.mp4
+video -> scenario_sweep_220/videos/016_OppositeVehicleTakingPriority.mp4
+end 02:13:39
+[18/220] route 17 VehicleTurningRoute  start 02:13:39
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 141 frames, 14.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/017_VehicleTurningRoute/videos/17_VehicleTurningRoute.mp4
+video -> scenario_sweep_220/videos/017_VehicleTurningRoute.mp4
+end 02:15:55
+[19/220] route 18 VehicleTurningRoutePedestrian  start 02:15:55
+exit 0
+   Completed: score 25.0, route 100.0%, penalty 0.25, collisions_pedestrian
+   video: 298 frames, 29.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/018_VehicleTurningRoutePedestrian/videos/18_VehicleTurningRoutePedestrian.mp4
+video -> scenario_sweep_220/videos/018_VehicleTurningRoutePedestrian.mp4
+end 02:18:17
+[20/220] route 19 EnterActorFlow  start 02:18:17
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 26.7, route 26.7%, penalty 1.00
+   video: 304 frames, 30.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/019_EnterActorFlow/videos/19_EnterActorFlow.mp4
+video -> scenario_sweep_220/videos/019_EnterActorFlow.mp4
+end 02:20:43
+[21/220] route 20 BlockedIntersection  start 02:20:43
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 133 frames, 13.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/020_BlockedIntersection/videos/20_BlockedIntersection.mp4
+video -> scenario_sweep_220/videos/020_BlockedIntersection.mp4
+end 02:22:52
+[22/220] route 21 BlockedIntersection  start 02:22:52
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 30.5, route 30.5%, penalty 1.00
+   video: 238 frames, 23.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/021_BlockedIntersection/videos/21_BlockedIntersection.mp4
+video -> scenario_sweep_220/videos/021_BlockedIntersection.mp4
+end 02:25:44
+[23/220] route 22 MergerIntoSlowTraffic  start 02:25:44
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 129 frames, 12.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/022_MergerIntoSlowTraffic/videos/22_MergerIntoSlowTraffic.mp4
+video -> scenario_sweep_220/videos/022_MergerIntoSlowTraffic.mp4
+end 02:27:36
+[24/220] route 23 MergerIntoSlowTraffic  start 02:27:36
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 137 frames, 13.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/023_MergerIntoSlowTraffic/videos/23_MergerIntoSlowTraffic.mp4
+video -> scenario_sweep_220/videos/023_MergerIntoSlowTraffic.mp4
+end 02:29:39
+[25/220] route 24 HighwayCutIn  start 02:29:39
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 69 frames, 6.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/024_HighwayCutIn/videos/24_HighwayCutIn.mp4
+video -> scenario_sweep_220/videos/024_HighwayCutIn.mp4
+end 02:31:33
+[26/220] route 25 VanillaSignalizedTurnEncounterRedLight  start 02:31:34
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 473 frames, 47.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/025_VanillaSignalizedTurnEncounterRedLight/videos/25_VanillaSignalizedTurnEncounterRedLight.mp4
+video -> scenario_sweep_220/videos/025_VanillaSignalizedTurnEncounterRedLight.mp4
+end 02:34:29
+[27/220] route 26 VanillaNonSignalizedTurn  start 02:34:29
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 89 frames, 8.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/026_VanillaNonSignalizedTurn/videos/26_VanillaNonSignalizedTurn.mp4
+video -> scenario_sweep_220/videos/026_VanillaNonSignalizedTurn.mp4
+end 02:36:20
+[28/220] route 27 VanillaNonSignalizedTurn  start 02:36:20
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 88 frames, 8.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/027_VanillaNonSignalizedTurn/videos/27_VanillaNonSignalizedTurn.mp4
+video -> scenario_sweep_220/videos/027_VanillaNonSignalizedTurn.mp4
+end 02:38:10
+[29/220] route 28 VanillaNonSignalizedTurn  start 02:38:10
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 99 frames, 9.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/028_VanillaNonSignalizedTurn/videos/28_VanillaNonSignalizedTurn.mp4
+video -> scenario_sweep_220/videos/028_VanillaNonSignalizedTurn.mp4
+end 02:39:56
+[30/220] route 29 VanillaNonSignalizedTurnEncounterStopsign  start 02:39:56
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 204 frames, 20.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/029_VanillaNonSignalizedTurnEncounterStopsign/videos/29_VanillaNonSignalizedTurnEncounterStopsign.mp4
+video -> scenario_sweep_220/videos/029_VanillaNonSignalizedTurnEncounterStopsign.mp4
+end 02:41:58
+[31/220] route 30 ConstructionObstacle  start 02:41:58
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 172 frames, 17.2 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/030_ConstructionObstacle/videos/30_ConstructionObstacle.mp4
+video -> scenario_sweep_220/videos/030_ConstructionObstacle.mp4
+end 02:43:56
+[32/220] route 31 ConstructionObstacle  start 02:43:56
+exit 0
+   Completed: score 65.0, route 100.0%, penalty 0.65, collisions_layout
+   video: 375 frames, 37.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/031_ConstructionObstacle/videos/31_ConstructionObstacle.mp4
+video -> scenario_sweep_220/videos/031_ConstructionObstacle.mp4
+end 02:46:35
+[33/220] route 32 Accident  start 02:46:35
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 182 frames, 18.2 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/032_Accident/videos/32_Accident.mp4
+video -> scenario_sweep_220/videos/032_Accident.mp4
+end 02:48:36
+[34/220] route 33 Accident  start 02:48:36
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 194 frames, 19.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/033_Accident/videos/33_Accident.mp4
+video -> scenario_sweep_220/videos/033_Accident.mp4
+end 02:50:54
+[35/220] route 34 ParkedObstacle  start 02:50:54
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 172 frames, 17.2 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/034_ParkedObstacle/videos/34_ParkedObstacle.mp4
+video -> scenario_sweep_220/videos/034_ParkedObstacle.mp4
+end 02:52:52
+[36/220] route 35 ConstructionObstacleTwoWays  start 02:52:52
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 245 frames, 24.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/035_ConstructionObstacleTwoWays/videos/35_ConstructionObstacleTwoWays.mp4
+video -> scenario_sweep_220/videos/035_ConstructionObstacleTwoWays.mp4
+end 02:55:06
+[37/220] route 36 AccidentTwoWays  start 02:55:06
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 33.1, route 33.1%, penalty 1.00
+   video: 243 frames, 24.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/036_AccidentTwoWays/videos/36_AccidentTwoWays.mp4
+video -> scenario_sweep_220/videos/036_AccidentTwoWays.mp4
+end 02:57:34
+[38/220] route 37 ParkedObstacleTwoWays  start 02:57:34
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 269 frames, 26.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/037_ParkedObstacleTwoWays/videos/37_ParkedObstacleTwoWays.mp4
+video -> scenario_sweep_220/videos/037_ParkedObstacleTwoWays.mp4
+end 03:00:03
+[39/220] route 38 ParkedObstacleTwoWays  start 03:00:03
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 33.7, route 33.7%, penalty 1.00
+   video: 350 frames, 35.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/038_ParkedObstacleTwoWays/videos/38_ParkedObstacleTwoWays.mp4
+video -> scenario_sweep_220/videos/038_ParkedObstacleTwoWays.mp4
+end 03:02:22
+[40/220] route 39 StaticCutIn  start 03:02:22
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 172 frames, 17.2 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/039_StaticCutIn/videos/39_StaticCutIn.mp4
+video -> scenario_sweep_220/videos/039_StaticCutIn.mp4
+end 03:04:26
+[41/220] route 40 StaticCutIn  start 03:04:26
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 168 frames, 16.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/040_StaticCutIn/videos/40_StaticCutIn.mp4
+video -> scenario_sweep_220/videos/040_StaticCutIn.mp4
+end 03:06:23
+[42/220] route 41 InvadingTurn  start 03:06:23
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 125 frames, 12.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/041_InvadingTurn/videos/41_InvadingTurn.mp4
+video -> scenario_sweep_220/videos/041_InvadingTurn.mp4
+end 03:08:22
+[43/220] route 42 InvadingTurn  start 03:08:22
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 126 frames, 12.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/042_InvadingTurn/videos/42_InvadingTurn.mp4
+video -> scenario_sweep_220/videos/042_InvadingTurn.mp4
+end 03:10:20
+[44/220] route 43 OppositeVehicleRunningRedLight  start 03:10:20
+exit 0
+   Completed: score 41.4, route 100.0%, penalty 0.41, collisions_vehicle, red_light, outside_route_lanes
+   video: 177 frames, 17.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/043_OppositeVehicleRunningRedLight/videos/43_OppositeVehicleRunningRedLight.mp4
+video -> scenario_sweep_220/videos/043_OppositeVehicleRunningRedLight.mp4
+end 03:12:36
+[45/220] route 44 OppositeVehicleRunningRedLight  start 03:12:36
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 153 frames, 15.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/044_OppositeVehicleRunningRedLight/videos/44_OppositeVehicleRunningRedLight.mp4
+video -> scenario_sweep_220/videos/044_OppositeVehicleRunningRedLight.mp4
+end 03:14:38
+[46/220] route 45 NonSignalizedJunctionLeftTurn  start 03:14:38
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 352 frames, 35.2 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/045_NonSignalizedJunctionLeftTurn/videos/45_NonSignalizedJunctionLeftTurn.mp4
+video -> scenario_sweep_220/videos/045_NonSignalizedJunctionLeftTurn.mp4
+end 03:17:14
+[47/220] route 46 NonSignalizedJunctionRightTurn  start 03:17:14
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 93 frames, 9.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/046_NonSignalizedJunctionRightTurn/videos/46_NonSignalizedJunctionRightTurn.mp4
+video -> scenario_sweep_220/videos/046_NonSignalizedJunctionRightTurn.mp4
+end 03:19:07
+[48/220] route 47 OppositeVehicleTakingPriority  start 03:19:07
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 15.6, route 66.9%, penalty 0.23, collisions_layout, collisions_vehicle
+   video: 273 frames, 27.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/047_OppositeVehicleTakingPriority/videos/47_OppositeVehicleTakingPriority.mp4
+video -> scenario_sweep_220/videos/047_OppositeVehicleTakingPriority.mp4
+end 03:21:39
+[49/220] route 48 VehicleTurningRoute  start 03:21:39
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 137 frames, 13.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/048_VehicleTurningRoute/videos/48_VehicleTurningRoute.mp4
+video -> scenario_sweep_220/videos/048_VehicleTurningRoute.mp4
+end 03:24:03
+[50/220] route 49 BlockedIntersection  start 03:24:03
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 0.0, route 0.0%, penalty 1.00
+   video: 239 frames, 23.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/049_BlockedIntersection/videos/49_BlockedIntersection.mp4
+video -> scenario_sweep_220/videos/049_BlockedIntersection.mp4
+end 03:26:16
+[51/220] route 50 MergerIntoSlowTraffic  start 03:26:16
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 126 frames, 12.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/050_MergerIntoSlowTraffic/videos/50_MergerIntoSlowTraffic.mp4
+video -> scenario_sweep_220/videos/050_MergerIntoSlowTraffic.mp4
+end 03:28:10
+[52/220] route 51 HighwayCutIn  start 03:28:10
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 128 frames, 12.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/051_HighwayCutIn/videos/51_HighwayCutIn.mp4
+video -> scenario_sweep_220/videos/051_HighwayCutIn.mp4
+end 03:30:17
+[53/220] route 52 HighwayCutIn  start 03:30:17
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 91 frames, 9.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/052_HighwayCutIn/videos/52_HighwayCutIn.mp4
+video -> scenario_sweep_220/videos/052_HighwayCutIn.mp4
+end 03:32:12
+[54/220] route 53 HighwayCutIn  start 03:32:12
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 134 frames, 13.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/053_HighwayCutIn/videos/53_HighwayCutIn.mp4
+video -> scenario_sweep_220/videos/053_HighwayCutIn.mp4
+end 03:34:14
+[55/220] route 54 CrossingBicycleFlow  start 03:34:14
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 111 frames, 11.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/054_CrossingBicycleFlow/videos/54_CrossingBicycleFlow.mp4
+video -> scenario_sweep_220/videos/054_CrossingBicycleFlow.mp4
+end 03:36:13
+[56/220] route 55 CrossingBicycleFlow  start 03:36:13
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 153 frames, 15.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/055_CrossingBicycleFlow/videos/55_CrossingBicycleFlow.mp4
+video -> scenario_sweep_220/videos/055_CrossingBicycleFlow.mp4
+end 03:38:16
+[57/220] route 56 CrossingBicycleFlow  start 03:38:16
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 158 frames, 15.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/056_CrossingBicycleFlow/videos/56_CrossingBicycleFlow.mp4
+video -> scenario_sweep_220/videos/056_CrossingBicycleFlow.mp4
+end 03:40:26
+[58/220] route 57 CrossingBicycleFlow  start 03:40:26
+exit 0
+   Failed - Simulation crashed (watchdog: route over 70 s of simulation time): score 39.2, route 61.5%, penalty 0.64, collisions_layout, outside_route_lanes
+   video: 673 frames, 67.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/057_CrossingBicycleFlow/videos/57_CrossingBicycleFlow.mp4
+video -> scenario_sweep_220/videos/057_CrossingBicycleFlow.mp4
+end 03:44:18
+[59/220] route 58 CrossingBicycleFlow  start 03:44:18
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 166 frames, 16.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/058_CrossingBicycleFlow/videos/58_CrossingBicycleFlow.mp4
+video -> scenario_sweep_220/videos/058_CrossingBicycleFlow.mp4
+end 03:46:22
+[60/220] route 59 VanillaSignalizedTurnEncounterRedLight  start 03:46:22
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 5.6, route 5.6%, penalty 1.00
+   video: 365 frames, 36.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/059_VanillaSignalizedTurnEncounterRedLight/videos/59_VanillaSignalizedTurnEncounterRedLight.mp4
+video -> scenario_sweep_220/videos/059_VanillaSignalizedTurnEncounterRedLight.mp4
+end 03:48:59
+[61/220] route 60 VanillaNonSignalizedTurn  start 03:48:59
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 97 frames, 9.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/060_VanillaNonSignalizedTurn/videos/60_VanillaNonSignalizedTurn.mp4
+video -> scenario_sweep_220/videos/060_VanillaNonSignalizedTurn.mp4
+end 03:50:50
+[62/220] route 61 VanillaNonSignalizedTurnEncounterStopsign  start 03:50:50
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 191 frames, 19.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/061_VanillaNonSignalizedTurnEncounterStopsign/videos/61_VanillaNonSignalizedTurnEncounterStopsign.mp4
+video -> scenario_sweep_220/videos/061_VanillaNonSignalizedTurnEncounterStopsign.mp4
+end 03:52:56
+[63/220] route 62 VanillaNonSignalizedTurnEncounterStopsign  start 03:52:56
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 241 frames, 24.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/062_VanillaNonSignalizedTurnEncounterStopsign/videos/62_VanillaNonSignalizedTurnEncounterStopsign.mp4
+video -> scenario_sweep_220/videos/062_VanillaNonSignalizedTurnEncounterStopsign.mp4
+end 03:55:06
+[64/220] route 63 ParkingCrossingPedestrian  start 03:55:06
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 170 frames, 17.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/063_ParkingCrossingPedestrian/videos/63_ParkingCrossingPedestrian.mp4
+video -> scenario_sweep_220/videos/063_ParkingCrossingPedestrian.mp4
+end 03:57:14
+[65/220] route 64 ParkingCrossingPedestrian  start 03:57:14
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 278 frames, 27.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/064_ParkingCrossingPedestrian/videos/64_ParkingCrossingPedestrian.mp4
+video -> scenario_sweep_220/videos/064_ParkingCrossingPedestrian.mp4
+end 03:59:33
+[66/220] route 65 Accident  start 03:59:33
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 160 frames, 16.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/065_Accident/videos/65_Accident.mp4
+video -> scenario_sweep_220/videos/065_Accident.mp4
+end 04:01:35
+[67/220] route 66 YieldToEmergencyVehicle  start 04:01:35
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 99 frames, 9.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/066_YieldToEmergencyVehicle/videos/66_YieldToEmergencyVehicle.mp4
+video -> scenario_sweep_220/videos/066_YieldToEmergencyVehicle.mp4
+end 04:03:33
+[68/220] route 67 YieldToEmergencyVehicle  start 04:03:33
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 89 frames, 8.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/067_YieldToEmergencyVehicle/videos/67_YieldToEmergencyVehicle.mp4
+video -> scenario_sweep_220/videos/067_YieldToEmergencyVehicle.mp4
+end 04:05:41
+[69/220] route 68 YieldToEmergencyVehicle  start 04:05:41
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 84 frames, 8.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/068_YieldToEmergencyVehicle/videos/68_YieldToEmergencyVehicle.mp4
+video -> scenario_sweep_220/videos/068_YieldToEmergencyVehicle.mp4
+end 04:07:42
+[70/220] route 69 YieldToEmergencyVehicle  start 04:07:42
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 104 frames, 10.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/069_YieldToEmergencyVehicle/videos/69_YieldToEmergencyVehicle.mp4
+video -> scenario_sweep_220/videos/069_YieldToEmergencyVehicle.mp4
+end 04:09:44
+[71/220] route 70 AccidentTwoWays  start 04:09:44
+exit 0
+   Failed - Simulation crashed (watchdog: route over 70 s of simulation time): score 33.9, route 33.9%, penalty 1.00
+   video: 461 frames, 46.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/070_AccidentTwoWays/videos/70_AccidentTwoWays.mp4
+video -> scenario_sweep_220/videos/070_AccidentTwoWays.mp4
+end 04:12:45
+[72/220] route 71 HazardAtSideLaneTwoWays  start 04:12:45
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 346 frames, 34.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/071_HazardAtSideLaneTwoWays/videos/71_HazardAtSideLaneTwoWays.mp4
+video -> scenario_sweep_220/videos/071_HazardAtSideLaneTwoWays.mp4
+end 04:15:12
+[73/220] route 72 ParkedObstacleTwoWays  start 04:15:12
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 184 frames, 18.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/072_ParkedObstacleTwoWays/videos/72_ParkedObstacleTwoWays.mp4
+video -> scenario_sweep_220/videos/072_ParkedObstacleTwoWays.mp4
+end 04:17:41
+[74/220] route 73 VehicleOpensDoorTwoWays  start 04:17:41
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 297 frames, 29.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/073_VehicleOpensDoorTwoWays/videos/73_VehicleOpensDoorTwoWays.mp4
+video -> scenario_sweep_220/videos/073_VehicleOpensDoorTwoWays.mp4
+end 04:20:00
+[75/220] route 74 VehicleOpensDoorTwoWays  start 04:20:00
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 112 frames, 11.2 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/074_VehicleOpensDoorTwoWays/videos/74_VehicleOpensDoorTwoWays.mp4
+video -> scenario_sweep_220/videos/074_VehicleOpensDoorTwoWays.mp4
+end 04:22:07
+[76/220] route 75 VehicleOpensDoorTwoWays  start 04:22:07
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 105 frames, 10.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/075_VehicleOpensDoorTwoWays/videos/75_VehicleOpensDoorTwoWays.mp4
+video -> scenario_sweep_220/videos/075_VehicleOpensDoorTwoWays.mp4
+end 04:24:14
+[77/220] route 76 VehicleOpensDoorTwoWays  start 04:24:14
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 96 frames, 9.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/076_VehicleOpensDoorTwoWays/videos/76_VehicleOpensDoorTwoWays.mp4
+video -> scenario_sweep_220/videos/076_VehicleOpensDoorTwoWays.mp4
+end 04:26:19
+[78/220] route 77 ParkingExit  start 04:26:19
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 141 frames, 14.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/077_ParkingExit/videos/77_ParkingExit.mp4
+video -> scenario_sweep_220/videos/077_ParkingExit.mp4
+end 04:28:29
+[79/220] route 78 ParkingExit  start 04:28:29
+exit 0
+   Completed: score 95.1, route 100.0%, penalty 0.95, outside_route_lanes
+   video: 108 frames, 10.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/078_ParkingExit/videos/78_ParkingExit.mp4
+video -> scenario_sweep_220/videos/078_ParkingExit.mp4
+end 04:30:35
+[80/220] route 79 HardBreakRoute  start 04:30:35
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 265 frames, 26.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/079_HardBreakRoute/videos/79_HardBreakRoute.mp4
+video -> scenario_sweep_220/videos/079_HardBreakRoute.mp4
+end 04:32:51
+[81/220] route 80 ControlLoss  start 04:32:51
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 107 frames, 10.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/080_ControlLoss/videos/80_ControlLoss.mp4
+video -> scenario_sweep_220/videos/080_ControlLoss.mp4
+end 04:34:49
+[82/220] route 81 InvadingTurn  start 04:34:49
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 90 frames, 9.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/081_InvadingTurn/videos/81_InvadingTurn.mp4
+video -> scenario_sweep_220/videos/081_InvadingTurn.mp4
+end 04:36:52
+[83/220] route 82 InvadingTurn  start 04:36:52
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 71 frames, 7.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/082_InvadingTurn/videos/82_InvadingTurn.mp4
+video -> scenario_sweep_220/videos/082_InvadingTurn.mp4
+end 04:38:51
+[84/220] route 83 InvadingTurn  start 04:38:51
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 113 frames, 11.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/083_InvadingTurn/videos/83_InvadingTurn.mp4
+video -> scenario_sweep_220/videos/083_InvadingTurn.mp4
+end 04:40:46
+[85/220] route 84 NonSignalizedJunctionRightTurn  start 04:40:46
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 164 frames, 16.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/084_NonSignalizedJunctionRightTurn/videos/84_NonSignalizedJunctionRightTurn.mp4
+video -> scenario_sweep_220/videos/084_NonSignalizedJunctionRightTurn.mp4
+end 04:42:55
+[86/220] route 85 NonSignalizedJunctionRightTurn  start 04:42:55
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 20.7, route 63.0%, penalty 0.33, collisions_vehicle, outside_route_lanes
+   video: 401 frames, 40.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/085_NonSignalizedJunctionRightTurn/videos/85_NonSignalizedJunctionRightTurn.mp4
+video -> scenario_sweep_220/videos/085_NonSignalizedJunctionRightTurn.mp4
+end 04:45:31
+[87/220] route 86 NonSignalizedJunctionRightTurn  start 04:45:31
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 177 frames, 17.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/086_NonSignalizedJunctionRightTurn/videos/86_NonSignalizedJunctionRightTurn.mp4
+video -> scenario_sweep_220/videos/086_NonSignalizedJunctionRightTurn.mp4
+end 04:47:34
+[88/220] route 87 OppositeVehicleTakingPriority  start 04:47:35
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 91 frames, 9.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/087_OppositeVehicleTakingPriority/videos/87_OppositeVehicleTakingPriority.mp4
+video -> scenario_sweep_220/videos/087_OppositeVehicleTakingPriority.mp4
+end 04:49:44
+[89/220] route 88 VehicleTurningRoute  start 04:49:44
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 32.9, route 54.8%, penalty 0.60, collisions_vehicle
+   video: 209 frames, 20.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/088_VehicleTurningRoute/videos/88_VehicleTurningRoute.mp4
+video -> scenario_sweep_220/videos/088_VehicleTurningRoute.mp4
+end 04:52:15
+[90/220] route 89 VehicleTurningRoute  start 04:52:15
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 146 frames, 14.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/089_VehicleTurningRoute/videos/89_VehicleTurningRoute.mp4
+video -> scenario_sweep_220/videos/089_VehicleTurningRoute.mp4
+end 04:54:34
+[91/220] route 90 VehicleTurningRoute  start 04:54:34
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 118 frames, 11.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/090_VehicleTurningRoute/videos/90_VehicleTurningRoute.mp4
+video -> scenario_sweep_220/videos/090_VehicleTurningRoute.mp4
+end 04:56:56
+[92/220] route 91 VehicleTurningRoutePedestrian  start 04:56:56
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 313 frames, 31.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/091_VehicleTurningRoutePedestrian/videos/91_VehicleTurningRoutePedestrian.mp4
+video -> scenario_sweep_220/videos/091_VehicleTurningRoutePedestrian.mp4
+end 04:59:47
+[93/220] route 92 VehicleTurningRoutePedestrian  start 04:59:47
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 21.9, route 21.9%, penalty 1.00
+   video: 359 frames, 35.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/092_VehicleTurningRoutePedestrian/videos/92_VehicleTurningRoutePedestrian.mp4
+video -> scenario_sweep_220/videos/092_VehicleTurningRoutePedestrian.mp4
+end 05:02:37
+[94/220] route 93 EnterActorFlow  start 05:02:37
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 209 frames, 20.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/093_EnterActorFlow/videos/93_EnterActorFlow.mp4
+video -> scenario_sweep_220/videos/093_EnterActorFlow.mp4
+end 05:05:00
+[95/220] route 94 MergerIntoSlowTraffic  start 05:05:00
+exit 0
+   video: 153 frames, 15.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/094_MergerIntoSlowTraffic/videos/94_MergerIntoSlowTraffic.mp4
+video -> scenario_sweep_220/videos/094_MergerIntoSlowTraffic.mp4
+end 05:07:08
+[96/220] route 95 MergerIntoSlowTraffic  start 05:07:08
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00, route_dev
+   video: 140 frames, 14.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/095_MergerIntoSlowTraffic/videos/95_MergerIntoSlowTraffic.mp4
+video -> scenario_sweep_220/videos/095_MergerIntoSlowTraffic.mp4
+end 05:09:11
+[97/220] route 96 HighwayCutIn  start 05:09:11
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 175 frames, 17.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/096_HighwayCutIn/videos/96_HighwayCutIn.mp4
+video -> scenario_sweep_220/videos/096_HighwayCutIn.mp4
+end 05:11:17
+[98/220] route 97 VanillaSignalizedTurnEncounterRedLight  start 05:11:17
+exit 0
+   Completed: score 70.0, route 100.0%, penalty 0.70, red_light
+   video: 346 frames, 34.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/097_VanillaSignalizedTurnEncounterRedLight/videos/97_VanillaSignalizedTurnEncounterRedLight.mp4
+video -> scenario_sweep_220/videos/097_VanillaSignalizedTurnEncounterRedLight.mp4
+end 05:13:38
+[99/220] route 98 VanillaSignalizedTurnEncounterRedLight  start 05:13:38
+exit 0
+   Completed: score 70.0, route 100.0%, penalty 0.70, red_light
+   video: 200 frames, 20.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/098_VanillaSignalizedTurnEncounterRedLight/videos/98_VanillaSignalizedTurnEncounterRedLight.mp4
+video -> scenario_sweep_220/videos/098_VanillaSignalizedTurnEncounterRedLight.mp4
+end 05:16:18
+[100/220] route 99 VanillaSignalizedTurnEncounterRedLight  start 05:16:18
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 114 frames, 11.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/099_VanillaSignalizedTurnEncounterRedLight/videos/99_VanillaSignalizedTurnEncounterRedLight.mp4
+video -> scenario_sweep_220/videos/099_VanillaSignalizedTurnEncounterRedLight.mp4
+end 05:18:39
+[101/220] route 100 VanillaNonSignalizedTurn  start 05:18:39
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 87 frames, 8.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/100_VanillaNonSignalizedTurn/videos/100_VanillaNonSignalizedTurn.mp4
+video -> scenario_sweep_220/videos/100_VanillaNonSignalizedTurn.mp4
+end 05:20:37
+[102/220] route 101 VanillaNonSignalizedTurnEncounterStopsign  start 05:20:37
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 189 frames, 18.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/101_VanillaNonSignalizedTurnEncounterStopsign/videos/101_VanillaNonSignalizedTurnEncounterStopsign.mp4
+video -> scenario_sweep_220/videos/101_VanillaNonSignalizedTurnEncounterStopsign.mp4
+end 05:22:57
+[103/220] route 102 VanillaNonSignalizedTurnEncounterStopsign  start 05:22:57
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 157 frames, 15.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/102_VanillaNonSignalizedTurnEncounterStopsign/videos/102_VanillaNonSignalizedTurnEncounterStopsign.mp4
+video -> scenario_sweep_220/videos/102_VanillaNonSignalizedTurnEncounterStopsign.mp4
+end 05:25:03
+[104/220] route 103 SignalizedJunctionLeftTurn  start 05:25:03
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 216 frames, 21.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/103_SignalizedJunctionLeftTurn/videos/103_SignalizedJunctionLeftTurn.mp4
+video -> scenario_sweep_220/videos/103_SignalizedJunctionLeftTurn.mp4
+end 05:27:20
+[105/220] route 104 SignalizedJunctionLeftTurn  start 05:27:20
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 156 frames, 15.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/104_SignalizedJunctionLeftTurn/videos/104_SignalizedJunctionLeftTurn.mp4
+video -> scenario_sweep_220/videos/104_SignalizedJunctionLeftTurn.mp4
+end 05:29:31
+[106/220] route 105 SignalizedJunctionLeftTurn  start 05:29:31
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 178 frames, 17.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/105_SignalizedJunctionLeftTurn/videos/105_SignalizedJunctionLeftTurn.mp4
+video -> scenario_sweep_220/videos/105_SignalizedJunctionLeftTurn.mp4
+end 05:31:31
+[107/220] route 106 SignalizedJunctionLeftTurn  start 05:31:31
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 123 frames, 12.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/106_SignalizedJunctionLeftTurn/videos/106_SignalizedJunctionLeftTurn.mp4
+video -> scenario_sweep_220/videos/106_SignalizedJunctionLeftTurn.mp4
+end 05:33:28
+[108/220] route 107 SignalizedJunctionLeftTurn  start 05:33:29
+exit 0
+   Failed - Simulation crashed (watchdog: route over 70 s of simulation time): score 23.8, route 61.0%, penalty 0.39, collisions_layout, collisions_vehicle
+   video: 367 frames, 36.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/107_SignalizedJunctionLeftTurn/videos/107_SignalizedJunctionLeftTurn.mp4
+video -> scenario_sweep_220/videos/107_SignalizedJunctionLeftTurn.mp4
+end 05:36:23
+[109/220] route 108 SignalizedJunctionRightTurn  start 05:36:23
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 104 frames, 10.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/108_SignalizedJunctionRightTurn/videos/108_SignalizedJunctionRightTurn.mp4
+video -> scenario_sweep_220/videos/108_SignalizedJunctionRightTurn.mp4
+end 05:38:13
+[110/220] route 109 VehicleTurningRoutePedestrian  start 05:38:13
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 170 frames, 17.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/109_VehicleTurningRoutePedestrian/videos/109_VehicleTurningRoutePedestrian.mp4
+video -> scenario_sweep_220/videos/109_VehicleTurningRoutePedestrian.mp4
+end 05:40:16
+[111/220] route 110 VehicleTurningRoutePedestrian  start 05:40:16
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 485 frames, 48.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/110_VehicleTurningRoutePedestrian/videos/110_VehicleTurningRoutePedestrian.mp4
+video -> scenario_sweep_220/videos/110_VehicleTurningRoutePedestrian.mp4
+end 05:43:15
+[112/220] route 111 EnterActorFlow  start 05:43:15
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 361 frames, 36.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/111_EnterActorFlow/videos/111_EnterActorFlow.mp4
+video -> scenario_sweep_220/videos/111_EnterActorFlow.mp4
+end 05:45:36
+[113/220] route 112 EnterActorFlow  start 05:45:36
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 174 frames, 17.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/112_EnterActorFlow/videos/112_EnterActorFlow.mp4
+video -> scenario_sweep_220/videos/112_EnterActorFlow.mp4
+end 05:47:33
+[114/220] route 113 PedestrianCrossing  start 05:47:33
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 195 frames, 19.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/113_PedestrianCrossing/videos/113_PedestrianCrossing.mp4
+video -> scenario_sweep_220/videos/113_PedestrianCrossing.mp4
+end 05:49:37
+[115/220] route 114 VanillaSignalizedTurnEncounterGreenLight  start 05:49:37
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 5.4, route 5.4%, penalty 1.00
+   video: 349 frames, 34.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/114_VanillaSignalizedTurnEncounterGreenLight/videos/114_VanillaSignalizedTurnEncounterGreenLight.mp4
+video -> scenario_sweep_220/videos/114_VanillaSignalizedTurnEncounterGreenLight.mp4
+end 05:52:36
+[116/220] route 115 VanillaSignalizedTurnEncounterGreenLight  start 05:52:36
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 180 frames, 18.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/115_VanillaSignalizedTurnEncounterGreenLight/videos/115_VanillaSignalizedTurnEncounterGreenLight.mp4
+video -> scenario_sweep_220/videos/115_VanillaSignalizedTurnEncounterGreenLight.mp4
+end 05:54:49
+[117/220] route 116 VanillaSignalizedTurnEncounterGreenLight  start 05:54:49
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 363 frames, 36.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/116_VanillaSignalizedTurnEncounterGreenLight/videos/116_VanillaSignalizedTurnEncounterGreenLight.mp4
+video -> scenario_sweep_220/videos/116_VanillaSignalizedTurnEncounterGreenLight.mp4
+end 05:57:20
+[118/220] route 117 SequentialLaneChange  start 05:57:20
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 124 frames, 12.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/117_SequentialLaneChange/videos/117_SequentialLaneChange.mp4
+video -> scenario_sweep_220/videos/117_SequentialLaneChange.mp4
+end 05:59:13
+[119/220] route 118 SequentialLaneChange  start 05:59:13
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 157 frames, 15.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/118_SequentialLaneChange/videos/118_SequentialLaneChange.mp4
+video -> scenario_sweep_220/videos/118_SequentialLaneChange.mp4
+end 06:01:09
+[120/220] route 119 SequentialLaneChange  start 06:01:09
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 307 frames, 30.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/119_SequentialLaneChange/videos/119_SequentialLaneChange.mp4
+video -> scenario_sweep_220/videos/119_SequentialLaneChange.mp4
+end 06:03:42
+[121/220] route 120 SequentialLaneChange  start 06:03:42
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 154 frames, 15.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/120_SequentialLaneChange/videos/120_SequentialLaneChange.mp4
+video -> scenario_sweep_220/videos/120_SequentialLaneChange.mp4
+end 06:05:40
+[122/220] route 121 SequentialLaneChange  start 06:05:40
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 151 frames, 15.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/121_SequentialLaneChange/videos/121_SequentialLaneChange.mp4
+video -> scenario_sweep_220/videos/121_SequentialLaneChange.mp4
+end 06:07:43
+[123/220] route 122 DynamicObjectCrossing  start 06:07:43
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 93 frames, 9.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/122_DynamicObjectCrossing/videos/122_DynamicObjectCrossing.mp4
+video -> scenario_sweep_220/videos/122_DynamicObjectCrossing.mp4
+end 06:09:44
+[124/220] route 123 ParkingCrossingPedestrian  start 06:09:44
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 104 frames, 10.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/123_ParkingCrossingPedestrian/videos/123_ParkingCrossingPedestrian.mp4
+video -> scenario_sweep_220/videos/123_ParkingCrossingPedestrian.mp4
+end 06:12:00
+[125/220] route 124 ParkingCutIn  start 06:12:00
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 144 frames, 14.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/124_ParkingCutIn/videos/124_ParkingCutIn.mp4
+video -> scenario_sweep_220/videos/124_ParkingCutIn.mp4
+end 06:13:58
+[126/220] route 125 ParkingCutIn  start 06:13:58
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 130 frames, 13.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/125_ParkingCutIn/videos/125_ParkingCutIn.mp4
+video -> scenario_sweep_220/videos/125_ParkingCutIn.mp4
+end 06:15:56
+[127/220] route 126 ParkingCutIn  start 06:15:56
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 184 frames, 18.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/126_ParkingCutIn/videos/126_ParkingCutIn.mp4
+video -> scenario_sweep_220/videos/126_ParkingCutIn.mp4
+end 06:18:07
+[128/220] route 127 ConstructionObstacleTwoWays  start 06:18:07
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 268 frames, 26.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/127_ConstructionObstacleTwoWays/videos/127_ConstructionObstacleTwoWays.mp4
+video -> scenario_sweep_220/videos/127_ConstructionObstacleTwoWays.mp4
+end 06:20:42
+[129/220] route 128 HighwayExit  start 06:20:42
+exit 0
+   video: 90 frames, 9.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/128_HighwayExit/videos/128_HighwayExit.mp4
+video -> scenario_sweep_220/videos/128_HighwayExit.mp4
+end 06:22:32
+[130/220] route 129 HighwayExit  start 06:22:32
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 119 frames, 11.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/129_HighwayExit/videos/129_HighwayExit.mp4
+video -> scenario_sweep_220/videos/129_HighwayExit.mp4
+end 06:24:24
+[131/220] route 130 HighwayExit  start 06:24:24
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 178 frames, 17.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/130_HighwayExit/videos/130_HighwayExit.mp4
+video -> scenario_sweep_220/videos/130_HighwayExit.mp4
+end 06:26:32
+[132/220] route 131 HighwayExit  start 06:26:32
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00, route_dev
+   video: 196 frames, 19.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/131_HighwayExit/videos/131_HighwayExit.mp4
+video -> scenario_sweep_220/videos/131_HighwayExit.mp4
+end 06:28:47
+[133/220] route 132 InterurbanAdvancedActorFlow  start 06:28:47
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 99 frames, 9.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/132_InterurbanAdvancedActorFlow/videos/132_InterurbanAdvancedActorFlow.mp4
+video -> scenario_sweep_220/videos/132_InterurbanAdvancedActorFlow.mp4
+end 06:30:42
+[134/220] route 133 InterurbanAdvancedActorFlow  start 06:30:42
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 98 frames, 9.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/133_InterurbanAdvancedActorFlow/videos/133_InterurbanAdvancedActorFlow.mp4
+video -> scenario_sweep_220/videos/133_InterurbanAdvancedActorFlow.mp4
+end 06:32:43
+[135/220] route 134 InterurbanAdvancedActorFlow  start 06:32:43
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 91 frames, 9.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/134_InterurbanAdvancedActorFlow/videos/134_InterurbanAdvancedActorFlow.mp4
+video -> scenario_sweep_220/videos/134_InterurbanAdvancedActorFlow.mp4
+end 06:34:31
+[136/220] route 135 MergerIntoSlowTrafficV2  start 06:34:31
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 133 frames, 13.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/135_MergerIntoSlowTrafficV2/videos/135_MergerIntoSlowTrafficV2.mp4
+video -> scenario_sweep_220/videos/135_MergerIntoSlowTrafficV2.mp4
+end 06:36:24
+[137/220] route 136 InterurbanActorFlow  start 06:36:24
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00, route_dev
+   video: 106 frames, 10.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/136_InterurbanActorFlow/videos/136_InterurbanActorFlow.mp4
+video -> scenario_sweep_220/videos/136_InterurbanActorFlow.mp4
+end 06:38:31
+[138/220] route 137 InterurbanActorFlow  start 06:38:31
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 81 frames, 8.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/137_InterurbanActorFlow/videos/137_InterurbanActorFlow.mp4
+video -> scenario_sweep_220/videos/137_InterurbanActorFlow.mp4
+end 06:40:23
+[139/220] route 138 InterurbanActorFlow  start 06:40:23
+exit 124
+end 06:50:23
+[140/220] route 139 InterurbanActorFlow  start 06:50:23
+exit 0
+   Completed: score 88.3, route 100.0%, penalty 0.88, outside_route_lanes
+   video: 78 frames, 7.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/139_InterurbanActorFlow/videos/139_InterurbanActorFlow.mp4
+video -> scenario_sweep_220/videos/139_InterurbanActorFlow.mp4
+end 06:52:15
+[141/220] route 140 HighwayExit  start 06:52:15
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle, route_dev
+   video: 224 frames, 22.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/140_HighwayExit/videos/140_HighwayExit.mp4
+video -> scenario_sweep_220/videos/140_HighwayExit.mp4
+end 06:54:27
+[142/220] route 141 InterurbanAdvancedActorFlow  start 06:54:27
+exit 0
+   Completed: score 96.6, route 100.0%, penalty 0.97, outside_route_lanes
+   video: 99 frames, 9.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/141_InterurbanAdvancedActorFlow/videos/141_InterurbanAdvancedActorFlow.mp4
+video -> scenario_sweep_220/videos/141_InterurbanAdvancedActorFlow.mp4
+end 06:56:21
+[143/220] route 142 InterurbanAdvancedActorFlow  start 06:56:21
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 97 frames, 9.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/142_InterurbanAdvancedActorFlow/videos/142_InterurbanAdvancedActorFlow.mp4
+video -> scenario_sweep_220/videos/142_InterurbanAdvancedActorFlow.mp4
+end 06:58:19
+[144/220] route 143 MergerIntoSlowTrafficV2  start 06:58:19
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 96 frames, 9.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/143_MergerIntoSlowTrafficV2/videos/143_MergerIntoSlowTrafficV2.mp4
+video -> scenario_sweep_220/videos/143_MergerIntoSlowTrafficV2.mp4
+end 07:00:12
+[145/220] route 144 InterurbanActorFlow  start 07:00:12
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 81 frames, 8.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/144_InterurbanActorFlow/videos/144_InterurbanActorFlow.mp4
+video -> scenario_sweep_220/videos/144_InterurbanActorFlow.mp4
+end 07:02:04
+[146/220] route 145 ParkingCrossingPedestrian  start 07:02:04
+exit 0
+   Completed: score 50.0, route 100.0%, penalty 0.50, collisions_pedestrian
+   video: 335 frames, 33.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/145_ParkingCrossingPedestrian/videos/145_ParkingCrossingPedestrian.mp4
+video -> scenario_sweep_220/videos/145_ParkingCrossingPedestrian.mp4
+end 07:03:54
+[147/220] route 146 DynamicObjectCrossing  start 07:03:54
+exit 0
+   Completed: score 50.0, route 100.0%, penalty 0.50, collisions_pedestrian
+   video: 191 frames, 19.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/146_DynamicObjectCrossing/videos/146_DynamicObjectCrossing.mp4
+video -> scenario_sweep_220/videos/146_DynamicObjectCrossing.mp4
+end 07:05:29
+[148/220] route 147 DynamicObjectCrossing  start 07:05:29
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 0.0, route 0.0%, penalty 1.00
+   video: 257 frames, 25.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/147_DynamicObjectCrossing/videos/147_DynamicObjectCrossing.mp4
+video -> scenario_sweep_220/videos/147_DynamicObjectCrossing.mp4
+end 07:07:10
+[149/220] route 148 Accident  start 07:07:10
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 78 frames, 7.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/148_Accident/videos/148_Accident.mp4
+video -> scenario_sweep_220/videos/148_Accident.mp4
+end 07:08:51
+[150/220] route 149 DynamicObjectCrossing  start 07:08:51
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 177 frames, 17.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/149_DynamicObjectCrossing/videos/149_DynamicObjectCrossing.mp4
+video -> scenario_sweep_220/videos/149_DynamicObjectCrossing.mp4
+end 07:10:31
+[151/220] route 150 HazardAtSideLaneTwoWays  start 07:10:31
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 98 frames, 9.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/150_HazardAtSideLaneTwoWays/videos/150_HazardAtSideLaneTwoWays.mp4
+video -> scenario_sweep_220/videos/150_HazardAtSideLaneTwoWays.mp4
+end 07:12:05
+[152/220] route 151 ParkingCrossingPedestrian  start 07:12:05
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 43.7, route 87.4%, penalty 0.50, collisions_pedestrian
+   video: 370 frames, 37.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/151_ParkingCrossingPedestrian/videos/151_ParkingCrossingPedestrian.mp4
+video -> scenario_sweep_220/videos/151_ParkingCrossingPedestrian.mp4
+end 07:13:54
+[153/220] route 152 HardBreakRoute  start 07:13:54
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 155 frames, 15.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/152_HardBreakRoute/videos/152_HardBreakRoute.mp4
+video -> scenario_sweep_220/videos/152_HardBreakRoute.mp4
+end 07:15:49
+[154/220] route 153 DynamicObjectCrossing  start 07:15:49
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 193 frames, 19.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/153_DynamicObjectCrossing/videos/153_DynamicObjectCrossing.mp4
+video -> scenario_sweep_220/videos/153_DynamicObjectCrossing.mp4
+end 07:17:32
+[155/220] route 154 ControlLoss  start 07:17:32
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 144 frames, 14.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/154_ControlLoss/videos/154_ControlLoss.mp4
+video -> scenario_sweep_220/videos/154_ControlLoss.mp4
+end 07:19:06
+[156/220] route 155 ConstructionObstacle  start 07:19:06
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 31.9, route 31.9%, penalty 1.00
+   video: 296 frames, 29.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/155_ConstructionObstacle/videos/155_ConstructionObstacle.mp4
+video -> scenario_sweep_220/videos/155_ConstructionObstacle.mp4
+end 07:21:10
+[157/220] route 156 ParkedObstacle  start 07:21:10
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 98 frames, 9.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/156_ParkedObstacle/videos/156_ParkedObstacle.mp4
+video -> scenario_sweep_220/videos/156_ParkedObstacle.mp4
+end 07:22:47
+[158/220] route 157 ParkingCutIn  start 07:22:47
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 95 frames, 9.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/157_ParkingCutIn/videos/157_ParkingCutIn.mp4
+video -> scenario_sweep_220/videos/157_ParkingCutIn.mp4
+end 07:24:21
+[159/220] route 158 HardBreakRoute  start 07:24:21
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 286 frames, 28.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/158_HardBreakRoute/videos/158_HardBreakRoute.mp4
+video -> scenario_sweep_220/videos/158_HardBreakRoute.mp4
+end 07:26:28
+[160/220] route 159 ControlLoss  start 07:26:28
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 106 frames, 10.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/159_ControlLoss/videos/159_ControlLoss.mp4
+video -> scenario_sweep_220/videos/159_ControlLoss.mp4
+end 07:27:55
+[161/220] route 160 ConstructionObstacle  start 07:27:55
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 114 frames, 11.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/160_ConstructionObstacle/videos/160_ConstructionObstacle.mp4
+video -> scenario_sweep_220/videos/160_ConstructionObstacle.mp4
+end 07:29:33
+[162/220] route 161 ConstructionObstacle  start 07:29:33
+exit 0
+   Completed: score 65.0, route 100.0%, penalty 0.65, collisions_layout
+   video: 380 frames, 38.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/161_ConstructionObstacle/videos/161_ConstructionObstacle.mp4
+video -> scenario_sweep_220/videos/161_ConstructionObstacle.mp4
+end 07:31:36
+[163/220] route 162 Accident  start 07:31:36
+exit 0
+   Completed: score 36.0, route 100.0%, penalty 0.36, collisions_vehicle
+   video: 112 frames, 11.2 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/162_Accident/videos/162_Accident.mp4
+video -> scenario_sweep_220/videos/162_Accident.mp4
+end 07:33:15
+[164/220] route 163 ControlLoss  start 07:33:15
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 195 frames, 19.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/163_ControlLoss/videos/163_ControlLoss.mp4
+video -> scenario_sweep_220/videos/163_ControlLoss.mp4
+end 07:34:50
+[165/220] route 164 HazardAtSideLane  start 07:34:50
+exit 0
+   Completed: score 36.0, route 100.0%, penalty 0.36, collisions_vehicle
+   video: 174 frames, 17.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/164_HazardAtSideLane/videos/164_HazardAtSideLane.mp4
+video -> scenario_sweep_220/videos/164_HazardAtSideLane.mp4
+end 07:36:28
+[166/220] route 165 ParkedObstacle  start 07:36:28
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 94 frames, 9.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/165_ParkedObstacle/videos/165_ParkedObstacle.mp4
+video -> scenario_sweep_220/videos/165_ParkedObstacle.mp4
+end 07:38:03
+[167/220] route 166 StaticCutIn  start 07:38:03
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 288 frames, 28.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/166_StaticCutIn/videos/166_StaticCutIn.mp4
+video -> scenario_sweep_220/videos/166_StaticCutIn.mp4
+end 07:40:05
+[168/220] route 167 YieldToEmergencyVehicle  start 07:40:05
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 123 frames, 12.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/167_YieldToEmergencyVehicle/videos/167_YieldToEmergencyVehicle.mp4
+video -> scenario_sweep_220/videos/167_YieldToEmergencyVehicle.mp4
+end 07:41:36
+[169/220] route 168 HazardAtSideLane  start 07:41:36
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 153 frames, 15.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/168_HazardAtSideLane/videos/168_HazardAtSideLane.mp4
+video -> scenario_sweep_220/videos/168_HazardAtSideLane.mp4
+end 07:43:24
+[170/220] route 169 ParkedObstacle  start 07:43:24
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 97 frames, 9.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/169_ParkedObstacle/videos/169_ParkedObstacle.mp4
+video -> scenario_sweep_220/videos/169_ParkedObstacle.mp4
+end 07:45:02
+[171/220] route 170 ConstructionObstacleTwoWays  start 07:45:02
+exit 1
+   video: 140 frames, 14.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/170_ConstructionObstacleTwoWays/videos/170_ConstructionObstacleTwoWays.mp4
+video -> scenario_sweep_220/videos/170_ConstructionObstacleTwoWays.mp4
+end 07:46:40
+[172/220] route 171 HazardAtSideLane  start 07:46:40
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 133 frames, 13.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/171_HazardAtSideLane/videos/171_HazardAtSideLane.mp4
+video -> scenario_sweep_220/videos/171_HazardAtSideLane.mp4
+end 07:48:19
+[173/220] route 172 AccidentTwoWays  start 07:48:19
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 41.0, route 41.0%, penalty 1.00
+   video: 263 frames, 26.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/172_AccidentTwoWays/videos/172_AccidentTwoWays.mp4
+video -> scenario_sweep_220/videos/172_AccidentTwoWays.mp4
+end 07:50:27
+[174/220] route 173 HazardAtSideLaneTwoWays  start 07:50:27
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 64 frames, 6.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/173_HazardAtSideLaneTwoWays/videos/173_HazardAtSideLaneTwoWays.mp4
+video -> scenario_sweep_220/videos/173_HazardAtSideLaneTwoWays.mp4
+end 07:51:58
+[175/220] route 174 AccidentTwoWays  start 07:51:58
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 33.8, route 33.8%, penalty 1.00
+   video: 166 frames, 16.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/174_AccidentTwoWays/videos/174_AccidentTwoWays.mp4
+video -> scenario_sweep_220/videos/174_AccidentTwoWays.mp4
+end 07:53:44
+[176/220] route 175 PedestrianCrossing  start 07:53:44
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 151 frames, 15.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/175_PedestrianCrossing/videos/175_PedestrianCrossing.mp4
+video -> scenario_sweep_220/videos/175_PedestrianCrossing.mp4
+end 07:55:32
+[177/220] route 176 ParkedObstacleTwoWays  start 07:55:32
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 35.6, route 35.6%, penalty 1.00
+   video: 328 frames, 32.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/176_ParkedObstacleTwoWays/videos/176_ParkedObstacleTwoWays.mp4
+video -> scenario_sweep_220/videos/176_ParkedObstacleTwoWays.mp4
+end 07:57:26
+[178/220] route 177 ParkedObstacleTwoWays  start 07:57:26
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 28.4, route 28.4%, penalty 1.00
+   video: 196 frames, 19.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/177_ParkedObstacleTwoWays/videos/177_ParkedObstacleTwoWays.mp4
+video -> scenario_sweep_220/videos/177_ParkedObstacleTwoWays.mp4
+end 07:59:20
+[179/220] route 178 VehicleOpensDoorTwoWays  start 07:59:20
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 44.0, route 44.0%, penalty 1.00
+   video: 372 frames, 37.2 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/178_VehicleOpensDoorTwoWays/videos/178_VehicleOpensDoorTwoWays.mp4
+video -> scenario_sweep_220/videos/178_VehicleOpensDoorTwoWays.mp4
+end 08:01:13
+[180/220] route 179 HazardAtSideLaneTwoWays  start 08:01:13
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 76 frames, 7.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/179_HazardAtSideLaneTwoWays/videos/179_HazardAtSideLaneTwoWays.mp4
+video -> scenario_sweep_220/videos/179_HazardAtSideLaneTwoWays.mp4
+end 08:02:45
+[181/220] route 180 HazardAtSideLaneTwoWays  start 08:02:45
+exit 0
+   Completed: score 36.0, route 100.0%, penalty 0.36, collisions_vehicle
+   video: 77 frames, 7.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/180_HazardAtSideLaneTwoWays/videos/180_HazardAtSideLaneTwoWays.mp4
+video -> scenario_sweep_220/videos/180_HazardAtSideLaneTwoWays.mp4
+end 08:04:17
+[182/220] route 181 VanillaSignalizedTurnEncounterGreenLight  start 08:04:17
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 246 frames, 24.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/181_VanillaSignalizedTurnEncounterGreenLight/videos/181_VanillaSignalizedTurnEncounterGreenLight.mp4
+video -> scenario_sweep_220/videos/181_VanillaSignalizedTurnEncounterGreenLight.mp4
+end 08:06:09
+[183/220] route 182 VanillaSignalizedTurnEncounterGreenLight  start 08:06:09
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 0.0, route 0.0%, penalty 1.00
+   video: 412 frames, 41.2 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/182_VanillaSignalizedTurnEncounterGreenLight/videos/182_VanillaSignalizedTurnEncounterGreenLight.mp4
+video -> scenario_sweep_220/videos/182_VanillaSignalizedTurnEncounterGreenLight.mp4
+end 08:08:38
+[184/220] route 183 ParkingExit  start 08:08:38
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 162 frames, 16.2 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/183_ParkingExit/videos/183_ParkingExit.mp4
+video -> scenario_sweep_220/videos/183_ParkingExit.mp4
+end 08:10:12
+[185/220] route 184 MergerIntoSlowTrafficV2  start 08:10:12
+exit 0
+   Completed: score 57.4, route 100.0%, penalty 0.57, collisions_vehicle, outside_route_lanes
+   video: 142 frames, 14.2 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/184_MergerIntoSlowTrafficV2/videos/184_MergerIntoSlowTrafficV2.mp4
+video -> scenario_sweep_220/videos/184_MergerIntoSlowTrafficV2.mp4
+end 08:11:50
+[186/220] route 185 StaticCutIn  start 08:11:50
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 70 frames, 7.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/185_StaticCutIn/videos/185_StaticCutIn.mp4
+video -> scenario_sweep_220/videos/185_StaticCutIn.mp4
+end 08:13:21
+[187/220] route 186 MergerIntoSlowTrafficV2  start 08:13:21
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 76 frames, 7.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/186_MergerIntoSlowTrafficV2/videos/186_MergerIntoSlowTrafficV2.mp4
+video -> scenario_sweep_220/videos/186_MergerIntoSlowTrafficV2.mp4
+end 08:14:53
+[188/220] route 187 StaticCutIn  start 08:14:53
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 114 frames, 11.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/187_StaticCutIn/videos/187_StaticCutIn.mp4
+video -> scenario_sweep_220/videos/187_StaticCutIn.mp4
+end 08:16:26
+[189/220] route 188 HardBreakRoute  start 08:16:26
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 168 frames, 16.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/188_HardBreakRoute/videos/188_HardBreakRoute.mp4
+video -> scenario_sweep_220/videos/188_HardBreakRoute.mp4
+end 08:18:08
+[190/220] route 189 MergerIntoSlowTrafficV2  start 08:18:08
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 16.0, route 26.6%, penalty 0.60, collisions_vehicle
+   video: 305 frames, 30.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/189_MergerIntoSlowTrafficV2/videos/189_MergerIntoSlowTrafficV2.mp4
+video -> scenario_sweep_220/videos/189_MergerIntoSlowTrafficV2.mp4
+end 08:20:02
+[191/220] route 190 ControlLoss  start 08:20:02
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 170 frames, 17.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/190_ControlLoss/videos/190_ControlLoss.mp4
+video -> scenario_sweep_220/videos/190_ControlLoss.mp4
+end 08:21:40
+[192/220] route 191 ParkingExit  start 08:21:40
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 178 frames, 17.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/191_ParkingExit/videos/191_ParkingExit.mp4
+video -> scenario_sweep_220/videos/191_ParkingExit.mp4
+end 08:23:18
+[193/220] route 192 HardBreakRoute  start 08:23:19
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 125 frames, 12.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/192_HardBreakRoute/videos/192_HardBreakRoute.mp4
+video -> scenario_sweep_220/videos/192_HardBreakRoute.mp4
+end 08:25:01
+[194/220] route 193 T_Junction  start 08:25:01
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 61 frames, 6.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/193_T_Junction/videos/193_T_Junction.mp4
+video -> scenario_sweep_220/videos/193_T_Junction.mp4
+end 08:26:29
+[195/220] route 194 OppositeVehicleRunningRedLight  start 08:26:29
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 51.7, route 86.1%, penalty 0.60, collisions_vehicle
+   video: 498 frames, 49.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/194_OppositeVehicleRunningRedLight/videos/194_OppositeVehicleRunningRedLight.mp4
+video -> scenario_sweep_220/videos/194_OppositeVehicleRunningRedLight.mp4
+end 08:28:34
+[196/220] route 195 OppositeVehicleRunningRedLight  start 08:28:34
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 114 frames, 11.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/195_OppositeVehicleRunningRedLight/videos/195_OppositeVehicleRunningRedLight.mp4
+video -> scenario_sweep_220/videos/195_OppositeVehicleRunningRedLight.mp4
+end 08:30:04
+[197/220] route 196 SignalizedJunctionRightTurn  start 08:30:04
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 129 frames, 12.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/196_SignalizedJunctionRightTurn/videos/196_SignalizedJunctionRightTurn.mp4
+video -> scenario_sweep_220/videos/196_SignalizedJunctionRightTurn.mp4
+end 08:31:37
+[198/220] route 197 SignalizedJunctionRightTurn  start 08:31:37
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 226 frames, 22.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/197_SignalizedJunctionRightTurn/videos/197_SignalizedJunctionRightTurn.mp4
+video -> scenario_sweep_220/videos/197_SignalizedJunctionRightTurn.mp4
+end 08:33:54
+[199/220] route 198 NonSignalizedJunctionLeftTurn  start 08:33:54
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 23.4, route 23.4%, penalty 1.00
+   video: 180 frames, 18.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/198_NonSignalizedJunctionLeftTurn/videos/198_NonSignalizedJunctionLeftTurn.mp4
+video -> scenario_sweep_220/videos/198_NonSignalizedJunctionLeftTurn.mp4
+end 08:35:48
+[200/220] route 199 SignalizedJunctionRightTurn  start 08:35:48
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 118 frames, 11.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/199_SignalizedJunctionRightTurn/videos/199_SignalizedJunctionRightTurn.mp4
+video -> scenario_sweep_220/videos/199_SignalizedJunctionRightTurn.mp4
+end 08:37:24
+[201/220] route 200 BlockedIntersection  start 08:37:24
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 47.6, route 47.6%, penalty 1.00
+   video: 630 frames, 63.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/200_BlockedIntersection/videos/200_BlockedIntersection.mp4
+video -> scenario_sweep_220/videos/200_BlockedIntersection.mp4
+end 08:39:40
+[202/220] route 201 EnterActorFlow  start 08:39:40
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 132 frames, 13.2 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/201_EnterActorFlow/videos/201_EnterActorFlow.mp4
+video -> scenario_sweep_220/videos/201_EnterActorFlow.mp4
+end 08:41:26
+[203/220] route 202 PedestrianCrossing  start 08:41:26
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 284 frames, 28.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/202_PedestrianCrossing/videos/202_PedestrianCrossing.mp4
+video -> scenario_sweep_220/videos/202_PedestrianCrossing.mp4
+end 08:43:30
+[204/220] route 203 PedestrianCrossing  start 08:43:30
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 124 frames, 12.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/203_PedestrianCrossing/videos/203_PedestrianCrossing.mp4
+video -> scenario_sweep_220/videos/203_PedestrianCrossing.mp4
+end 08:45:09
+[205/220] route 204 BlockedIntersection  start 08:45:09
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 227 frames, 22.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/204_BlockedIntersection/videos/204_BlockedIntersection.mp4
+video -> scenario_sweep_220/videos/204_BlockedIntersection.mp4
+end 08:46:51
+[206/220] route 205 PedestrianCrossing  start 08:46:51
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 191 frames, 19.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/205_PedestrianCrossing/videos/205_PedestrianCrossing.mp4
+video -> scenario_sweep_220/videos/205_PedestrianCrossing.mp4
+end 08:48:33
+[207/220] route 206 T_Junction  start 08:48:33
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 44.8, route 44.8%, penalty 1.00
+   video: 169 frames, 16.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/206_T_Junction/videos/206_T_Junction.mp4
+video -> scenario_sweep_220/videos/206_T_Junction.mp4
+end 08:50:22
+[208/220] route 207 T_Junction  start 08:50:22
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 149 frames, 14.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/207_T_Junction/videos/207_T_Junction.mp4
+video -> scenario_sweep_220/videos/207_T_Junction.mp4
+end 08:52:10
+[209/220] route 208 NonSignalizedJunctionLeftTurnEnterFlow  start 08:52:10
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 248 frames, 24.8 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/208_NonSignalizedJunctionLeftTurnEnterFlow/videos/208_NonSignalizedJunctionLeftTurnEnterFlow.mp4
+video -> scenario_sweep_220/videos/208_NonSignalizedJunctionLeftTurnEnterFlow.mp4
+end 08:54:17
+[210/220] route 209 NonSignalizedJunctionLeftTurnEnterFlow  start 08:54:17
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 30.9, route 30.9%, penalty 1.00
+   video: 214 frames, 21.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/209_NonSignalizedJunctionLeftTurnEnterFlow/videos/209_NonSignalizedJunctionLeftTurnEnterFlow.mp4
+video -> scenario_sweep_220/videos/209_NonSignalizedJunctionLeftTurnEnterFlow.mp4
+end 08:56:12
+[211/220] route 210 SignalizedJunctionLeftTurnEnterFlow  start 08:56:12
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 116 frames, 11.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/210_SignalizedJunctionLeftTurnEnterFlow/videos/210_SignalizedJunctionLeftTurnEnterFlow.mp4
+video -> scenario_sweep_220/videos/210_SignalizedJunctionLeftTurnEnterFlow.mp4
+end 08:57:48
+[212/220] route 211 T_Junction  start 08:57:48
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 61 frames, 6.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/211_T_Junction/videos/211_T_Junction.mp4
+video -> scenario_sweep_220/videos/211_T_Junction.mp4
+end 08:59:17
+[213/220] route 212 T_Junction  start 08:59:17
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 170 frames, 17.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/212_T_Junction/videos/212_T_Junction.mp4
+video -> scenario_sweep_220/videos/212_T_Junction.mp4
+end 09:01:04
+[214/220] route 213 SignalizedJunctionLeftTurnEnterFlow  start 09:01:04
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 100 frames, 10.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/213_SignalizedJunctionLeftTurnEnterFlow/videos/213_SignalizedJunctionLeftTurnEnterFlow.mp4
+video -> scenario_sweep_220/videos/213_SignalizedJunctionLeftTurnEnterFlow.mp4
+end 09:02:38
+[215/220] route 214 NonSignalizedJunctionLeftTurnEnterFlow  start 09:02:38
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 21.2, route 21.2%, penalty 1.00
+   video: 375 frames, 37.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/214_NonSignalizedJunctionLeftTurnEnterFlow/videos/214_NonSignalizedJunctionLeftTurnEnterFlow.mp4
+video -> scenario_sweep_220/videos/214_NonSignalizedJunctionLeftTurnEnterFlow.mp4
+end 09:05:00
+[216/220] route 215 NonSignalizedJunctionLeftTurnEnterFlow  start 09:05:00
+exit 0
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 24.9, route 24.9%, penalty 1.00
+   video: 305 frames, 30.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/215_NonSignalizedJunctionLeftTurnEnterFlow/videos/215_NonSignalizedJunctionLeftTurnEnterFlow.mp4
+video -> scenario_sweep_220/videos/215_NonSignalizedJunctionLeftTurnEnterFlow.mp4
+end 09:07:15
+[217/220] route 216 NonSignalizedJunctionLeftTurnEnterFlow  start 09:07:15
+exit 0
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 386 frames, 38.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/216_NonSignalizedJunctionLeftTurnEnterFlow/videos/216_NonSignalizedJunctionLeftTurnEnterFlow.mp4
+video -> scenario_sweep_220/videos/216_NonSignalizedJunctionLeftTurnEnterFlow.mp4
+end 09:09:48
+[218/220] route 217 SignalizedJunctionLeftTurnEnterFlow  start 09:09:48
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 107 frames, 10.7 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/217_SignalizedJunctionLeftTurnEnterFlow/videos/217_SignalizedJunctionLeftTurnEnterFlow.mp4
+video -> scenario_sweep_220/videos/217_SignalizedJunctionLeftTurnEnterFlow.mp4
+end 09:11:42
+[219/220] route 218 SignalizedJunctionLeftTurnEnterFlow  start 09:11:42
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 129 frames, 12.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/218_SignalizedJunctionLeftTurnEnterFlow/videos/218_SignalizedJunctionLeftTurnEnterFlow.mp4
+video -> scenario_sweep_220/videos/218_SignalizedJunctionLeftTurnEnterFlow.mp4
+end 09:13:37
+[220/220] route 219 SignalizedJunctionLeftTurnEnterFlow  start 09:13:37
+exit 0
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 186 frames, 18.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/219_SignalizedJunctionLeftTurnEnterFlow/videos/219_SignalizedJunctionLeftTurnEnterFlow.mp4
+video -> scenario_sweep_220/videos/219_SignalizedJunctionLeftTurnEnterFlow.mp4
+end 09:15:37
+sweep end 2026-11-25 09:15:37

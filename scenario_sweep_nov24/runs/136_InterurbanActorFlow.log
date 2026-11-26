@@ -1,0 +1,8 @@
+== bench2drive_136 (attempt 1/1)  15:24:53
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 50.0 s simulated in 40.9 s wall clock, 1.223x real time, 0 irregular ticks
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 55.9, route 86.0%, penalty 0.65, collisions_layout
+   video: 266 frames, 26.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_nov24/runs/136_InterurbanActorFlow/videos/136_InterurbanActorFlow.mp4
+
+1 routes: driving score 55.92, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_nov24/runs/136_InterurbanActorFlow/res/merged.json

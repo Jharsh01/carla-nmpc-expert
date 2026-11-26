@@ -1,0 +1,11 @@
+== bench2drive_170 (attempt 1/1)  07:45:02
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 10.0 s simulated in 7.1 s wall clock, 1.402x real time, 0 irregular ticks
+   no result after 1 attempts: see /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/170_ConstructionObstacleTwoWays/out/bench2drive_170.log
+   video: 140 frames, 14.0 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/170_ConstructionObstacleTwoWays/videos/170_ConstructionObstacleTwoWays.mp4
+Traceback (most recent call last):
+  File "/home/jharsh/Desktop/Carla_test/carla-nmpc-expert/external/simlingo/Bench2Drive/tools/merge_route_json.py", line 55, in <module>
+    merge_route_json(args.folder)
+  File "/home/jharsh/Desktop/Carla_test/carla-nmpc-expert/external/simlingo/Bench2Drive/tools/merge_route_json.py", line 40, in merge_route_json
+    "driving score": sum(driving_score) /  len(driving_score),
+ZeroDivisionError: division by zero
