@@ -80,6 +80,18 @@ SPEED_TABLE_NEAR = 10.0  # [m]
 # called it off half out and stopped beside the works (reg4_r4).
 PDM_TARGET_RATIO = 0.72
 LOOK_RANGE = 150.0  # [m] the world model reports vehicles this far off (and in line of sight)
+# An emergency vehicle behind in the car's lane within EV_REACH: the car moves to the next lane and keeps to it until
+# the vehicle is ahead (YieldToEmergencyVehicle: it follows the car in its lane at the car's speed plus 25 km/h and the
+# car fails unless it is ahead by the end; PDM-Lite moves over once it is within reach, autopilot.py)
+EV_REACH = 60.0  # [m]
+# SimLingo asking to stop well back from a stopped car in the lane, with no stop line, light or pedestrian before it:
+# the car closes up to its usual place behind it (the planner's stay_behind / lead) rather than standing CLOSE_GAP or
+# more back. BlockedIntersection removes its blocker only once the car is within 13 m of it (centre to centre); route 21
+# stood 21 m off for good, SimLingo asking to stop, while PDM-Lite follows the car up to it and goes on.
+CLOSE_GAP = 6.0  # [m] the car's front to the stopped car's rear, beyond which it closes up
+CLOSE_RANGE = 30.0  # [m] a stopped car further off than this is not closed up on
+HALF_LENGTH = 2.45  # [m] the MKZ's front from its origin
+EV_SAME_LANE = 2.0  # [m] sideways, the vehicle is in the car's lane
 SIMLINGO_LATENCY = 6  # ticks from SimLingo's camera frame to its prediction's use: on its own core of an L4
                       # machine it takes 290 ms (60 preprocessing, 230 the model), so 300 ms would hold in real time
 METRIC_EVERY = 200  # ticks between writes of SimLingo's metric_info.json (and at the end)
@@ -314,6 +326,7 @@ class SimLingoNMPCAgent(LingoAgent):
         self.route = Route(expertctl, carla, world, carla_map, frames.from_carla_xy(end.x, end.y), route_xy)
         # vehicles reported to LOOK_RANGE: an overtake at 50 km/h needs 100-140 m of oncoming lane seen clear
         self.actors = Actors(expertctl, carla, world, carla_map, self.hero, look_range=LOOK_RANGE)
+        self.yielding = False  # moving over for an emergency vehicle (EV_REACH)
         self.sight = Sight(carla, world, carla_map, self.hero)
         self.speed_limits = _speed_limit_table(carla_map.name.split("/")[-1])
         self.params = expertctl.VehicleParams.from_file(os.path.join(REPO, "config", "vehicles", "mkz2020.json"))
@@ -372,7 +385,15 @@ class SimLingoNMPCAgent(LingoAgent):
         """The path for this plan and where SimLingo's part of it ends: the lane the car is in, unless SimLingo's path
         leaves it. `route`: SimLingo's path in the car's frame now (y right)."""
         self.on_turn = False
-        lane = self.route.lane_path(frame)
+        # yielding to an emergency vehicle: begun when one is behind in the car's lane, over once none is behind
+        avoid = None
+        if self.yielding and self.actors.emergency_ahead(frame.x, frame.y, frame.psi):
+            self.yielding = False
+        if not self.yielding and self.actors.emergency_behind(frame.x, frame.y, frame.psi, EV_REACH, EV_SAME_LANE):
+            self.yielding = True
+        if self.yielding:  # where it is now, in any lane (the car's path leaves its lane only while it is in the car's)
+            avoid = self.actors.emergency_behind(frame.x, frame.y, frame.psi, LOOK_RANGE, math.inf)
+        lane = self.route.lane_path(frame, avoid=avoid)
         if lane is not None:
             s_now = lane.project(ego.x, ego.y)[0]
             points = [lane.project(float(x), float(-y)) for x, y in route]
@@ -380,7 +401,7 @@ class SimLingoNMPCAgent(LingoAgent):
             # the lane's path too while the planner is peeking past a blocker and going round from there: its
             # lanes, its room behind and the line it edges out to are the lane's, not those of a line that leaves it
             # (not inside a junction on a turn already taken: there the car's lane is the one straight on)
-            if (not self.intent.manoeuvre or (self.decision is not None and self.decision.keep_lane)) and \
+            if (not self.intent.manoeuvre or self.yielding or (self.decision is not None and self.decision.keep_lane)) and \
                     not self.route.in_turn(frame):
                 return lane, points[-1][0]
         points = simlingo_ref.path_points(route)
@@ -391,6 +412,27 @@ class SimLingoNMPCAgent(LingoAgent):
             self.on_turn = True
             return turn, turn.project(*points[-1])[0]
         return self.route.path(points, frame)
+
+    def _close_up(self, scene, path, s_now):
+        """Whether to close up on a stopped car ahead in the lane though SimLingo asks to stop (CLOSE_GAP): one at rest
+        on the path (within 1.5 m of it) whose rear is CLOSE_GAP to CLOSE_RANGE ahead of the front, no stop line
+        between (lines behind the car do not count), no pedestrian or bike near. Along the path, not in the car's
+        frame: stopped at the end of a turn, the car points away from the lane it is waiting in."""
+        gap = None
+        for a in scene.actors:
+            if not a.x:
+                continue
+            s, e = path.project(a.x[0], a.y[0])[:2]
+            ahead = s - s_now
+            if a.kind in (expertctl.Actor.Kind.walker, expertctl.Actor.Kind.bike) and -2.0 < ahead < 25.0 and abs(e) < 6.0:
+                return False
+            if a.kind == expertctl.Actor.Kind.vehicle and abs(e) < 1.5 and math.hypot(a.x[-1] - a.x[0], a.y[-1] - a.y[0]) < 1.0:
+                rear = ahead - 0.5 * a.length - HALF_LENGTH
+                if 0.0 < rear and (gap is None or rear < gap):
+                    gap = rear
+        if gap is None or not CLOSE_GAP < gap < CLOSE_RANGE:
+            return False
+        return not any(-1.0 < st.s - s_now < gap + HALF_LENGTH + 5.0 for st in scene.stops)
 
     def _travel_speed(self, speed):
         """The speed the odometry carries the car on at: the speedometer's, signed while backing up."""
@@ -442,6 +484,9 @@ class SimLingoNMPCAgent(LingoAgent):
                     # a trial (12 Nov): 5 m kept to oncoming traffic at the end of a pass, not 20. Route 4 sees
                     # 106 m from its peek and the pass needs 117 m with 20; ONCOMING_GAP=<m> sets another
                     options.oncoming_gap = float(os.environ.get("ONCOMING_GAP", 5.0))
+                    # a trial (25 Nov): ASSUME_UNSEEN=0 overtakes on the traffic seen only, not also a car assumed at
+                    # the edge of sight (PlannerOptions::assume_unseen)
+                    options.assume_unseen = os.environ.get("ASSUME_UNSEEN", "1") != "0"
                     # a trial (12 Nov): expect a stream car the ego merges ahead of to brake at this [m/s^2]
                     options.merge_chaser_brake = float(os.environ.get("MERGE_CHASER_BRAKE", 0.0))
                     # a trial (13 Nov): kept between the ego's rear and a stream car it goes in ahead of [m] (core: 2).
@@ -483,6 +528,9 @@ class SimLingoNMPCAgent(LingoAgent):
                 for name in ("left", "right"):
                     seen = sides[name]
                     setattr(scene, "sight_" + name, math.inf if seen is None else min(seen[0], LOOK_RANGE))
+            self.closing_up = bool(stop) and self._close_up(scene, path, s_now)
+            if self.closing_up:  # SimLingo's stop dropped: the limit, and the planner keeps the car behind the car
+                scene.v_ref_t, scene.v_ref = [], []
             self.job = _Job(self.nmpc_thread.submit(self.planner.step, scene), self.ticks, t, scene, path, s_now,
                             s_simlingo, frame, route, [self.intent.manoeuvre, round(self.intent.side * self.intent.offset, 3), stop])
         job = None
@@ -537,7 +585,8 @@ class SimLingoNMPCAgent(LingoAgent):
                    "throttle": throttle, "brake": brake, "steer": steer, "label": self.decision.label,
                    "step_ms": 1e3 * self.decision.wall_time if job else 0.0, "success": self.decision.plan.success,
                    "holding": self.hold.failed_since is not None, "reverse": self.reversing, "on_turn": getattr(self, "on_turn", False),
-                   "n_actors": len(self.actors.tracks), "notes": list(self.decision.notes) if job else []}
+                   "n_actors": len(self.actors.tracks), "notes": list(self.decision.notes) if job else [],
+                   "yielding": self.yielding, "closing_up": getattr(self, "closing_up", False)}
             true = frames.Frame.of(self.hero.get_transform())
             row["pose"] = [round(true.x, 3), round(true.y, 3), round(true.psi, 5)]  # for the video and analysis only
             row["held"] = [self.held_step, *(round(v, 3) for v in self.held_odometry.pose())]

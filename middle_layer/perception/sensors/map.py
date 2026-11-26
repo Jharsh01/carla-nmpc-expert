@@ -207,12 +207,24 @@ class Route:
         s_end = path.project(*pts[-1])[0]
         return path, s_end
 
-    def lane_path(self, frame):
+    def lane_path(self, frame, avoid=None):
         """The centre of the lane the car is in, from BEHIND metres behind it, along the lane past it. It does not go
-        through the car: the car's offset from it stays the NMPC's to take out. None where the map has no lane."""
+        through the car: the car's offset from it stays the NMPC's to take out. None where the map has no lane.
+        `avoid`: a point (x, y, the library's frame) whose lane the car is to leave (an emergency vehicle behind): while
+        it is in the car's lane, the path is the lane beside it going the same way, the left first (as PDM-Lite moves
+        over); once the car is across, its own lane again is that one."""
         wp = self._lane_at(frame.x, frame.y, frame.z, frame.psi)
         if wp is None:
             return None
+        if avoid is not None:
+            lx, ly = _xy(wp.transform.location)
+            lpsi = frames.from_carla_yaw(wp.transform.rotation.yaw)
+            side = -(avoid[0] - lx) * math.sin(lpsi) + (avoid[1] - ly) * math.cos(lpsi)
+            if abs(side) < 0.5 * wp.lane_width:  # it is in the car's lane: over to the next one
+                for nb in (wp.get_left_lane(), wp.get_right_lane()):
+                    if nb is not None and self._drivable(nb) and nb.lane_id * wp.lane_id > 0:
+                        wp = nb
+                        break
         psi = frames.from_carla_yaw(wp.transform.rotation.yaw)
         if math.cos(_angle(psi - frame.psi)) < 0.0:
             # In the oncoming lane: the lane beside it that goes the car's way, the one to come back to. Kept to the
@@ -390,6 +402,13 @@ class Route:
                     lo, hi = min(lo, other["lo"]), max(hi, other["hi"])
                     used.add(other["lane"])
             self._ego_lanes.append(used)
+            # The band's edges too are the lanes it takes in cut here (todo 0b): other rows' lo and hi are across the
+            # path where those rows are, and half way into the next lane they fall short of its far edge (route 73, 24
+            # Nov: SimLingo's line leaning into the oncoming lane clipped the band to [-1.7, 3.0] where the lanes run
+            # to 4.4; the 1.6 m left beyond our lane was too narrow to go round in, and the car stood behind the SUV)
+            here = [(a, b) for a, b, _, key in row["cuts"] if key in (used or ())]
+            if row["lane"] is not None and here:
+                lo, hi = min(a for a, _ in here), max(b for _, b in here)
             # Which part of the band runs the car's way (a lane change into the oncoming lane takes that lane in too):
             # the lanes it takes in, cut here, across the path here. Not the other rows' lo and hi: each is across
             # the path where that row is, and partway into the oncoming lane our lane's [lo, hi] from a row before

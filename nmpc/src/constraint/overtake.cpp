@@ -143,7 +143,7 @@ void overtake(const Constraints& cs, const Percept& p, const Scene& sc, bool lef
     // which the car has seen, or is ahead, and followed.)
     const double sight = left ? sc.sight_left : sc.sight_right;
     bool unseen_traffic = false;
-    if (oncoming_lane && std::isfinite(sight)) {
+    if (opt.assume_unseen && oncoming_lane && std::isfinite(sight)) {
         const double half = 2.4;  // half a car's length [m]
         for (double t = 0.0; t <= T + 1e-9 && !unseen_traffic; t += 0.1) {
             const double s = s0 + sight + half - (std::isfinite(sc.v_traffic) ? sc.v_traffic : sc.v_max) * t;
@@ -209,12 +209,23 @@ void overtake(const Constraints& cs, const Percept& p, const Scene& sc, bool lef
         blockers_edge = std::max(blockers_edge, sign * tr.e[0] + tr.ext_e[0]);
     }
     const double reach = 0.5 * body.length + body.cg_to_center + 2.0;  // the body's ends, and the sampling
+    // Where the car is, an edge asks no more room than its body has now, back to the full margin over EASE_OFF ahead
+    // (todo 2a): beside a still thing nearer than static_margin the way round broke its corridor from the first step,
+    // could never be taken, and the car stood there for good (route 73, 24 Nov: level with the SUV whose door opens,
+    // SimLingo asking to go round, borrow_left with corridor slack 0.39 for 27 s).
+    constexpr double EASE_OFF = 8.0;  // [m]
+    const double body_half = 0.5 * body.width + cs.nmpc_opt.edge_margin + reach * std::fabs(std::sin(z0[IPSI]));
+    auto eased = [&](double s, double full, bool upper) {
+        const double w = std::clamp((s - s0) / EASE_OFF, 0.0, 1.0);
+        const double now = upper ? std::max(full, z0[IE] + body_half) : std::min(full, z0[IE] - body_half);
+        return (1.0 - w) * now + w * full;
+    };
     auto edge = [&](const Track& tr, bool far_side) {
         const bool upper = far_side == left;  // bounds hi (the left) or lo (the right)
         for (size_t i = 0; i < cr.s.size(); ++i)
             if (cr.s[i] > tr.s[0] - tr.ext_s[0] - reach && cr.s[i] < tr.s[0] + tr.ext_s[0] + reach) {
-                if (upper) cr.hi[i] = std::min(cr.hi[i], tr.e[0] - tr.ext_e[0] - opt.static_margin);
-                else cr.lo[i] = std::max(cr.lo[i], tr.e[0] + tr.ext_e[0] + opt.static_margin);
+                if (upper) cr.hi[i] = std::min(cr.hi[i], eased(cr.s[i], tr.e[0] - tr.ext_e[0] - opt.static_margin, true));
+                else cr.lo[i] = std::max(cr.lo[i], eased(cr.s[i], tr.e[0] + tr.ext_e[0] + opt.static_margin, false));
             }
     };
     for (const Blocker& b : p.blockers) edge(p.tracks[b.track], false);

@@ -73,8 +73,8 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
     // path, as an envelope in path coordinates): when, its box then, and the stretch of the path its envelope takes
     // up. The ego is judged against its box at the same moment, as PDM-Lite does: the envelope alone, where the path
     // slants across the oncoming lane (route 10's left turn), took up 5-16 m for 1-2 s, and every gap read as shut.
-    struct Spot { double t, lo, hi, s; Box box; };
-    struct Way { const Crosser* x; std::vector<Spot> spots; };
+    struct Spot { double t, lo, hi, s; Box box, plain; };  // plain: its body and the fixed margin, not grown with t
+    struct Way { const Crosser* x; std::vector<Spot> spots; bool vulnerable = false; };  // a bike or a pedestrian
     std::vector<Way> ways;
     const double reach = 0.5 * cs.body.width + opt.cross_side;
     for (const Crosser& x : p.crossers) {
@@ -83,7 +83,7 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
             if (t.actor->id == x.id) tr = &t;
         if (tr == nullptr) continue;
         const Actor& a = *tr->actor;
-        Way w{&x, {}};
+        Way w{&x, {}, a.kind == Actor::walker || a.kind == Actor::bike};
         const double until = tr->speed < opt.cross_slow_speed ? opt.cross_slow_horizon : INF;
         // PDM-Lite's growth of a moving car's box with how far ahead it is forecast (autopilot.py
         // predict_other_actors_bounding_boxes: length x max(1.2, 1.5 t/2 s), width x max(1.0, 1.3 t/2 s) above 1 m/s).
@@ -98,7 +98,8 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
                 const double hl = std::max(0.5 * a.length + THEIR_END, fx * 0.5 * a.length);
                 const double hw = std::max(0.5 * a.width + THEIR_SIDE, fy * 0.5 * a.width);
                 w.spots.push_back({tr->t[i], tr->s[i] - tr->ext_s[i] - opt.gate_margin, tr->s[i] + tr->ext_s[i] + opt.gate_margin,
-                                   tr->s[i], Box{a.x[i], a.y[i], hl, hw, a.psi[i]}});
+                                   tr->s[i], Box{a.x[i], a.y[i], hl, hw, a.psi[i]},
+                                   Box{a.x[i], a.y[i], 0.5 * a.length + THEIR_END, 0.5 * a.width + THEIR_SIDE, a.psi[i]}});
             }
         if (!w.spots.empty()) ways.push_back(std::move(w));
     }
@@ -179,7 +180,12 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
             b.hl += m, b.hw += m;
             for (const Way& w : ways)
                 for (const Spot& sp : w.spots)
-                    if (overlap(b, sp.box)) return false;
+                    // against their plain boxes: grown with forecast time (x6 in length 8 s out) they pushed the
+                    // wait point 7 m short of a stop sign's line, where the stop never counted (Bench2Drive wants the
+                    // car at rest within 4 m of the sign), so the sign was never released and the car stood there
+                    // for good (220 sweep: NonSignalizedJunctionLeftTurnEnterFlow 209, 214, 215; PDM-Lite waits at
+                    // the line). The gap itself is still judged on the grown boxes.
+                    if (overlap(b, sp.plain)) return false;
             return true;
         };
         double f = p.front0;  // where it stands, if even that is not clear (standing still is not judged)
@@ -200,6 +206,19 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
     auto judge = [&](const std::vector<double>& front, double t_go) {
         for (const Way& w : ways) {
             const double b = buffer_of(w);
+            // A bike or a pedestrian on the path is never gone ahead of, however far off its moments are: the drive's
+            // front short of where it takes up the path at each of them, so the car stops behind and waits until it is
+            // across (VehicleTurningRoute 0/5 in the 220 sweep: route 17's cyclist rode out from the kerb 8-12 m ahead,
+            // the car judged it could go ahead of it, committed, and hit it; 48, 89, 90 the same)
+            if (w.vulnerable)
+                for (const Spot& sp : w.spots)
+                    if (front_at(front, sp.t) > std::max(sp.lo, p.front0 + 0.2)) {
+                        char buf[96];
+                        std::snprintf(buf, sizeof buf, "%d (bike/pedestrian) at %.2f s: waiting until it is across", w.x->id, sp.t);
+                        why.push_back(buf);
+                        if (why.size() > 2) why.erase(why.begin());
+                        return false;
+                    }
             for (const Spot& sp : w.spots) {
                 // further off than cross_forecast from when it goes: judged again as it comes (PDM-Lite's 2 s, from
                 // now as it decides to go now; from the hold, or a hold of 1.4 s passed with a car due at 2.7 s)
@@ -227,11 +246,10 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
     // throttle into a gap that had shut (sweep 24 Nov: routes 10, 103 at 2.4-2.5 m/s; 18 at 4.3 m/s, a pedestrian).
     const double s_stop_ok = std::max(s_gate, s_hold);
     const double stop_at = p.front0 + p.v0 * p.v0 / (2.0 * std::fabs(no.a_min));
-    // Never committed past a pedestrian: braking for one is always right (route 18 sped up into one).
+    // Never committed past a pedestrian or a bike: braking for one is always right (route 18 sped up into a
+    // pedestrian, route 17 into a cyclist).
     bool walker = false;
-    for (const Way& w : ways)
-        for (const Track& t : p.tracks)
-            if (t.actor->id == w.x->id && t.actor->kind == Actor::walker) walker = true;
+    for (const Way& w : ways) walker = walker || w.vulnerable;
     const bool in_already = !walker && stop_at > s_stop_ok + 0.5;
     // Waiting is still given up (base hopeless, below) on the old test, past s_gate: moving through a junction the
     // clear wait point runs on ahead, and with base kept the plan swapped cross/merge/base mid-turn and swung wide

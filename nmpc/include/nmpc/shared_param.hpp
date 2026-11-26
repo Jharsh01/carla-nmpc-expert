@@ -183,6 +183,10 @@ struct ConstraintOptions : PerceptionOptions {
     double junction_cut = 0.5;  // [m]
     double blocker_range = 40.0;  // a blocker nearer than this may be overtaken [m]
     double oncoming_gap = 20.0;  // kept to oncoming traffic when overtaking [m]
+    // Whether a way round through an oncoming lane also waits for a car the ego cannot see, at the limit from the edge
+    // of sight (overtake.cpp unseen_traffic). Off, only the traffic seen holds it, as PDM-Lite (privileged) judges it:
+    // in the 220-route sweep (25 Nov) this held the two-way overtakes in 150 of the 185 plans PDM-Lite would have gone.
+    bool assume_unseen = true;
     // an oncoming lane inside the band (SimLingo's path changing into it) counts as one to go round through when at
     // least this much of the band is oncoming on that side [m]
     double min_borrow_width = 2.5;

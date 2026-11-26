@@ -31,6 +31,7 @@ BRANCH_LOOK = 8.0
 # Charger reports 3.0 x 3.9 m; on Town12 they came out 2.0 x 4.3 m, a car turned sideways): taken as parked cars of
 # this size, along the actor's heading, as a detector would report them
 PARKED_CAR = (4.8, 2.0)  # length, width [m]
+DRIVE_OVER_HEIGHT = 0.12  # an object lower than this is driven over (the MKZ's ground clearance is about 0.14 m) [m]
 # A car intends to use a lane if it is in it, is predicted in it, reaches into it or is moving into it:
 INTENT_SAMPLES = 4  # steps between the predicted points looked up on the map
 INTENT_REACH = 0.3  # its body this far over a lane's edge is in that lane [m]
@@ -70,6 +71,7 @@ class Track:
         self.stopped_at_sign = -math.inf  # when it was last at rest at the stop sign ahead of it (STOP_DONE)
         self.length = self.width = 0.0
         self.mesh_car = False  # a parked car spawned as a static mesh (PARKED_CAR)
+        self.emergency = False  # an emergency vehicle (CARLA's special_type): yielded to (YieldToEmergencyVehicle)
 
     def add(self, t, x, y, psi):
         self.history.append((t, x, y, psi))
@@ -183,6 +185,11 @@ class Actors:
                 continue
             if kind == "object" and max(actor.bounding_box.extent.x, actor.bounding_box.extent.y) < 0.15:
                 continue  # litter, not obstacles
+            # Flat things the car drives over: lower than its ground clearance, or CARLA's road debris (ControlLoss puts
+            # static.prop.dirtdebris01-03 in the lane, 1.3-1.8 m across; held as blockers, route 80 waited behind the
+            # first for good, 14.4 %)
+            if kind == "object" and (2.0 * actor.bounding_box.extent.z < DRIVE_OVER_HEIGHT or "dirtdebris" in actor.type_id):
+                continue
             if self.visibility and not self._visible(actor, eye):
                 continue
             track = self.tracks.get(actor.id) or Track(actor.id, kind)
@@ -196,6 +203,7 @@ class Actors:
             if actor.type_id == "static.prop.mesh":
                 track.mesh_car = True
                 track.length, track.width = PARKED_CAR
+            track.emergency = kind == "vehicle" and actor.attributes.get("special_type", "") == "emergency"
             track.last_seen = t
             track.actor = actor
         # tracks lapse `keep` seconds after last seen; an actor the scenario has removed is gone at once. Only the list
@@ -203,6 +211,26 @@ class Actors:
         present = {actor.id for actor in candidates}
         for aid in [a for a, tr in self.tracks.items() if t - tr.last_seen > self.keep or a not in present]:
             del self.tracks[aid]
+
+    def emergency_behind(self, x, y, psi, reach, half_lane):
+        """The (x, y) of the nearest emergency vehicle behind the car (at x, y, heading psi, the library's frame) in its
+        lane (within half_lane sideways) and within `reach`, or None."""
+        best, best_d = None, reach
+        c, s = math.cos(psi), math.sin(psi)
+        for tr in self.tracks.values():
+            if not tr.emergency or not tr.history:
+                continue
+            _, tx, ty, _ = tr.history[-1]
+            along, side = (tx - x) * c + (ty - y) * s, -(tx - x) * s + (ty - y) * c
+            if along < -1.0 and -along < best_d and abs(side) < half_lane:
+                best, best_d = (tx, ty), -along
+        return best
+
+    def emergency_ahead(self, x, y, psi):
+        """Whether every emergency vehicle tracked is ahead of the car (none behind)."""
+        c, s = math.cos(psi), math.sin(psi)
+        return all((tr.history[-1][1] - x) * c + (tr.history[-1][2] - y) * s > 0.0
+                   for tr in self.tracks.values() if tr.emergency and tr.history)
 
     # ---- prediction
 
