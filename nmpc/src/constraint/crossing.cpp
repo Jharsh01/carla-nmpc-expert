@@ -55,7 +55,7 @@ bool overlap(const Box& a, const Box& b) {  // separating axes
 }  // namespace
 
 void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::string& last_label,
-           const Problem& base, Constraints::Result& out) {
+           const Problem& base, Constraints::Result& out, bool hard_before) {
     constexpr double DT = 0.1, T_CHECK = 10.0, HALF_STEP = 0.125;  // tracks are sampled every 0.25 s
     // the boxes grown as PDM-Lite grows them: its own x1.3 in length and x1.2 in width when going over 5 m/s now (not
     // from rest), others' x1.2-1.5 in length at speed (their_*: each end, each side) [m]
@@ -250,7 +250,16 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
     // pedestrian, route 17 into a cyclist).
     bool walker = false;
     for (const Way& w : ways) walker = walker || w.vulnerable;
-    const bool in_already = !walker && stop_at > s_stop_ok + 0.5;
+    // Committed only where even the car's hard stop (cross_hard_decel, after cross_hard_lag; no lag once it is braking
+    // for one already: route 44, the stop begun clear by 0.3 m, the next plan 0.2 s on counted the lag again, read it
+    // as committed and went back to full throttle) would not stop it short;
+    // where only that stop makes it, it is asked for (hard_only, below). Against a_min alone (4.6), a firetruck seen
+    // late at 17 m/s held the ego to a gap that had shut: committed at "stops 9.1 m on, clear to 8.6 m on" (route 43),
+    // "6.1 / 4.5" (194), where a hard stop takes 7.4 and 5.5 m, and struck.
+    const double stop_hard =
+        p.front0 + p.v0 * (hard_before ? 0.0 : opt.cross_hard_lag) + p.v0 * p.v0 / (2.0 * std::max(opt.cross_hard_decel, std::fabs(no.a_min)));
+    const bool in_already = !walker && stop_hard > s_stop_ok + 0.5;
+    const bool hard_only = !in_already && stop_at > s_stop_ok + 0.5;
     // Waiting is still given up (base hopeless, below) on the old test, past s_gate: moving through a junction the
     // clear wait point runs on ahead, and with base kept the plan swapped cross/merge/base mid-turn and swung wide
     // (route 29 out of its lanes in 2 of 3 runs with in_already there, 0 of 2 without).
@@ -284,7 +293,14 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
         char buf[160];
         std::snprintf(buf, sizeof buf,
                       "cross: no stopping short of their path now, going on (stops %.1f m on, clear to %.1f m on)",
-                      stop_at - p.front0, s_stop_ok - p.front0);
+                      stop_hard - p.front0, s_stop_ok - p.front0);
+        out.notes.push_back(buf);
+    } else if (t_hold != 0.0 && hard_only) {
+        // going now is not clear, and the plans' braking does not stop it short of their path: a hard stop does
+        out.emergency_stop = cs.hard_stop = true;
+        char buf[160];
+        std::snprintf(buf, sizeof buf, "cross: gap shut, hard stop (stops %.1f m on at the limit, %.1f m hard, clear to %.1f m on)",
+                      stop_at - p.front0, stop_hard - p.front0, s_stop_ok - p.front0);
         out.notes.push_back(buf);
     }
     // going now: when it set off (kept while it goes on), else not going

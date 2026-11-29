@@ -2,7 +2,7 @@
 by side on one GPU (each run owns the 100 ports from its --port up: give job k --port=20000 + 100 k).
 
 - Watchdog: a route is stopped, and recorded as crashed ("Failed - Simulation crashed (watchdog: <why>)"), once the
-  ego has been at rest (under 0.1 m/s) for B2D_MAX_STOPPED seconds, or the route has run for B2D_MAX_TIME seconds,
+  ego has been at rest (under 0.1 m/s; not waiting at a red light) for B2D_MAX_STOPPED seconds, or the route has run for B2D_MAX_TIME seconds,
   both in simulation time (0 or unset: off). The leaderboard's score for what was driven until then still counts:
   Bench2Drive's merge_route_json.py leaves out only routes whose agent crashed. It sits in the leaderboard's tick
   loop (ScenarioManager._tick_scenario), outside the agent, and reads the ego's speed from CarlaDataProvider.
@@ -88,6 +88,7 @@ def install_timing():
     from leaderboard.scenarios.scenario_manager import ScenarioManager
     from srunner.scenariomanager.carla_data_provider import CarlaDataProvider
     from srunner.scenariomanager.timer import GameTime
+    import carla
 
     from expert import timing
 
@@ -134,6 +135,7 @@ def install_video():
     from leaderboard.scenarios.scenario_manager import ScenarioManager
     from srunner.scenariomanager.carla_data_provider import CarlaDataProvider
     from srunner.scenariomanager.timer import GameTime
+    import carla
 
     route = os.path.basename(os.environ.get("ROUTES", "route")).replace(".xml", "")
     out = os.path.join(save, route, "video")
@@ -202,6 +204,7 @@ def install_watchdog(evaluator):
     from leaderboard.scenarios.scenario_manager import ScenarioManager
     from srunner.scenariomanager.carla_data_provider import CarlaDataProvider
     from srunner.scenariomanager.timer import GameTime
+    import carla
 
     fired = {"reason": None}
     tick = ScenarioManager._tick_scenario
@@ -231,7 +234,11 @@ def install_watchdog(evaluator):
             print(f"Sync: {now - sync['t0']:.1f} s simulated in {wall:.1f} s wall clock, "
                   f"{(now - sync['t0']) / wall:.3f}x real time, {sync['bad']} irregular ticks", flush=True)
             sync["next"] += SYNC_REPORT
-        if CarlaDataProvider.get_velocity(self.ego_vehicles[0]) > STOPPED_SPEED:
+        ego = self.ego_vehicles[0]
+        # waiting at a red light is not being stuck: routes 59 and 182 start at lights red for ~46 s (Bench2Drive's own
+        # blocked test allows 180 s)
+        at_red = ego.is_at_traffic_light() and ego.get_traffic_light_state() == carla.TrafficLightState.Red
+        if CarlaDataProvider.get_velocity(ego) > STOPPED_SPEED or at_red:
             self._stopped_since = None
         elif self._stopped_since is None:
             self._stopped_since = now

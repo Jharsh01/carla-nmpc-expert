@@ -511,10 +511,16 @@ class SimLingoNMPCAgent(LingoAgent):
             scene.v_traffic = max(1.0, sign)  # what the background traffic keeps to
             scene.v_ref_t, scene.v_ref = simlingo_ref.speed_reference(self.held[0], age=(self.step - self.held_step) * DT)
             stop = simlingo_ref.asks_to_stop(scene.v_ref_t, scene.v_ref)
+            if self.yielding:
+                # moving over for an emergency vehicle: SimLingo is not followed (its speed, its stop, its asking to
+                # change lane); the lane to move to (_path, `avoid`), the limit and the planner's own leads, stops and
+                # rules drive it. Route 69: its speed through the move had the car up to 11.8 m/s behind the car in
+                # the lane it moved to
+                scene.v_ref_t, scene.v_ref, stop = [], [], False
             if not self.intent.manoeuvre and not stop:  # the limit, for the actors and the rules to bring down
                 scene.v_ref_t, scene.v_ref = [], []
             scene.line_s, scene.line_e = [0.0, path.length], [0.0, 0.0]  # SimLingo's path itself
-            scene.asks_change = self.intent.asks()  # the side its line leaves the lane to, for a blocker ahead
+            scene.asks_change = 0 if self.yielding else self.intent.asks()  # the side its line leaves the lane to
             with timing.stage("nmpc.lanes"):
                 scene.lanes = self.route.lanes(path, frame)
             with timing.stage("nmpc.scene_actors"):
@@ -554,7 +560,9 @@ class SimLingoNMPCAgent(LingoAgent):
         since = t - self.t_plan
         a_ref = self._plan_at(since + 0.25, 4)  # the acceleration a lag ahead: the drivetrain takes that long
         delta_ref = self._plan_at(since + 0.15, 5)  # the steering's lag (scripts/identify_ego.py)
-        at_rest = self._plan_at(since, 3) < 0.2 and self._plan_at(since + 1.0, 3) < 0.2
+        # not a gentle start: at green on route 114 (a turn, the route's end 53 m on) each plan from rest made 0.08 m/s
+        # by 1 s and 1.06 by 2 s; read as at rest, the brake was held, the next plan started from rest again, for good
+        at_rest = self._plan_at(since, 3) < 0.2 and self._plan_at(since + 1.0, 3) < 0.2 and self._plan_at(since + 2.0, 3) < 0.5
         if speed < 0.3 and (at_rest or self.at_light):
             # planned at rest: the wheels stay where they are. Each plan at rest steers for the turn it will make
             # later, and turned in place plan after plan the wheels reached full lock (0.94 of 0.95 rad, route 10
@@ -575,6 +583,11 @@ class SimLingoNMPCAgent(LingoAgent):
             a_ref = max(a_ref, 2.0 * self.params.a_drive(speed))  # beyond the throttle map: 1.0
         a_ref = min(a_ref, self.hold.a_limit(t))
         throttle, brake, steer = self.actuation.command(a_ref, delta_ref, speed, self.a_filtered)
+        if self.decision.emergency_stop and speed > 0.1:
+            # a gap gone across has shut and only the car's hard stop stops it short of their path (the plans brake
+            # at a_min only, 4.6 m/s^2; the car does ~7.7): in full, as PDM-Lite brakes (crossing.cpp cross_hard_decel)
+            throttle, brake = 0.0, 1.0
+            self.launching = False
         backing = self._reverse()
         if backing is not None:
             steer, throttle, brake = backing
@@ -586,7 +599,8 @@ class SimLingoNMPCAgent(LingoAgent):
                    "step_ms": 1e3 * self.decision.wall_time if job else 0.0, "success": self.decision.plan.success,
                    "holding": self.hold.failed_since is not None, "reverse": self.reversing, "on_turn": getattr(self, "on_turn", False),
                    "n_actors": len(self.actors.tracks), "notes": list(self.decision.notes) if job else [],
-                   "yielding": self.yielding, "closing_up": getattr(self, "closing_up", False)}
+                   "yielding": self.yielding, "closing_up": getattr(self, "closing_up", False),
+                   "emergency": bool(self.decision.emergency_stop)}
             true = frames.Frame.of(self.hero.get_transform())
             row["pose"] = [round(true.x, 3), round(true.y, 3), round(true.psi, 5)]  # for the video and analysis only
             row["held"] = [self.held_step, *(round(v, 3) for v in self.held_odometry.pose())]

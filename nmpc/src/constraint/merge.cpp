@@ -224,9 +224,13 @@ void merge(const Constraints& cs, const Percept& p, const Scene& sc, const std::
     // every approach, the oncoming lane to cross and the stream to join) backing up took the car back out of the
     // stop's zone, it came forward without a valid stop (a stop infraction), and backed up again; cross() judges
     // the launch from where it stands (branch_r10).
+    // Nor at a red or amber light before the entry: the car waits there anyway, and it backed up onto the car queued
+    // behind it (routes 59 and 182)
     bool near_sign = false;
     for (const StopLine& st : sc.stops)
-        if (st.kind == StopLine::stop_sign && st.s - p.front0 > -30.0 && st.s - p.front0 < s_gate - p.front0 + 1.0)
+        if ((st.kind == StopLine::stop_sign && st.s - p.front0 > -30.0 && st.s - p.front0 < s_gate - p.front0 + 1.0) ||
+            ((st.kind == StopLine::red_light || st.kind == StopLine::amber_light) && st.s - p.front0 > -1.0 &&
+             st.s < s_gate + 1.0))
             near_sign = true;
     const bool back_up = p.v0 < 0.3 && short_by > 2.0 && room > 0.5 && !in_already && p.crossers.empty() &&
                          !near_sign && (found.empty() || found.front()->id != last_id);
@@ -254,7 +258,10 @@ void merge(const Constraints& cs, const Percept& p, const Scene& sc, const std::
     Problem& pr = c.problem;
     pr.v_max = v_top;
     pr.a_lat_ref = opt.merge_a_lat;
-    pr.follow_gap = opt.merge_lead_gap, pr.follow_time_gap = 0.0;  // close behind the car it goes in after
+    // close behind the car it goes in after; once in (no stream left to go into, only the cars behind it in the lane),
+    // the lane's own spacing: kept at 1 m and no time gap, route 69 (in, then moved over for an ambulance) closed to
+    // 2 m behind the car ahead at 9 m/s and hit it when it slowed
+    if (!stream.empty() && p.front0 <= s_gate + 1.0) pr.follow_gap = opt.merge_lead_gap, pr.follow_time_gap = 0.0;
     pr.a_max = INF;  // full throttle
     // the speed asked for is the drive the gap was judged on: slow up to the entry so as to be rolling as it opens,
     // then as hard as the car can (not SimLingo's speed, which waits)

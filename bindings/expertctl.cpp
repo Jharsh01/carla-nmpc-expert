@@ -279,7 +279,8 @@ PYBIND11_MODULE(expertctl, m) {
         .def_readonly("notes", &ex::Decision::notes)
         .def_readonly("reverse", &ex::Decision::reverse)
         .def_readonly("reverse_delta", &ex::Decision::reverse_delta)
-        .def_readonly("keep_lane", &ex::Decision::keep_lane);
+        .def_readonly("keep_lane", &ex::Decision::keep_lane)
+        .def_readonly("emergency_stop", &ex::Decision::emergency_stop);
 
     using BOpt = ex::Planner::Options;
     py::class_<BOpt> bopt(m, "PlannerOptions");
@@ -287,8 +288,8 @@ PYBIND11_MODULE(expertctl, m) {
 #define BFIELD(name) bopt.def_readwrite(#name, &BOpt::name)
     BFIELD(pool); BFIELD(look_ahead); BFIELD(gate_margin); BFIELD(gate_buffer); BFIELD(blocker_range); BFIELD(blocker_overlap); BFIELD(static_margin);
     BFIELD(oncoming_gap); BFIELD(assume_unseen); BFIELD(lane_gap); BFIELD(merge_time); BFIELD(pass_progress); BFIELD(stop_hold); BFIELD(stop_sign_reach); BFIELD(dilemma_decel); BFIELD(hysteresis); BFIELD(w_out_of_lane);
-    BFIELD(pass_penalty); BFIELD(slack_ok);
-    BFIELD(overtake_over_limit); BFIELD(peek_back); BFIELD(peek_run); BFIELD(peek_over); BFIELD(peek_min_gap); BFIELD(peek_rear_gap); BFIELD(peek_speed); BFIELD(merge_gap); BFIELD(merge_lead_gap); BFIELD(merge_lag); BFIELD(merge_run_up); BFIELD(merge_a_lat); BFIELD(merge_chaser_brake); BFIELD(ignore_mergers); BFIELD(cross_buffer); BFIELD(cross_forecast); BFIELD(cross_speed_max); BFIELD(cross_wait_margin); BFIELD(cross_slow_speed); BFIELD(cross_slow_horizon); BFIELD(cross_side); BFIELD(junction_slack); BFIELD(junction_cut);
+    BFIELD(pass_penalty); BFIELD(slack_ok); BFIELD(slack_contact); BFIELD(slack_wait); BFIELD(hold_lane);
+    BFIELD(overtake_over_limit); BFIELD(peek_back); BFIELD(peek_run); BFIELD(peek_over); BFIELD(peek_min_gap); BFIELD(peek_rear_gap); BFIELD(peek_speed); BFIELD(merge_gap); BFIELD(merge_lead_gap); BFIELD(merge_lag); BFIELD(merge_run_up); BFIELD(merge_a_lat); BFIELD(merge_chaser_brake); BFIELD(ignore_mergers); BFIELD(cross_buffer); BFIELD(cross_forecast); BFIELD(cross_speed_max); BFIELD(cross_wait_margin); BFIELD(cross_hard_decel); BFIELD(cross_hard_lag); BFIELD(cross_slow_speed); BFIELD(cross_slow_horizon); BFIELD(cross_side); BFIELD(junction_slack); BFIELD(junction_cut);
 #undef BFIELD
 
     py::class_<ex::PathIntent>(m, "PathIntent")

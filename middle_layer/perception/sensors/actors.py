@@ -166,6 +166,17 @@ class Actors:
             hits = self.world.cast_ray(eye, target)
             if not hits or grown.contains(hits[0].location, tr):
                 return True
+        # A bike's or a pedestrian's box is low and small (CARLA's bikes: the frame, not the rider), so from 2.5 m up
+        # and far back each ray meets the road just short of it: HazardAtSideLaneTwoWays 173 and 180, two bikes in the
+        # lane's edge were first seen level with the car at 12-13 m/s, and hit. The rider's body too, 1.0-1.7 m up:
+        # seen if the ray gets within a metre of it. And a pedestrian's head over a parked car's roof: Parking-
+        # CrossingPedestrian 145, 151 and DynamicObjectCrossing 146 saw theirs first 2 m from the car's centre.
+        if actor.type_id.startswith("walker.") or kind_of(actor) == "bike":
+            for up in (1.0, 1.5, 1.7):
+                target = self.carla.Location(tr.location.x, tr.location.y, tr.location.z + up)
+                hits = self.world.cast_ray(eye, target)
+                if not hits or hits[0].location.distance(target) < 1.0 or grown.contains(hits[0].location, tr):
+                    return True
         return False
 
     def detect(self, t):

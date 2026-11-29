@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdio>
 #include <thread>
 
 namespace ex {
@@ -14,6 +15,7 @@ struct Planner::Impl {
     std::vector<std::string> slot_label;
     std::string last_label;
     bool keep_lane = false;
+    double hold_lane_until = -1.0;  // [s] keep_lane, the lane change called off until then (slack_contact)
 };
 
 Planner::Planner(Path route_, VehicleParams params, Body body_, UrbanNMPC::Options nmpc_options, Options o)
@@ -46,6 +48,7 @@ void Planner::reset() {
     std::fill(m.slot_label.begin(), m.slot_label.end(), "");
     m.last_label.clear();
     m.keep_lane = false;
+    m.hold_lane_until = -1.0;
     m.constraints.reset();
 }
 
@@ -181,13 +184,43 @@ Decision Planner::step(const Scene& sc) {
         best = static_cast<int>(i);
         out.notes.push_back("cross: going across");
     }
+    // Running into something, with waiting given up: waiting weighed after all (PlannerOptions::slack_contact). The
+    // contact groups: the corridor (the lane's edges and what stands in it) and the movers. Not "ahead": a merge rolls
+    // through gates as they open and reads up to 15-28 m there on merges that go well (urban_scenarios
+    // merge_from_rest_*), nor "behind" (chasers: theirs to slow for), grip or the headway.
+    // Waiting is driven only when it is clean: it runs into nothing and stops short of the gates ahead (slack_wait).
+    // Where it runs into the same car (a car alongside or coming up behind: routes 1, 69, 0.3-0.9 m either way) or
+    // cannot stop before the merge's entry (route 120: 4-7 m past it), braking only leaves the car in that car's way,
+    // half way into the merge.
+    const auto contact = [&](const Candidate& c) { return std::max(c.plan.slack_max[0], c.plan.slack_max[1]); };
+    const auto clean = [&](const Candidate& c) { return c.plan.success && std::max(contact(c), c.plan.slack_max[2]) <= opt.slack_wait; };
+    if (best > 0 && cands[0].hopeless && contact(cands[best]) > opt.slack_contact) {
+        Candidate& b = cands[0];
+        b.hopeless = false;
+        b.plan = m.pool[slot_of[0]]->solve(b.problem);
+        b.score = score(b);
+        char buf[160];
+        std::snprintf(buf, sizeof buf, "%s runs %.1f m into something, waiting runs %.1f m: %s", cands[best].label.c_str(),
+                      contact(cands[best]), contact(b), clean(b) ? "waiting" : "going on");
+        out.notes.push_back(buf);
+        if (clean(b)) best = 0;
+    }
     out.label = cands[best].label;
     out.plan = cands[best].plan;
     if (out.label != m.last_label && !m.last_label.empty()) out.notes.push_back("switched from " + m.last_label + " to " + out.label);
     m.last_label = out.label;
     out.reverse = built.reverse;
     out.reverse_delta = built.reverse_delta;
-    out.keep_lane = m.keep_lane = built.peeking || (m.keep_lane && out.label.rfind("borrow_", 0) == 0);
+    out.emergency_stop = built.emergency_stop;
+    // SimLingo's line leaves the lane, and even staying back along it runs into something: a car alongside in the
+    // lane it goes to (route 140: 1.0-1.4 m into the car beside it, 2 s, then hit). The lane change is called off for
+    // a while: the lane's own path, then the merge is judged again. Not with blockers ahead: going round them is the
+    // way-round candidates' (route 31: held, the blockers read as parked with room beside them, and the car stood).
+    if (sc.asks_change != 0 && out.label == "base" && p.blockers.empty() && contact(cands[0]) > opt.slack_contact) {
+        if (m.hold_lane_until < sc.t) out.notes.push_back("lane change called off: staying back along SimLingo's line runs into something");
+        m.hold_lane_until = sc.t + opt.hold_lane;
+    }
+    out.keep_lane = m.keep_lane = built.peeking || (m.keep_lane && out.label.rfind("borrow_", 0) == 0) || sc.t < m.hold_lane_until;
     out.candidates = std::move(cands);
     out.wall_time = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     return out;

@@ -48,7 +48,9 @@ Constraints::Result Constraints::build(const Percept& p, const Scene& sc, const 
         wait_for_mergers(c.problem, p, opt);
         cands.push_back(std::move(c));
     }
-    cross(*this, p, sc, last_label, base_problem(), out);  // across their path, between two of them
+    const bool hard_before = hard_stop;
+    hard_stop = false;  // set again by cross() while it asks for one
+    cross(*this, p, sc, last_label, base_problem(), out, hard_before);  // across their path, between two of them
     {  // pass ahead of one crosser, where the car can get past in time
         std::vector<const Crosser*> by_time;
         for (const Crosser& x : p.crossers) by_time.push_back(&x);

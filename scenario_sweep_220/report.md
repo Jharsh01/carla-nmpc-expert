@@ -21,6 +21,10 @@ Rerun: `bash scenario_sweep_220/run_all.sh` (skips routes with a result). Rebuil
 | Mean route completion | 89.1 % | 99.4 % |
 | The 44 dev routes (one per type) | 89.6, 36 pass (24 Nov: 84.8, 31) | — |
 
+- **Since the sweep (26-28 Nov updates below):** with each rerun route's latest run in place of its sweep result, about
+  **87.2 and 169 pass (76.8 %)** over the 220 (27-28 Nov: 85.3, 159, 72.3 %). The 28 Nov lane-following round took 10
+  more sweep failures to a pass (69, 99, 140, 145, 146, 151, 152, 173, 180, 121). Averaging the repeated runs of
+  28 Nov instead of taking the latest gives the same: 87.2, 168.4 pass (76.6 %). Single runs, so rough.
 - **9 of 44 types pass all five routes**, including ControlLoss (5/5 after the debris fix), InvadingTurn and
   SignalizedJunctionLeftTurnEnterFlow, where PDM-Lite does not.
 - **Better than PDM-Lite on 10 routes** (72, 75, 76, 81, 137, 143, 144, 156, 199, 210), worse on 69.
@@ -86,56 +90,7 @@ the estimate is uncertain (route 4 went 28.8 → 100 between two runs of nearly 
 
 ### By scenario type, updated
 
-The sweep's table with each route's latest run on the current default code put in place of its sweep result: test
-runs after 25 Nov 18:00, not the `ASSUME_UNSEEN=0` trial. 37 routes were rerun; the other 183 keep their sweep
-results. Sorted worst first by the updated score. PDM-Lite's score is over the routes it has a result for.
-
-| Type | Sweep 25 Nov | Now | Passed (sweep → now) | PDM-Lite | PDM passed | Still failing | Changed by the 26 Nov runs |
-|---|---|---|---|---|---|---|---|
-| AccidentTwoWays | 48.4 | **49.1** (+0.8) | 1/5 → 1/5 | 100.0 | 5/5 | 36, 70, 172, 174 | 36: 33.1→37 |
-| ParkedObstacleTwoWays | 59.5 | 59.5 | 2/5 → 2/5 | 93.3 | 4/5 | 38, 176, 177 |  |
-| VanillaSignalizedTurnEncounterGreenLight | 61.1 | 61.1 | 3/5 → 3/5 | 100.0 | 5/5 | 114, 182 |  |
-| VanillaSignalizedTurnEncounterRedLight | 61.1 | 61.1 | 1/5 → 1/5 | 82.0 | 2/5 | 59, 97, 98, 99 |  |
-| BlockedIntersection | 55.6 | **66.1** (+10.5) | 2/5 → 3/5 | 100.0 | 5/5 | 21, 49 | 200: 47.6→100 |
-| OppositeVehicleTakingPriority | 67.1 | 67.1 | 2/5 → 2/5 | 92.0 | 4/5 | 14, 47, 87 |  |
-| SignalizedJunctionLeftTurn | 68.8 | 68.8 | 2/5 → 2/5 | 94.0 | 4/5 | 103, 106, 107 |  |
-| DynamicObjectCrossing | 70.0 | 70.0 | 3/5 → 3/5 | 100.0 | 5/5 | 146, 147 |  |
-| OppositeVehicleRunningRedLight | 70.6 | 70.6 | 2/5 → 2/5 | 100.0 | 5/5 | 43, 44, 194 |  |
-| NonSignalizedJunctionLeftTurn | 69.4 | **71.5** (+2.0) | 3/5 → 3/5 | 100.0 | 5/5 | 12, 198 | 12: 23.8→34 |
-| ConstructionObstacle | 72.4 | 72.4 | 2/5 → 2/5 | 100.0 | 5/5 | 31, 155, 161 |  |
-| ConstructionObstacleTwoWays | 58.7 | **72.9** (+14.2) | 2/5 → 3/5 | 100.0 | 5/5 | 5, 170 | 4: 28.8→100 |
-| NonSignalizedJunctionLeftTurnEnterFlow | 47.4 | **73.8** (+26.4) | 1/5 → 3/5 | 100.0 | 5/5 | 209, 215 | 209: 30.9→33.7; 214: 21.2→100; 215: 24.9→35.5; 216: 60→100 |
-| MergerIntoSlowTrafficV2 | 74.7 | 74.7 | 3/5 → 3/5 | 89.3 | 2/4 | 184, 189 |  |
-| EnterActorFlow | 77.3 | 77.3 | 3/5 → 3/5 | 100.0 | 3/3 | 19, 111 |  |
-| InterurbanActorFlow | 77.7 | 77.7 | 3/5 → 3/5 | 76.5 | 3/5 | 138, 139 |  |
-| ParkingCrossingPedestrian | 78.7 | 78.7 | 3/5 → 3/5 | 100.0 | 5/5 | 145, 151 |  |
-| HazardAtSideLaneTwoWays | 79.2 | 79.2 | 3/5 → 3/5 | 100.0 | 5/5 | 173, 180 |  |
-| HardBreakRoute | 84.0 | 84.0 | 3/5 → 3/5 | 100.0 | 5/5 | 152, 188 |  |
-| NonSignalizedJunctionRightTurn | 84.1 | 84.1 | 4/5 → 4/5 | 100.0 | 5/5 | 85 |  |
-| VehicleTurningRoutePedestrian | 69.4 | **84.4** (+15.0) | 3/5 → 4/5 | 100.0 | 4/4 | 92 | 18: 25→100 |
-| Accident | 87.2 | 87.2 | 4/5 → 4/5 | 100.0 | 4/4 | 162 |  |
-| HazardAtSideLane | 87.2 | 87.2 | 4/5 → 4/5 | 100.0 | 5/5 | 164 |  |
-| HighwayExit | 87.2 | 87.2 | 3/5 → 3/5 | 100.0 | 5/5 | 128, 140 |  |
-| VehicleOpensDoorTwoWays | 88.8 | 88.8 | 4/5 → 4/5 | 88.0 | 3/5 | 178 |  |
-| T_Junction | 89.0 | 89.0 | 4/5 → 4/5 | 100.0 | 4/4 | 206 |  |
-| SequentialLaneChange | 92.0 | 92.0 | 4/5 → 4/5 | 100.0 | 5/5 | 121 |  |
-| VehicleTurningRoute | 54.6 | **92.0** (+37.4) | 0/5 → 4/5 | 100.0 | 5/5 | 88 | 17: 60→100; 48: 60→100; 88: 32.9→60; 89: 60→100; 90: 60→100 |
-| YieldToEmergencyVehicle | 92.0 | 92.0 | 4/5 → 4/5 | 100.0 | 5/5 | 69 |  |
-| ParkingExit | 99.0 | 99.0 | 4/5 → 4/5 | 100.0 | 5/5 | 78 |  |
-| InterurbanAdvancedActorFlow | 99.3 | 99.3 | 4/5 → 4/5 | 100.0 | 5/5 | 141 |  |
-| MergerIntoSlowTraffic | 99.7 | 99.7 | 4/5 → 4/5 | 100.0 | 4/4 | 94 |  |
-| ControlLoss | 100.0 | 100.0 | 5/5 → 5/5 | 100.0 | 5/5 | — |  |
-| CrossingBicycleFlow | 87.8 | **100.0** (+12.2) | 4/5 → 5/5 | 100.0 | 5/5 | — | 57: 39.2→100 |
-| HighwayCutIn | 100.0 | 100.0 | 5/5 → 5/5 | 100.0 | 4/4 | — |  |
-| InvadingTurn | 100.0 | 100.0 | 5/5 → 5/5 | 77.5 | 3/4 | — |  |
-| ParkedObstacle | 100.0 | 100.0 | 5/5 → 5/5 | 92.0 | 4/5 | — |  |
-| ParkingCutIn | 100.0 | 100.0 | 5/5 → 5/5 | 100.0 | 5/5 | — |  |
-| PedestrianCrossing | 100.0 | 100.0 | 5/5 → 5/5 | 100.0 | 5/5 | — |  |
-| SignalizedJunctionLeftTurnEnterFlow | 100.0 | 100.0 | 5/5 → 5/5 | 92.0 | 4/5 | — |  |
-| SignalizedJunctionRightTurn | 100.0 | 100.0 | 5/5 → 5/5 | 92.0 | 4/5 | — |  |
-| StaticCutIn | 92.0 | **100.0** (+8.0) | 4/5 → 5/5 | 100.0 | 5/5 | — | 166: 60→100 |
-| VanillaNonSignalizedTurn | 100.0 | 100.0 | 5/5 → 5/5 | 100.0 | 5/5 | — |  |
-| VanillaNonSignalizedTurnEncounterStopsign | 92.0 | **100.0** (+8.0) | 4/5 → 5/5 | 100.0 | 5/5 | — | 62: 60→100 |
+Superseded by the table in the 27-28 Nov update below, which includes these runs.
 
 ### `ASSUME_UNSEEN=0` trial (B, not the default)
 
@@ -155,15 +110,208 @@ itself (`oncoming_gap`, how the seen cars are judged) is the next thing for B, n
 ### What to fix next, revised
 
 1. **Commit the three changes** (bike/pedestrian, plain-box wait point, close-up v2); the regression checks pass.
-2. **Forced commits (A), 8 collisions not yet retested**: 14, 43, 44, 47, 106, 162, 189, 194 (of the 10, 48 and 62
+2. **(Done 27-28 Nov, below.) Forced commits (A), 8 collisions not yet retested**: 14, 43, 44, 47, 106, 162, 189, 194 (of the 10, 48 and 62
    now pass). The commitment still fires where the car's own front is in a crosser's path (furthest clear point =
    its front).
-3. **Lights where the car stands (182: 0.0, 59: 5.6, 114: 5.4)**: something in the lane at the light is taken as a
+3. **(Done 27-28 Nov, below.) Lights where the car stands (182: 0.0, 59: 5.6, 114: 5.4)**: something in the lane at the light is taken as a
    blocker to go round. Not touched yet.
 4. **B, the oncoming check from the peek**: 36, 70, 172, 174, 177, 178, 21, and 38, 176, 5 (which pass with
    `ASSUME_UNSEEN=0`).
 5. **Junction waits still left (D)**: 12, 198, 92, 49, and 209/215, which now move but get hit.
 6. **Pedestrians in lane following** (145, 146) and the rest of C (88, 152, ...); hang 138, crash 170.
+
+## Update, 27-28 Nov: lights and forced commits (items 2 and 3 above)
+
+One run per route on each code version; logs in `results/pdmgap/r<route>_{base27,fix27,fix27b}`.
+
+### Causes found
+
+- **59, 182 (light, standing):** waiting at a red light, the merge logic backed the car up toward the car queued
+  behind it. That car, still long enough to count as parked and within 3 m of the ego's rear, became a "blocker
+  until passed", and the overtake logic waited for a clear left lane for good. Then, with that fixed, both start at
+  lights red for ~46 s and our own watchdog (30 s at rest) ended them; Bench2Drive's own blocked test allows longer.
+- **114 (green light, standing):** each plan from rest at green was a gentle start (0.08 m/s at 1 s, 1.06 at 2 s);
+  the agent read that as "planned at rest" and held the brake, so every next plan started from rest again.
+- **43, 44, 194 (firetruck running the junction at ~17 m/s, seen late):** the crossing logic decided "can't stop
+  short, keep going" by a hair (43: "stops 9.1 m on, clear to 8.6 m on") on the plans' braking limit, 4.6 m/s²; the
+  car brakes at ~7.7.
+
+### Changes
+
+| Change | Where |
+|---|---|
+| A still car wholly behind the ego and in line with it is not a blocker | `classify.cpp` |
+| No merge back-up at a red or amber light before the entry | `merge.cpp` |
+| "Planned at rest" also needs the plan under 0.5 m/s at 2 s | agent |
+| Committed to a crossing only when even a hard stop (7 m/s² after 0.2 s; no lag once braking) cannot stop short; where only a hard stop does, `Decision::emergency_stop` and the agent brakes in full | `crossing.cpp`, `shared_param.hpp` (`cross_hard_decel`, `cross_hard_lag`), planner, bindings, agent |
+| Watchdog: waiting at a red light does not count as at rest | `scripts/b2d_evaluator.py` |
+
+### Results
+
+| Route | Type | Sweep | Baseline (27 Nov) | Fixed |
+|---|---|---|---|---|
+| 182 | VanillaSignalizedTurnEncounterGreenLight | 0.0 | 0.0 | **100** |
+| 59 | VanillaSignalizedTurnEncounterRedLight | 5.6 | 5.6 | **70.0** (red light: green lasted 1.6 s as it crossed) |
+| 114 | VanillaSignalizedTurnEncounterGreenLight | 5.4 | no result (CARLA) | **100**, then 5.4 (SimLingo asked to stop through a 10 s green, fog) |
+| 43 | OppositeVehicleRunningRedLight | 41.4 | 35.5 | **100** (twice) |
+| 44 | OppositeVehicleRunningRedLight | 60.0 | 17.6 | 33.8, then **100** with the no-lag fix |
+| 194 | OppositeVehicleRunningRedLight | 51.7 | 86.1 | 30.6, 86.1 (firetruck seen too late even for a hard stop) |
+| 14 | OppositeVehicleTakingPriority | 60.0 | 36.0 | 60.0, 60.0 |
+| 47 | OppositeVehicleTakingPriority | 15.6 | 33.7 | 20.2, 33.7 |
+| 106, 162, 189 | | 60.0, 36.0, 16.0 | 23.9, 36.0, 94.9 | 23.9, 60.0, 19.5 (not addressed) |
+
+No regressions: 1, 6, 10, 18, 48, 62, 89 at 100 in both passes; 9, 13, 20 at 100 (first pass); 29 85.5 (outside
+lanes, as in earlier runs); 103 60 (in the failing list already). 4 (27.3) and 208 (51.5) failed in the first pass;
+both fail often in earlier test runs (4: 7 of 8, 208: 3 of 7) and the hard stop never fired on them. The hard stop
+fired on 43, 44, 47, 48, 89.
+
+### Left from these sets
+
+- **106, 189:** the choice flips between `cross` and `merge` every plan or two while the car rolls into the junction
+  at ~5 m/s; by the time a commit is forced the stop would be in the path anyway.
+- **162:** a merge tangle past the accident.
+- **47, 194:** the firetruck is seen too late for any stop.
+- **114:** SimLingo's stop flag at green (fog).
+
+### Estimate over the 220
+
+Each rerun route's latest run (49 routes, 26-28 Nov, default code) in place of its sweep result:
+**81.4 → 85.3, 147 → 159 pass (72.3 %)**. New passes since the 26 Nov estimate: 182, 43, 44. The rule also takes
+the latest single runs that fell: 4 (100 → 27.3), 208 (sweep 100 → 51.5), 29 (100 → 85.5) and 106 (60 → 23.9, the
+same before the changes, on the 27 Nov baseline), which together cost about 0.8 points. With those four at their
+better runs the estimate would be about 86.1 and 162 pass. Regenerate: `python3 scenario_sweep_220/tools/bytype_update.py`.
+
+### By scenario type, updated to 28 Nov
+
+Superseded by the table in the lane-following update below (same method, later runs).
+
+### What to fix next, revised 28 Nov
+
+1. **Commit the 26-28 Nov changes**; the regression checks pass.
+2. **B, the oncoming check from the peek (11 routes)**: 36, 70, 172, 174, 177, 178, 21, and 38, 176, 5 (which pass with
+   `ASSUME_UNSEEN=0`). The largest group left; all two-way overtake types sit at 49-59.
+3. **Cross/merge flip at junctions**: 106, 189 (and 103, 107 in SignalizedJunctionLeftTurn, now the
+   second-worst type at 61.5). Hold the choice once rolling into the junction.
+4. **Junction waits (D)**: 12, 198, 92, 49, 209, 215, and 208 (fell once in these runs).
+5. **Pedestrians in lane following** (145, 146) and the rest of C (88, 152, ...); 14, 47 (priority vehicle seen
+   late); hang 138, crash 170.
+
+## Update, 28 Nov (b): collisions in lane following (C)
+
+Cause group C below: vehicles 31, 69, 87, 99, 111, 121, 140, 152, 164, 173, 180, 188 and pedestrians 145, 146, 151.
+
+### Causes found
+
+- **69 (YieldToEmergencyVehicle):** after merging over for the ambulance the car kept the merge's 1 m spacing and no
+  time gap; SimLingo's speed took it to 2 m behind the car ahead at 9 m/s, which then slowed.
+- **121, 140, 164 (lane changes), 152, 188 (HardBreakRoute):** the merge or the way round had given up waiting (base
+  hopeless), and the only plan left ran 1-5 m into a car alongside, or into a car stopped 3.7 m ahead; it was driven.
+- **140 (HighwayExit):** SimLingo's line moved into the left lane with a car alongside there for 2 s, and even base,
+  driven along that line, ran 1.0-1.4 m into it.
+- **173, 180 (bikes), 145, 146, 151 (pedestrians):** first seen alongside the car or 2 m from its centre: the
+  visibility rays went to the actor's box only, which low walls, parked cars and the bike's own frame hide.
+
+### Changes
+
+1. **Yielding to an emergency vehicle ignores SimLingo** (`simlingo_nmpc_agent.py`): no SimLingo speed, stop flag or
+   lane-change request while moving over; the planner drives at the limit within the rules and actors.
+2. **The merge spacing only while still entering** (`merge.cpp`): `merge_lead_gap` with no time gap until the front
+   passes the entry gate, then the lane's own headway.
+3. **Waiting weighed again** (`planner.cpp`, `slack_contact` 0.5 m, `slack_wait` 0.3 m): a plan chosen though it runs
+   more than 0.5 m into the corridor or the movers, with base hopeless, gives way to base if base is clean (corridor,
+   movers and ahead all within 0.3 m). A first version took base whenever it ran into less; it braked mid-merge on 1
+   and 120 (0.4-0.9 m into the same car alongside either way, or 4-7 m past the merge entry) and those were hit.
+4. **The lane change called off** (`planner.cpp`, `hold_lane` 1.5 s): SimLingo's line asks to change lane and base,
+   driven along it, runs into something beyond `slack_contact`: the lane's own path for 1.5 s, then the merge is judged
+   again. Not with blockers ahead (route 31 stood for 30 s with it: the path flipped and the way round restarted).
+5. **Bikes and pedestrians seen by the rider's body and head** (`actors.py`): rays to 1.0, 1.5 and 1.7 m too.
+
+Offline: `urban_scenarios` the same 12 failures as before; 72 Python tests pass.
+
+### Results
+
+Scores per run, in order (scripts `results/pdmgap/run_lf28*.sh`, logs `results/pdmgap/lf28*.log`). The first run had change 3's first version
+and not 4; the later runs have the final forms, and the last of 31, 140, 152, 164 and 188 also the blocker exception:
+
+| Route | Sweep | 28 Nov runs |
+|---|---|---|
+| 69, 99, 145, 146, 151, 173 | 36-60 | 100 |
+| 180, 152 | 36, 60 | 100, 100 (152: 100 x3) |
+| 140 | 60 | 60 (before 4), 100, 100 |
+| 121 | 60 | 60, 60, 100, 100 |
+| 188 | 60 | 100, 100, 36 |
+| 164 | 36 | 84.5 (stood), 100, 60 |
+| 31 | 65 | 100, 65, 33.4 (stood, the hold: fixed), 100, 100, 39 |
+| 87, 111 | 60 | 60 (junction cases, not lane following) |
+| 1, 117, 120 (passed) | 100 | 1: 20.9, 27.3, 100, 100; 117: 100, 36, 100, 100; 120: 38.6 (first change 3), 100 |
+| 2, 8, 10, 22, 54, 63, 66, 67, 68, 71, 79, 113, 122, 123, 129, 149, 158, 167, 171, 179 | 100 | 100 |
+
+What is left on 31, 164, 188: the traffic sets up a spot where neither waiting nor going is clean (188: the car
+ahead braked hard with ours half way into the next lane, both 0.6 m into it). 1 stood once behind a stream it
+merges into (merge candidates waiting 7 s for their gap), before the fallback fired.
+
+### Estimate over the 220
+
+Each rerun route's latest run in place of its sweep result: **81.4 → 87.2, 147 → 169 pass (76.8 %)**. Averaging the
+28 Nov repeats instead: 87.2, 168.4 (76.6 %). Regenerate: `python3 scenario_sweep_220/tools/bytype_update.py`.
+
+### By scenario type, updated 28 Nov (b)
+
+| Type | Sweep 25 Nov | Now | Passed (sweep → now) | PDM-Lite | PDM passed | Still failing | Changed by the test runs (26-28 Nov) |
+|---|---|---|---|---|---|---|---|
+| AccidentTwoWays | 48.4 | **49.1** (+0.8) | 1/5 → 1/5 | 100.0 | 5/5 | 36, 70, 172, 174 | 36: 33.1→37 |
+| ConstructionObstacleTwoWays | 58.7 | **58.4** (-0.3) | 2/5 → 2/5 | 100.0 | 5/5 | 4, 5, 170 | 4: 28.8→27.3 |
+| ParkedObstacleTwoWays | 59.5 | 59.5 | 2/5 → 2/5 | 93.3 | 4/5 | 38, 176, 177 |  |
+| SignalizedJunctionLeftTurn | 68.8 | **61.5** (-7.2) | 2/5 → 2/5 | 94.0 | 4/5 | 103, 106, 107 | 106: 60→23.9 |
+| NonSignalizedJunctionLeftTurnEnterFlow | 47.4 | **64.1** (+16.7) | 1/5 → 2/5 | 100.0 | 5/5 | 208, 209, 215 | 208: 100→51.5; 209: 30.9→33.7; 214: 21.2→100; 215: 24.9→35.5; 216: 60→100 |
+| BlockedIntersection | 55.6 | **66.1** (+10.5) | 2/5 → 3/5 | 100.0 | 5/5 | 21, 49 | 200: 47.6→100 |
+| ConstructionObstacle | 72.4 | **67.2** (-5.2) | 2/5 → 2/5 | 100.0 | 5/5 | 31, 155, 161 | 31: 65→39 |
+| OppositeVehicleTakingPriority | 67.1 | **70.7** (+3.6) | 2/5 → 2/5 | 92.0 | 4/5 | 14, 47, 87 | 47: 15.6→33.7 |
+| NonSignalizedJunctionLeftTurn | 69.4 | **71.5** (+2.0) | 3/5 → 3/5 | 100.0 | 5/5 | 12, 198 | 12: 23.8→34 |
+| MergerIntoSlowTrafficV2 | 74.7 | **75.4** (+0.7) | 3/5 → 3/5 | 89.3 | 2/4 | 184, 189 | 189: 16→19.5 |
+| EnterActorFlow | 77.3 | 77.3 | 3/5 → 3/5 | 100.0 | 3/3 | 19, 111 |  |
+| InterurbanActorFlow | 77.7 | 77.7 | 3/5 → 3/5 | 76.5 | 3/5 | 138, 139 |  |
+| DynamicObjectCrossing | 70.0 | **80.0** (+10.0) | 3/5 → 4/5 | 100.0 | 5/5 | 147 | 146: 50→100 |
+| VanillaSignalizedTurnEncounterGreenLight | 61.1 | **81.1** (+20.0) | 3/5 → 4/5 | 100.0 | 5/5 | 114 | 182: 0→100 |
+| VanillaSignalizedTurnEncounterRedLight | 61.1 | **82.0** (+20.9) | 1/5 → 2/5 | 82.0 | 2/5 | 59, 97, 98 | 59: 5.6→70; 99: 60→100 |
+| NonSignalizedJunctionRightTurn | 84.1 | 84.1 | 4/5 → 4/5 | 100.0 | 5/5 | 85 |  |
+| VehicleTurningRoutePedestrian | 69.4 | **84.4** (+15.0) | 3/5 → 4/5 | 100.0 | 4/4 | 92 | 18: 25→100 |
+| HardBreakRoute | 84.0 | **87.2** (+3.2) | 3/5 → 4/5 | 100.0 | 5/5 | 188 | 152: 60→100; 188: 60→36 |
+| VehicleOpensDoorTwoWays | 88.8 | 88.8 | 4/5 → 4/5 | 88.0 | 3/5 | 178 |  |
+| T_Junction | 89.0 | 89.0 | 4/5 → 4/5 | 100.0 | 4/4 | 206 |  |
+| Accident | 87.2 | **92.0** (+4.8) | 4/5 → 4/5 | 100.0 | 4/4 | 162 | 162: 36→60 |
+| HazardAtSideLane | 87.2 | **92.0** (+4.8) | 4/5 → 4/5 | 100.0 | 5/5 | 164 | 164: 36→60 |
+| VehicleTurningRoute | 54.6 | **92.0** (+37.4) | 0/5 → 4/5 | 100.0 | 5/5 | 88 | 17: 60→100; 48: 60→100; 88: 32.9→60; 89: 60→100; 90: 60→100 |
+| HighwayExit | 87.2 | **95.2** (+8.0) | 3/5 → 4/5 | 100.0 | 5/5 | 128 | 140: 60→100 |
+| VanillaNonSignalizedTurnEncounterStopsign | 92.0 | **97.1** (+5.1) | 4/5 → 4/5 | 100.0 | 5/5 | 29 | 29: 100→85.5; 62: 60→100 |
+| OppositeVehicleRunningRedLight | 70.6 | **97.2** (+26.6) | 2/5 → 4/5 | 100.0 | 5/5 | 194 | 43: 41.4→100; 44: 60→100; 194: 51.7→86.1 |
+| ParkingExit | 99.0 | 99.0 | 4/5 → 4/5 | 100.0 | 5/5 | 78 |  |
+| InterurbanAdvancedActorFlow | 99.3 | 99.3 | 4/5 → 4/5 | 100.0 | 5/5 | 141 |  |
+| MergerIntoSlowTraffic | 99.7 | 99.7 | 4/5 → 4/5 | 100.0 | 4/4 | 94 |  |
+| ControlLoss | 100.0 | 100.0 | 5/5 → 5/5 | 100.0 | 5/5 | — |  |
+| CrossingBicycleFlow | 87.8 | **100.0** (+12.2) | 4/5 → 5/5 | 100.0 | 5/5 | — | 57: 39.2→100 |
+| HazardAtSideLaneTwoWays | 79.2 | **100.0** (+20.8) | 3/5 → 5/5 | 100.0 | 5/5 | — | 173: 60→100; 180: 36→100 |
+| HighwayCutIn | 100.0 | 100.0 | 5/5 → 5/5 | 100.0 | 4/4 | — |  |
+| InvadingTurn | 100.0 | 100.0 | 5/5 → 5/5 | 77.5 | 3/4 | — |  |
+| ParkedObstacle | 100.0 | 100.0 | 5/5 → 5/5 | 92.0 | 4/5 | — |  |
+| ParkingCrossingPedestrian | 78.7 | **100.0** (+21.3) | 3/5 → 5/5 | 100.0 | 5/5 | — | 145: 50→100; 151: 43.7→100 |
+| ParkingCutIn | 100.0 | 100.0 | 5/5 → 5/5 | 100.0 | 5/5 | — |  |
+| PedestrianCrossing | 100.0 | 100.0 | 5/5 → 5/5 | 100.0 | 5/5 | — |  |
+| SequentialLaneChange | 92.0 | **100.0** (+8.0) | 4/5 → 5/5 | 100.0 | 5/5 | — | 121: 60→100 |
+| SignalizedJunctionLeftTurnEnterFlow | 100.0 | 100.0 | 5/5 → 5/5 | 92.0 | 4/5 | — |  |
+| SignalizedJunctionRightTurn | 100.0 | 100.0 | 5/5 → 5/5 | 92.0 | 4/5 | — |  |
+| StaticCutIn | 92.0 | **100.0** (+8.0) | 4/5 → 5/5 | 100.0 | 5/5 | — | 166: 60→100 |
+| VanillaNonSignalizedTurn | 100.0 | 100.0 | 5/5 → 5/5 | 100.0 | 5/5 | — |  |
+| YieldToEmergencyVehicle | 92.0 | **100.0** (+8.0) | 4/5 → 5/5 | 100.0 | 5/5 | — | 69: 60→100 |
+[(1, 100.0, 'lf28c5'), (2, 100.0, 'lf28b'), (4, 27.3, 'fix27'), (6, 100.0, 'fix27b'), (8, 100.0, 'lf28'), (9, 100.0, 'fix27'), (10, 100.0, 'lf28b'), (12, 34.0, 'waitline1'), (13, 100.0, 'fix27'), (14, 60.0, 'fix27b'), (17, 100.0, 'vru1'), (18, 100.0, 'fix27b'), (20, 100.0, 'fix27'), (21, 30.5, 'closeup2'), (22, 100.0, 'lf28'), (25, 100.0, 'closeup2'), (29, 85.5, 'fix27'), (31, 39.0, 'lf28d6'), (36, 37.0, 'closeup2'), (43, 100.0, 'fix27b'), (44, 100.0, 'fix27b'), (47, 33.7, 'fix27b'), (48, 100.0, 'fix27b'), (49, 0.0, 'closeup2'), (54, 100.0, 'lf28b'), (57, 100.0, 'vru1'), (59, 70.0, 'fix27b'), (62, 100.0, 'fix27b'), (63, 100.0, 'lf28'), (66, 100.0, 'lf28'), (67, 100.0, 'lf28'), (68, 100.0, 'lf28'), (69, 100.0, 'lf28b'), (71, 100.0, 'lf28'), (79, 100.0, 'lf28'), (87, 60.0, 'lf28'), (88, 60.0, 'vru1'), (89, 100.0, 'fix27b'), (90, 100.0, 'vru1'), (92, 21.9, 'vru1'), (99, 100.0, 'lf28'), (103, 60.0, 'fix27b'), (106, 23.9, 'fix27'), (111, 60.0, 'lf28'), (113, 100.0, 'lf28'), (114, 5.4, 'fix27b'), (117, 100.0, 'lf28c6'), (120, 100.0, 'lf28b'), (121, 100.0, 'lf28c8'), (122, 100.0, 'lf28'), (123, 100.0, 'lf28'), (129, 100.0, 'lf28'), (140, 100.0, 'lf28d2'), (145, 100.0, 'lf28'), (146, 100.0, 'lf28'), (149, 100.0, 'lf28'), (151, 100.0, 'lf28'), (152, 100.0, 'lf28d4'), (158, 100.0, 'lf28'), (162, 60.0, 'fix27'), (164, 60.0, 'lf28d3'), (166, 100.0, 'closeup2'), (167, 100.0, 'lf28b'), (171, 100.0, 'lf28b'), (173, 100.0, 'lf28'), (179, 100.0, 'lf28'), (180, 100.0, 'lf28b'), (182, 100.0, 'fix27b'), (188, 36.0, 'lf28d5'), (189, 19.5, 'fix27'), (194, 86.1, 'fix27b'), (198, 23.4, 'waitline1'), (200, 100.0, 'closeup2'), (208, 51.5, 'fix27'), (209, 33.7, 'waitline1'), (214, 100.0, 'waitline1'), (215, 35.5, 'waitline1'), (216, 100.0, 'waitline1')]
+
+### What to fix next, revised 28 Nov (b)
+
+1. **B, the oncoming check from the peek (11 routes)**: 36, 70, 172, 174, 177, 178, 21, and 38, 176, 5. All two-way
+   overtake types are still the worst.
+2. **Cross/merge flip at junctions**: 106, 189, 103, 107; and 87, 111 (cars across the path at junctions).
+3. **Junction waits (D)**: 12, 198, 92, 49, 209, 215, 208.
+4. **Lane following left**: 31, 164, 188 (no clean choice, varies by run); merges that stand behind a stream (1).
 
 ## By scenario type
 

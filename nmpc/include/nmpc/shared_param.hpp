@@ -162,6 +162,14 @@ struct ConstraintOptions : PerceptionOptions {
     // Waiting for a gap the ego comes up to the furthest point where its body stays this far clear of every crosser's
     // box at every moment predicted, and waits there: nearer the lane it crosses, the crossing takes less time [m]
     double cross_wait_margin = 0.5;
+    // Whether the ego can still stop short of the crossers' path (else it is committed to the gap it chose) is judged
+    // on the car's own hard stop, not the plans' braking limit (a_min, 4.6): this deceleration after this lag. Where
+    // only that stop makes it, the planner asks for it (Decision::emergency_stop) and the agent brakes in full, as
+    // PDM-Lite does. 220 sweep, OppositeVehicleRunningRedLight 43 and 194: a firetruck seen late at 17 m/s, the ego
+    // committed at "stops 9.1 m on, clear to 8.6 m on" and "6.1 / 4.5" at 4.6 m/s^2, and was struck. The MKZ stops
+    // at about 7.7 m/s^2 (docs/vehicle_parameters.md).
+    double cross_hard_decel = 7.0;  // [m/s^2]
+    double cross_hard_lag = 0.2;  // [s]
     // A crosser slower than this now (a car inching up to its stop line) counts only over the next cross_slow_horizon:
     // whether it then stops or goes is not known, and it is judged again each plan. PDM-Lite, 2 s ahead from their
     // controls, saw route 10's cross-road queue brake; predicted 8 s on at its creep, it shut most of the stream's gaps.
@@ -255,6 +263,18 @@ struct PlannerOptions : ConstraintOptions {
     double w_out_of_lane = 0.2;  // on the squared distance from the ego lane's centre, in the score
     double pass_penalty = 300.0;  // added to the score for each crosser gone ahead of
     double slack_ok = 0.05;  // a candidate with any slack above this is only chosen when none is within it
+    // A plan chosen though it runs into something (the corridor or the movers: slack beyond this)
+    // while waiting was given up (base hopeless) is weighed against waiting after all: base is solved then and
+    // driven if it is clean (slack_wait). 220 sweep: merges into a car alongside (121, 140: 1-5 m), a way round begun 3.7 m
+    // behind a car stopped in the lane (152, 188: 1 m into it), each driven because base was hopeless
+    double slack_contact = 0.5;  // [m]
+    // Waiting is clean when it runs into nothing and stops short of the gates ahead, within this (corridor, movers,
+    // ahead). Not clean on routes 1, 69 (0.3-0.9 m into the car alongside either way) and 120 (4-7 m past the merge's
+    // entry); clean on 121, 152, 164, 188 (0.0-0.3 m)
+    double slack_wait = 0.3;  // [m]
+    // SimLingo's line asks to change lane and base, driven along it, runs into something beyond slack_contact: the
+    // lane's own path for this long (Decision::keep_lane), the lane change called off (route 140)
+    double hold_lane = 1.5;  // [s]
 };
 
 }  // namespace ex

@@ -132,8 +132,13 @@ void classify(Percept& p, const Body& body, const PerceptionOptions& opt, const 
                 p.notes.push_back(fmt("merging in at %.1f s at s %.1f m, %.1f m/s", t_in, tr.s[i0] - tr.ext_s[i0], along));
             }
         }
+        // One wholly behind the car and in line with it is behind it, not one being passed: a car queued behind the ego
+        // at a red light (still long enough to count as parked) was a blocker "until passed" once the ego stood within
+        // 3 m of it, and the ego waited to go round it for good (routes 59 and 182, after backing up for a merge's run-up)
+        const bool in_line_behind = behind_now && std::fabs(tr.e[0] - z0[IE]) < tr.ext_e[0] + 0.5 * body.width;
         if (merges) {
-        } else if (still_kind && in_now && !far_side && !room_beside && tr.s[0] + tr.ext_s[0] > rear0 - 3.0) {  // until passed
+        } else if (still_kind && in_now && !far_side && !room_beside && !in_line_behind &&
+                   tr.s[0] + tr.ext_s[0] > rear0 - 3.0) {  // until passed
             p.blockers.push_back({tr.s[0] - tr.ext_s[0], tr.s[0] + tr.ext_s[0], k});
             p.notes.push_back(fmt("blocker at s %.1f m", tr.s[0]));
         } else if (crossing_kind && !inside.empty()) {

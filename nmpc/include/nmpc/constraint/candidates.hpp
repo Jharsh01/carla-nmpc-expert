@@ -59,6 +59,9 @@ public:
         double reverse = 0.0;  // back up this far now, to see past the blocker (peeking) [m]; the agent drives it
         double reverse_delta = 0.0;  // the road-wheel angle to back up with, towards the lane's middle and along it [rad]
         bool peeking = false;  // backing up or edging out to see: the plans keep to the lane's path meanwhile
+        // the gap gone across has shut and only a hard stop stops short of the crossers' path (crossing.cpp,
+        // cross_hard_decel): the agent brakes in full
+        bool emergency_stop = false;
     };
 
     Constraints(Body body, VehicleParams params, NmpcOptions nmpc_options, Options options)
@@ -67,7 +70,7 @@ public:
     // The candidates for the scene `p` was perceived from, `last_label` the one chosen last time. Keeps the traffic
     // rules' state (stop signs held at, lights decided on).
     Result build(const Percept& p, const Scene& scene, const std::string& last_label);
-    void reset() { stops.reset(); view_stop = 0; peek = 0; cross_go_t = -1.0; }  // forget the rules' state (a new route)
+    void reset() { stops.reset(); view_stop = 0; peek = 0; cross_go_t = -1.0; hard_stop = false; }  // forget the rules' state (a new route)
 
     const Body body;
     const VehicleParams params;  // its a_drive_max: how fast the car can gain speed
@@ -86,6 +89,7 @@ public:
     // its window (cross_forecast) stays counted from then, not from each plan (route 10, steerhold_r10: the car
     // gained 0.5 m/s in 0.4 s where the judged launch has 2.4, the window slid onto the next car, and it braked)
     mutable double cross_go_t = -1.0;  // [s]
+    mutable bool hard_stop = false;  // a hard stop asked for last step (crossing.cpp): braking already, no lag left
 };
 
 }  // namespace ex

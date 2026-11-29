@@ -25,7 +25,7 @@ bool can_pass(const Crosser& c, const Percept& p, double v_max, const VehiclePar
 // the gates before rolled through as they open. Once the ego cannot stop short of their path, it goes on with the
 // gap it chose. `base`: the base problem before its gates for the crossers.
 void cross(const Constraints& c, const Percept& p, const Scene& scene, const std::string& last_label,
-           const Problem& base, Constraints::Result& out);
+           const Problem& base, Constraints::Result& out, bool hard_before = false);  // hard_before: a hard stop asked for last step
 
 // The furthest passing gate to be past at the end of each step (-INF: none).
 // and ahead of the chasers' fronts by `chaser_margin`.
