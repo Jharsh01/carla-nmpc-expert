@@ -30,10 +30,17 @@ Corridor lane_corridor(const Percept& p, const Scene& sc, const Body& body, cons
         const double cut_lo = kappa < -0.02 ? opt.junction_cut : 0.0, cut_hi = kappa > 0.02 ? opt.junction_cut : 0.0;
         lane.s.push_back(s);
         lane.junction.push_back(l.junction ? 1.0 : 0.0);
-        // but never past the road's edges: a car off the road is asked back onto it at once
+        // but never past the road's edges: a car off the road is asked back onto it at once. Not at rest: there no
+        // first step can move the body sideways, and a corner over the edge kept every plan standing; the edge takes
+        // in the body where it stands, back to the road's over REST_EASE (route 98, 30 Nov: stopped for a light
+        // after a turn, 0.17 m over the edge, at rest for 30 s with nothing ahead)
+        constexpr double REST_EASE = 8.0;  // [m]
+        const double wr = v0 < 1.0 ? 1.0 - std::clamp((s - s0) / REST_EASE, 0.0, 1.0) : 0.0;
+        const double road_lo = l.road_lo - wr * std::max(0.0, l.road_lo - (z0[IE] - half));
+        const double road_hi = l.road_hi + wr * std::max(0.0, (z0[IE] + half) - l.road_hi);
         const double lo = l.lo - slack - cut_lo, hi = l.hi + slack + cut_hi;
-        lane.lo.push_back(std::max(l.road_lo, std::min(lo, (1.0 - w) * (z0[IE] - half) + w * lo)));
-        lane.hi.push_back(std::min(l.road_hi, std::max(hi, (1.0 - w) * (z0[IE] + half) + w * hi)));
+        lane.lo.push_back(std::max(road_lo, std::min(lo, (1.0 - w) * (z0[IE] - half) + w * lo)));
+        lane.hi.push_back(std::min(road_hi, std::max(hi, (1.0 - w) * (z0[IE] + half) + w * hi)));
         double ref = 0.5 * (l.lo + l.hi);
         if (!sc.line_s.empty()) {  // the line asked for, kept where the body fits in the lane
             const double margin = 0.5 * body.width + 0.1;

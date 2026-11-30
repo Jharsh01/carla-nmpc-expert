@@ -31,6 +31,8 @@ FRONT = 2.8  # [m] from the car's centre to its front, a little over
 # [m] how far the front may go over a light's line before the tail does: RunningRedLightTest fails the car whose tail
 # (0.8 to 1.0 of its half length, +1 m, behind its centre) crosses the line on red, 2.0 + 2.45 m for the ego, less a margin
 TAIL = 3.8
+HELD_NEAR = 12.0  # [m] a red or amber light's line this near ahead of the car's centre (or behind it) is one it stands at
+HELD_MOVE = 3.0  # [m] and it stays a stop while red or amber until the car has moved this far from where it stood
 ROUTE_OFF = 0.7  # lane widths: a route point this far off the car's lane is in the lane beside it
 # A junction this long or more (its bounding box, either way) is a highway's fork or merge, its lanes side by side: the
 # route's lane beside the car's is read in it as outside one (route_side). Routes 94, 128, 129: the exit's fork lies in
@@ -39,6 +41,21 @@ ROUTE_TURN_NEAR = 2.5  # [m] the route's points from a junction lane, on average
 BIG_JUNCTION = 30.0  # [m] (route 129's exit junction is shorter than 60 m)
 BODY = (2.6, 1.2)  # [m] half the car's length and width, with a little over: the corners that say which lanes it is in
 
+
+def _trigger_lanes(carla, carla_map, light):
+    """The lanes a traffic light's trigger volume covers (a waypoint each, where the volume crosses it), as Bench2Drive's
+    RunningRedLightTest finds them (get_traffic_light_waypoints): points along the volume's x axis, 0.9 of its extent."""
+    tr = light.get_transform()
+    tv = light.trigger_volume
+    centre = tr.transform(tv.location)
+    yaw = math.radians(tr.rotation.yaw)
+    out = []
+    for d in np.arange(-0.9 * tv.extent.x, 0.9 * tv.extent.x, 1.0):
+        pt = carla.Location(centre.x + d * math.cos(yaw), centre.y + d * math.sin(yaw), centre.z)
+        wp = carla_map.get_waypoint(pt)
+        if wp is not None and not wp.is_junction and (not out or (out[-1].road_id, out[-1].lane_id) != (wp.road_id, wp.lane_id)):
+            out.append(wp)
+    return out
 
 def _xy(location):
     return frames.from_carla_xy(location.x, location.y)
@@ -103,7 +120,16 @@ class Route:
         # the light went red with the car's front just past it, the stop was dropped, and the car drove on through.
         self.lights = []
         for light in world.get_actors().filter("traffic.traffic_light"):
-            for wp in light.get_stop_waypoints():
+            # its stop waypoints, and the lanes its trigger volume covers: what Bench2Drive's RunningRedLightTest takes
+            # as the light's lanes. Some lights' stop waypoints miss a lane their trigger volume covers, and that
+            # light went unseen (routes 59 and 97, 30 Nov: stopped at one light, then on through the next on red)
+            stops, seen = [], set()
+            for wp in list(light.get_stop_waypoints()) + _trigger_lanes(carla, self.map, light):
+                if wp is None or (wp.road_id, wp.lane_id) in seen:
+                    continue
+                seen.add((wp.road_id, wp.lane_id))
+                stops.append(wp)
+            for wp in stops:
                 x, y = _xy(wp.transform.location)
                 edge = wp
                 for _ in range(200):
@@ -350,14 +376,17 @@ class Route:
         pts = np.asarray(points, dtype=float).reshape(-1, 2)
         pts = pts[np.hypot(pts[:, 0], pts[:, 1]) > 3.0]
         pts = pts[pts[:, 0] > 0.0]
-        if len(pts) < 3:
-            return None
         best, best_score = None, tolerance
         route_pts, on_route = None, []
         if self.route_xy is not None:  # the route's own points over the junction and a little past it
             rp = np.array([frame.to_car(x, y) for x, y in self.route_xy])
             rp = rp[(rp[:, 0] > 3.0) & (np.hypot(rp[:, 0], rp[:, 1]) < look + 40.0)]
             route_pts = rp if len(rp) else None
+        # SimLingo's line too short to say (stopped: two points where it stands): the route's points stand in
+        if len(pts) < 3 and route_pts is not None and len(route_pts) >= 3:
+            pts = route_pts
+        if len(pts) < 3:
+            return None
         # Inside the junction, the lane already taken is kept: only lanes within 1.5 m of the car are looked at, and
         # into route 10's left turn at 7.6 m/s, still straight 3-5 m in, the left lane was beyond that; SimLingo's
         # line was matched elsewhere, the path went straight on and the ego left the route (grip_r10, grip2_r10)
@@ -437,7 +466,7 @@ class Route:
 
     # ---- the road along it
 
-    def lanes(self, path, frame, window=6):
+    def lanes(self, path, frame, window=6, change_reach=0.0):
         """The lane under the path, its neighbours either side (whether there is one, and which way it runs) and the road's edges, every SPACING metres, merged where nothing
         changes; all as offsets across the path (y left). Each edge is taken where the path's normal there crosses it,
         so the lane stays where it is when the path runs at an angle to it (SimLingo's path drifting off the lane, the
@@ -446,7 +475,10 @@ class Route:
         outermost driving lanes either side, oncoming ones included: beyond them a shoulder, parking, a kerb, a
         sidewalk, which the corridor never goes into. In a junction, and where the nearest lane crosses the path, the
         band is a lane's width on the path, with no road edges (the NMPC's corridor takes a little more there:
-        ConstraintOptions::junction_slack)."""
+        ConstraintOptions::junction_slack). `change_reach` [m]: the path is the lane beside the car's (going over into
+        it, the route's lane: lane_path(over=...)), and from the car to this far ahead the band takes in the lane the
+        car's body is in too. Without it the band was the next lane alone, the car outside it, and from rest no plan
+        got going (route 119, 29 Nov: at rest for 30 s beside the lane the route goes on in)."""
         rows = []
         for s in np.arange(0.0, path.length, SPACING):
             q = path.pose(s)
@@ -474,6 +506,7 @@ class Route:
         self._ego_lanes = []
         corners = [self._waypoint(*frame.to_world(a * BODY[0], b * BODY[1]), frame.z) for a in (-1, 1) for b in (-1, 1)]
         self._body_lanes = {lane_key(wp) for wp in corners if wp is not None and not wp.is_junction}
+        s_car = path.project(0.0, 0.0)[0] if change_reach > 0.0 else 0.0
         for i, row in enumerate(rows):
             lo, hi = row["lo"], row["hi"]
             # what lies either side is the outermost lane's neighbour on that side: where the band takes in two
@@ -489,6 +522,16 @@ class Route:
                         right_of = other
                     lo, hi = min(lo, other["lo"]), max(hi, other["hi"])
                     used.add(other["lane"])
+            if change_reach > 0.0 and row["lane"] is not None and s_car - 2.0 * SPACING <= i * SPACING <= s_car + change_reach:
+                for key in self._body_lanes & set(row["neighbours"]):
+                    used.add(key)
+                    for a, b, _, k in row["cuts"]:
+                        if k == key:
+                            lo, hi = min(lo, a), max(hi, b)
+                            if b > row["hi"]:
+                                left_of = dict(left_of, left=0.0, oncoming=False, allowed=False) if left_of is row else left_of
+                            if a < row["lo"]:
+                                right_of = dict(right_of, right=0.0, right_oncoming=False, right_allowed=False) if right_of is row else right_of
             self._ego_lanes.append(used)
             # The band's edges too are the lanes it takes in cut here (todo 0b): other rows' lo and hi are across the
             # path where those rows are, and half way into the next lane they fall short of its far edge (route 73, 24
@@ -645,7 +688,15 @@ class Route:
         end."""
         ex, carla = self.ex, self.carla
         out = []
-        for light, x, y, psi, edge in self.lights:
+        # A red or amber light the car is standing at stays a stop while it is red or amber, until the car has moved
+        # off: read past (its line behind the front) it was dropped as the car stood across the line, and the car
+        # pulled away on red (route 59, 30 Nov: dropped at rest, the light still amber, run on red 1 s later)
+        held = {}
+        kept = getattr(self, "_held_lights", {})
+        last_xy = getattr(self, "_stops_xy", None)
+        at_rest = last_xy is not None and math.hypot(frame.x - last_xy[0], frame.y - last_xy[1]) < 0.05
+        self._stops_xy = (frame.x, frame.y)
+        for key, (light, x, y, psi, edge) in enumerate(self.lights):  # each stop waypoint (a lane) apart
             if math.hypot(x - frame.x, y - frame.y) > LOOK:
                 continue
             s = self._on_path(path, *frame.to_car(x, y), psi - frame.psi)
@@ -655,13 +706,26 @@ class Route:
                 s = s_edge
             # and the furthest the front may go before the tail crosses the edge (TAIL), where the light still counts
             last = s_edge + TAIL if s_edge is not None else -math.inf
+            state = light.get_state()
+            red = state in (carla.TrafficLightState.Red, carla.TrafficLightState.Yellow)
+            at = kept.get(key)
+            if red and at is not None and math.hypot(frame.x - at[0], frame.y - at[1]) < HELD_MOVE and \
+                    (s is None or max(s, last) < s_ego - 5.0):
+                kind = ex.StopLine.Kind.red_light if state == carla.TrafficLightState.Red else ex.StopLine.Kind.amber_light
+                out.append(ex.StopLine(light.id, kind, s_ego + FRONT - 0.5, s_ego + FRONT - 0.5))
+                held[key] = at
+                continue
             if s is None or max(s, last) < s_ego - 5.0 or s > s_ego + look_ahead:
                 continue
-            state = light.get_state()
+            if red and at_rest and s - s_ego < HELD_NEAR:  # where the car stands, for the hold above
+                held[key] = (frame.x, frame.y)
             if state == carla.TrafficLightState.Red:
                 out.append(ex.StopLine(light.id, ex.StopLine.Kind.red_light, s, last))
             elif state == carla.TrafficLightState.Yellow:
                 out.append(ex.StopLine(light.id, ex.StopLine.Kind.amber_light, s, last))
+        # where the car was when each red light was last a stop the usual way: it follows the car up to the line, and
+        # stays where the car stood once the light is held for it
+        self._held_lights = held
         for sign, x, y, box, z in self.signs:
             if math.hypot(x - frame.x, y - frame.y) > LOOK:
                 continue

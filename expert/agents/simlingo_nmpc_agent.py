@@ -102,6 +102,12 @@ ROUTE_GAP_BEHIND, ROUTE_GAP_AHEAD, ROUTE_CLOSING = 8.0, 7.0, 2.0  # [m], [m], [s
 # speed, to go over behind it (as PDM-Lite does); none beside or ahead, only ones coming up, it keeps on.
 ROUTE_FALL_BACK = 2.0  # [m/s]
 ROUTE_FALL_BACK_MIN = 3.0  # [m/s] and not below this
+CHANGE_REACH = (15.0, 3.0)  # [m], [s]: going over into the route's lane, the car's own lane is kept in the band this far ahead
+# A car close behind in the car's lane, as fast as the car or faster (just gone in ahead of it, into a stream): SimLingo's
+# slowing is not followed while nothing is ahead (the planner still keeps to leads, lights and signs). Route 209
+# (30 Nov): in ahead of a car of the stream at 9.5 m/s, then SimLingo's speeds took it down to 6.9 m/s and the car
+# behind ran into it.
+PRESSED_GAP = (4.0, 1.2)  # [m], [s]: the car behind's front within this (plus this many seconds of its speed) of the rear
 STOP_UNCAUSED = 6.0  # [s] SimLingo stopped with nothing ahead this long: its stop is dropped
 UNCAUSED_RANGE = 30.0  # [m] how far ahead along the path there must be nothing for that
 UNCAUSED_V = 4.0  # [m/s] the most it then goes while SimLingo still asks to stop
@@ -463,6 +469,16 @@ class SimLingoNMPCAgent(LingoAgent):
             # the lane's path too while the planner is peeking past a blocker and going round from there: its
             # lanes, its room behind and the line it edges out to are the lane's, not those of a line that leaves it
             # (not inside a junction on a turn already taken: there the car's lane is the one straight on)
+            # But SimLingo's line going nowhere (stopped, two points where it stands) says nothing of a turn ahead:
+            # the junction lane the route takes, if there is a junction near (route 200, 30 Nov: SimLingo stopped
+            # short of a junction the route turns right in, the path went straight on, and the car stood at the
+            # entry facing the wrong way, the cars of the turn read as blockers)
+            if _line_unusable(route) and not self.yielding and not (self.decision is not None and self.decision.keep_lane):
+                turn = self.route.turn_path([], frame)
+                if turn is not None:
+                    self.on_turn = True
+                    pts = simlingo_ref.path_points(route)
+                    return turn, turn.project(*pts[-1])[0] if len(pts) else turn.project(0.0, 0.0)[0]
             if (not self.intent.manoeuvre or self.yielding or (self.decision is not None and self.decision.keep_lane)) and \
                     not self.route.in_turn(frame):
                 return lane, points[-1][0]
@@ -522,11 +538,31 @@ class SimLingoNMPCAgent(LingoAgent):
                     cap = c if cap is None else min(cap, c)
         return taken, cap
 
+    def _pressed(self, scene, path, s_now, v_ego):
+        """A vehicle close behind in the car's lane (PRESSED_GAP), no slower than the car, and nothing else ahead
+        within UNCAUSED_RANGE (as _nothing_ahead, that vehicle left out)."""
+        behind = None
+        for a in scene.actors:
+            if a.kind != expertctl.Actor.Kind.vehicle or not a.x or a.parked or len(a.t) < 2:
+                continue
+            s, e = path.project(a.x[0], a.y[0])[:2]
+            gap = (s_now - HALF_LENGTH) - (s + 0.5 * a.length)  # its front to the car's rear
+            v = math.hypot(a.x[1] - a.x[0], a.y[1] - a.y[0]) / (a.t[1] - a.t[0])
+            if abs(e) < 1.5 and -1.0 < gap < PRESSED_GAP[0] + PRESSED_GAP[1] * v and v > v_ego - 0.5 and v > 3.0:
+                behind = a
+                break
+        if behind is None:
+            return False
+        rest = expertctl.Scene()
+        rest.actors = [a for a in scene.actors if a is not behind]
+        rest.stops = []
+        return self._nothing_ahead(rest, path, s_now)
+
     def _nothing_ahead(self, scene, path, s_now):
         """No actor ahead within UNCAUSED_RANGE in or coming into the car's lane (within 3 m of the path, where it is or
-        where it goes: not the oncoming traffic in the next lane, route 147), and no stop line that near."""
-        if any(-1.0 < st.s - s_now < UNCAUSED_RANGE for st in scene.stops if st.kind != expertctl.StopLine.Kind.route_end):
-            return False
+        where it goes: not the oncoming traffic in the next lane, route 147). A stop line or sign ahead does not count:
+        the planner stops there itself (its stops are the map's), and SimLingo waiting well short of one held the car
+        for good (route 47, 30 Nov: at rest 10 m short of a stop sign for 30 s, nothing between)."""
         for a in scene.actors:
             if not a.x:
                 continue
@@ -634,7 +670,9 @@ class SimLingoNMPCAgent(LingoAgent):
             if self.route_fall_back is not None and not merging and ego.v > ROUTE_FALL_BACK_MIN:
                 scene.v_max = min(scene.v_max, max(ROUTE_FALL_BACK_MIN, self.route_fall_back))
             with timing.stage("nmpc.lanes"):
-                scene.lanes = self.route.lanes(path, frame)
+                # going over into the route's lane: the band takes in the car's own lane up to where the change is done
+                reach = max(CHANGE_REACH[0], CHANGE_REACH[1] * ego.v) if self.route_change else 0.0
+                scene.lanes = self.route.lanes(path, frame, change_reach=reach)
             with timing.stage("nmpc.scene_actors"):
                 scene.actors = self.actors.scene_actors(t, frame, lambda x, y: self.route.ego_lanes(path, x, y))
             # an emergency vehicle ahead and not parked (waiting to cross, or crossing): approached at EV_CAUTION at
@@ -658,6 +696,9 @@ class SimLingoNMPCAgent(LingoAgent):
                     seen = sides[name]
                     setattr(scene, "sight_" + name, math.inf if seen is None else min(seen[0], LOOK_RANGE))
             self.closing_up = bool(stop) and self._close_up(scene, path, s_now)
+            self.pressed = scene.v_ref and ego.v > 3.0 and self._pressed(scene, path, s_now, ego.v)
+            if self.pressed:  # SimLingo's slowing dropped: a car close behind, nothing ahead (PRESSED_GAP)
+                scene.v_ref_t, scene.v_ref = [], []
             if self.closing_up:  # SimLingo's stop dropped: the limit, and the planner keeps the car behind the car
                 scene.v_ref_t, scene.v_ref = [], []
             # SimLingo stopped for nothing the car can see, for STOP_UNCAUSED: its stop dropped too (route 147, 29 Nov:
@@ -735,7 +776,7 @@ class SimLingoNMPCAgent(LingoAgent):
             row = {"t": round(t, 3), "v": speed, "a": self.a_filtered, "a_ref": a_ref, "delta_ref": delta_ref,
                    "throttle": throttle, "brake": brake, "steer": steer, "label": self.decision.label,
                    "step_ms": 1e3 * self.decision.wall_time if job else 0.0, "success": self.decision.plan.success,
-                   "holding": self.hold.failed_since is not None, "reverse": self.reversing, "route_change": self.route_change, "fall_back": self.route_fall_back, "ev_caution": getattr(self, "ev_caution", False), "route_side": [getattr(self.route, "last_side", 0), round(getattr(self.route, "junction_size", 0.0), 1)], "on_turn": getattr(self, "on_turn", False),
+                   "holding": self.hold.failed_since is not None, "reverse": self.reversing, "route_change": self.route_change, "fall_back": self.route_fall_back, "ev_caution": getattr(self, "ev_caution", False), "pressed": bool(getattr(self, "pressed", False)), "route_side": [getattr(self.route, "last_side", 0), round(getattr(self.route, "junction_size", 0.0), 1)], "on_turn": getattr(self, "on_turn", False),
                    "n_actors": len(self.actors.tracks), "notes": list(self.decision.notes) if job else [],
                    "yielding": self.yielding, "closing_up": getattr(self, "closing_up", False),
                    "emergency": bool(self.decision.emergency_stop)}
