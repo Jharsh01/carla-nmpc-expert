@@ -250,6 +250,38 @@ void merge(const Constraints& cs, const Percept& p, const Scene& sc, const std::
         out.notes.push_back(note);
     }
     if (t_hold < 0.0 || (found.empty() && behind == nullptr && !joining)) return;
+    // never in ahead of an emergency vehicle, which does not give way (Bench2Drive route 14: in ahead of a fire truck
+    // at 16.8 m/s, judged on the ego reaching 17.7 m/s; it was at 10 when the truck came in behind it and struck it)
+    // never in ahead of an emergency vehicle, which does not give way (Bench2Drive route 14: in ahead of a fire truck
+    // at 16.8 m/s, judged on the ego reaching 17.7 m/s; it was at 10 when the truck came in behind it and struck it).
+    // Past the entry already, it stops short of the vehicle's own way in while it can still: Bench2Drive's fire truck
+    // sets off only once the ego is within 12 m of where their paths meet, when the ego has pulled up to the entry
+    // (routes 16, 47, 29 Nov: "in already" at 4.8 m/s, 1.4 m from a stop, and went on ahead of it, struck).
+    {
+        bool emergency = behind != nullptr && behind->actor->emergency;
+        double ev_s = INF, ev_t = 0.0;
+        for (const Merger* m : found)
+            if (p.tracks[m->track].actor->emergency) {
+                emergency = true;
+                ev_s = std::min(ev_s, m->s_in);
+                ev_t = std::max(ev_t, m->t_in);
+            }
+        const double stop_at = p.front0 + p.v0 * p.v0 / (2.0 * std::fabs(no.a_min));
+        if (emergency && (!in_already || stop_at < ev_s - 0.3)) {
+            out.notes.push_back("merge: not in ahead of an emergency vehicle");
+            if (in_already && std::isfinite(ev_s)) {
+                Candidate w;
+                w.label = "ev_wait";
+                w.problem = base;
+                for (const Crosser& x : p.crossers) w.problem.gates.push_back(yield_gate(x, opt));
+                stay_behind(w.problem, p);
+                w.problem.gates.push_back(Gate{std::max(stop_at + 0.2, ev_s - opt.ev_stop_margin), 0.0,
+                                               ev_t + opt.merge_lag + 1.0, true});
+                out.candidates.push_back(std::move(w));
+            }
+            return;
+        }
+    }
 
     Candidate c;
     const int id = !found.empty() ? found.front()->id : behind != nullptr ? behind->actor->id : last_id;

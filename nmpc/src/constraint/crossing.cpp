@@ -334,6 +334,15 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
         if (front_at(front, w.spots.front().t) - 0.5 * length > w.spots.front().s && w.spots.front().t < t_first)
             t_first = w.spots.front().t, first_ahead = w.x->id;
 
+    // never across ahead of an emergency vehicle, which does not give way (route 14), unless committed already
+    if (!in_already)
+        for (const Way& w : ways)
+            if (front_at(front, w.spots.front().t) - 0.5 * length > w.spots.front().s)
+                for (const Track& t : p.tracks)
+                    if (t.actor->id == w.x->id && t.actor->emergency) {
+                        out.notes.push_back("cross: not across ahead of an emergency vehicle");
+                        return;
+                    }
     Candidate c;
     c.label = first_ahead != 0 ? "cross:" + std::to_string(first_ahead) : "cross";
     c.problem = base;

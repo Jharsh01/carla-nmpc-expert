@@ -506,8 +506,9 @@ std::vector<Scenario> scenarios(const Body& body) {
         out.push_back(sc);
     }
     {  // Bench2Drive route 4: a sign as wide as the lane hides the oncoming lane beyond it. SimLingo asks to go
-       // round; the lane is not seen far enough, so the car stops, backs up, edges over to the left of its lane to
-       // see past the sign, and goes round once it does.
+       // round. Once the car stopped, backed up and edged over to see past the sign; since an unseen oncoming car is
+       // taken to brake once it can see the car (overtake.cpp, 29 Nov), what it sees on the way up is enough and it
+       // goes round from there. It must get round, clear of the sign (the backing up itself: tests/test_core.py).
         Scenario sc{"peek_to_see", straight(), 8.0, 8.3, 45.0};
         sc.lanes = {two_way};
         sc.asks_change = 1;
@@ -523,8 +524,7 @@ std::vector<Scenario> scenarios(const Body& body) {
         sc.goal = [](const std::vector<std::array<double, 8>>& tr) -> std::string {
             const std::string reached = reach(100.0, 45.0)(tr);
             if (!reached.empty()) return reached;
-            const bool backed = std::any_of(tr.begin(), tr.end(), [](const auto& r) { return r[3] < -0.5; });
-            return backed ? "" : "went round without backing up to see";
+            return "";
         };
         out.push_back(sc);
     }

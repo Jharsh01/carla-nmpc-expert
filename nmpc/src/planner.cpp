@@ -16,6 +16,7 @@ struct Planner::Impl {
     std::string last_label;
     bool keep_lane = false;
     double hold_lane_until = -1.0;  // [s] keep_lane, the lane change called off until then (slack_contact)
+    double round_until = -1.0;  // [s] just back from a way round: no lane change called off until then
 };
 
 Planner::Planner(Path route_, VehicleParams params, Body body_, UrbanNMPC::Options nmpc_options, Options o)
@@ -49,6 +50,7 @@ void Planner::reset() {
     m.last_label.clear();
     m.keep_lane = false;
     m.hold_lane_until = -1.0;
+    m.round_until = -1.0;
     m.constraints.reset();
 }
 
@@ -151,7 +153,10 @@ Decision Planner::step(const Scene& sc) {
         const Candidate& c = cands[i];
         if (c.label.rfind("borrow_", 0) != 0 || !c.plan.success || static_cast<int>(i) == best) continue;
         const double slack = *std::max_element(c.plan.slack_max.begin(), c.plan.slack_max.end() - 1);
-        if (slack > opt.slack_ok) continue;
+        // the way round already driven is kept with a little slack (slack_wait): pulling out from rest close behind
+        // the blocker its plan touched the corridor's edge by 0.1-0.5 m for a plan or two, the way round was given
+        // up and taken again every 0.2 s, and the car never left (routes 35, 172, 176, 29 Nov)
+        if (slack > (c.label == m.last_label ? opt.slack_wait : opt.slack_ok)) continue;
         const bool kept = committed && c.label == m.last_label;  // out in that lane, going on
         if (kept || progress(c.plan) > progress(cands[best].plan) + opt.pass_progress) {
             best = static_cast<int>(i);
@@ -207,6 +212,8 @@ Decision Planner::step(const Scene& sc) {
     }
     out.label = cands[best].label;
     out.plan = cands[best].plan;
+    const bool was_round = m.last_label.rfind("borrow_", 0) == 0;
+    if (was_round && out.label != m.last_label) m.round_until = sc.t + 3.0;
     if (out.label != m.last_label && !m.last_label.empty()) out.notes.push_back("switched from " + m.last_label + " to " + out.label);
     m.last_label = out.label;
     out.reverse = built.reverse;
@@ -216,7 +223,14 @@ Decision Planner::step(const Scene& sc) {
     // lane it goes to (route 140: 1.0-1.4 m into the car beside it, 2 s, then hit). The lane change is called off for
     // a while: the lane's own path, then the merge is judged again. Not with blockers ahead: going round them is the
     // way-round candidates' (route 31: held, the blockers read as parked with room beside them, and the car stood).
-    if (sc.asks_change != 0 && out.label == "base" && p.blockers.empty() && contact(cands[0]) > opt.slack_contact) {
+    // Nor just back from a way round: the car may still be out in the other lane, and held to the lane it is in it
+    // stood there (route 172, 29 Nov: the blocker left the band as SimLingo's line swung over, the way round ended,
+    // the hold kept the car in the oncoming lane and the next car struck it).
+    // Nor from rest: standing there is staying back, and pulling out of a parking space (ParkingExit, route 191, 29
+    // Nov) the line out of the space grazed the cars either side from the first plan; held to the lane's own path,
+    // 4 m over in the driving lane, the car cut across at the car in front and stood against it for good.
+    if (sc.asks_change != 0 && out.label == "base" && !was_round && sc.t >= m.round_until && p.blockers.empty() &&
+        sc.ego.v > opt.hold_lane_min_speed && contact(cands[0]) > opt.slack_contact) {
         if (m.hold_lane_until < sc.t) out.notes.push_back("lane change called off: staying back along SimLingo's line runs into something");
         m.hold_lane_until = sc.t + opt.hold_lane;
     }

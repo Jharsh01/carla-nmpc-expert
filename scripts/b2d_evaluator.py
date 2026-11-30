@@ -43,6 +43,7 @@ from expert import cpus  # noqa: E402  (the repository is on PYTHONPATH: run_ben
 cpus.pin("main")  # before any thread starts: they all inherit it
 base = int(next(a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--port=")))
 MAX_STOPPED = float(os.environ.get("B2D_MAX_STOPPED") or 0.0)  # [s] at rest before the route is stopped; 0: off
+RED_QUEUE = 40.0  # [m] a red light this far ahead along the lane: waiting in its queue, not stuck
 MAX_TIME = float(os.environ.get("B2D_MAX_TIME") or 0.0)  # [s] of simulation time before the route is stopped; 0: off
 STOPPED_SPEED = 0.1  # [m/s] under which the ego counts as at rest
 FIXED_DT = 0.05  # [s] the leaderboard's step
@@ -238,7 +239,15 @@ def install_watchdog(evaluator):
         # waiting at a red light is not being stuck: routes 59 and 182 start at lights red for ~46 s (Bench2Drive's own
         # blocked test allows 180 s)
         at_red = ego.is_at_traffic_light() and ego.get_traffic_light_state() == carla.TrafficLightState.Red
-        if CarlaDataProvider.get_velocity(ego) > STOPPED_SPEED or at_red:
+        moving = CarlaDataProvider.get_velocity(ego) > STOPPED_SPEED
+        # nor is waiting in the queue behind a red light: only the first car is in its trigger area (route 92, 29 Nov:
+        # second in the queue, 26 m short of the light, stopped as stuck after 30 s)
+        if not moving and not at_red:
+            wp = CarlaDataProvider.get_map().get_waypoint(ego.get_location())
+            if wp is not None:
+                lights = CarlaDataProvider.get_world().get_traffic_lights_from_waypoint(wp, RED_QUEUE)
+                at_red = any(light.get_state() == carla.TrafficLightState.Red for light in lights)
+        if moving or at_red:
             self._stopped_since = None
         elif self._stopped_since is None:
             self._stopped_since = now

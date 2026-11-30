@@ -24,6 +24,19 @@ CONTINUE = 160.0  # [m] of lane continuation past SimLingo's last point
 JOIN = 10.0  # [m] over which the continuation joins its lane's centre
 BEHIND = 15.0  # [m] the lane's path reaches behind the car, so that actors and stops just behind it project onto it
 LOOK = 200.0  # [m] stop lines and stop signs further from the car than this are not looked at
+# [m] a light's stop waypoint less than this ahead of the car's centre is well under its front (2.4 m on), passed;
+# the car waiting at it has its front just short of it
+PASSED = 1.0
+FRONT = 2.8  # [m] from the car's centre to its front, a little over
+# [m] how far the front may go over a light's line before the tail does: RunningRedLightTest fails the car whose tail
+# (0.8 to 1.0 of its half length, +1 m, behind its centre) crosses the line on red, 2.0 + 2.45 m for the ego, less a margin
+TAIL = 3.8
+ROUTE_OFF = 0.7  # lane widths: a route point this far off the car's lane is in the lane beside it
+# A junction this long or more (its bounding box, either way) is a highway's fork or merge, its lanes side by side: the
+# route's lane beside the car's is read in it as outside one (route_side). Routes 94, 128, 129: the exit's fork lies in
+# a junction 125 m long, the car went in still in the lane beside the route's and kept to it.
+ROUTE_TURN_NEAR = 2.5  # [m] the route's points from a junction lane, on average, for it to be the route's (turn_path)
+BIG_JUNCTION = 30.0  # [m] (route 129's exit junction is shorter than 60 m)
 BODY = (2.6, 1.2)  # [m] half the car's length and width, with a little over: the corners that say which lanes it is in
 
 
@@ -81,11 +94,25 @@ class Route:
         self.route_xy = None if route_xy is None or len(route_xy) == 0 else np.asarray(route_xy, dtype=float).reshape(-1, 2)
         self._ego_lanes, self._body_lanes = [], set()  # from the last lanes()
         self._turn = None  # (junction id, lane_key of its first waypoint): the junction lane the last turn_path took
-        self.lights = []  # (light, x, y, psi) of each stop waypoint
+        self.side_in_junction = False  # the last route_side was read in a long junction
+        self.junction_size = 0.0  # and that junction's size [m] (for the log)
+        self.last_side = 0  # what the last route_side said (for the log)
+        # (light, x, y, psi, (x, y) of the junction's edge) of each stop waypoint. Where a light counts as run is
+        # further on: Bench2Drive's RunningRedLightTest takes its trigger area's lanes on to the junction's edge and
+        # fails the car whose tail crosses there on red. Route 59: the stop waypoint was 14 m short of the junction;
+        # the light went red with the car's front just past it, the stop was dropped, and the car drove on through.
+        self.lights = []
         for light in world.get_actors().filter("traffic.traffic_light"):
             for wp in light.get_stop_waypoints():
                 x, y = _xy(wp.transform.location)
-                self.lights.append((light, x, y, frames.from_carla_yaw(wp.transform.rotation.yaw)))
+                edge = wp
+                for _ in range(200):
+                    nxt = edge.next(0.5)
+                    if not nxt or nxt[0].is_junction:
+                        break
+                    edge = nxt[0]
+                self.lights.append((light, x, y, frames.from_carla_yaw(wp.transform.rotation.yaw),
+                                    _xy(edge.transform.location)))
         self.signs = []  # (sign, x, y, its trigger volume as a box, the box centre's z)
         for sign in world.get_actors().filter("traffic.stop"):
             tv, tr = sign.trigger_volume, sign.get_transform()
@@ -207,7 +234,45 @@ class Route:
         s_end = path.project(*pts[-1])[0]
         return path, s_end
 
-    def lane_path(self, frame, avoid=None):
+    def route_side(self, lane, frame, near=10.0, far=120.0):
+        """+1 (left) or -1 (right): the route goes on in the lane beside the car's, not along it; 0 otherwise. Read
+        from the route's points between `near` and `far` ahead, against `lane` (lane_path, the car's frame): the first
+        one more than ROUTE_OFF lane widths off it, where a driving lane the car's way is on that side. Not in a
+        junction, but for a long one (BIG_JUNCTION; side_in_junction then set). Bench2Drive routes 94, 128, 139: the
+        route took a highway exit from the lane beside the car's; SimLingo asked to go over but its line went nowhere (backwards, or right round in 5 m), the car kept to its
+        lane past the exit and was taken off the route ("deviated from the route", 96-98 %)."""
+        if self.route_xy is None:
+            return 0
+        self.side_in_junction = False
+        self.junction_size = 0.0
+        wp = self._lane_at(frame.x, frame.y, frame.z, frame.psi)
+        if wp is None:
+            return 0
+        if wp.is_junction:
+            ext = wp.get_junction().bounding_box.extent
+            self.junction_size = 2.0 * max(ext.x, ext.y)
+            if self.junction_size < BIG_JUNCTION:
+                return 0
+            self.side_in_junction = True
+        width = wp.lane_width
+        s_now = lane.project(0.0, 0.0)[0]
+        found = []
+        for x, y in self.route_xy:
+            cx, cy = frame.to_car(x, y)
+            if not near < cx < far:
+                continue
+            s, e = lane.project(cx, cy)[:2]
+            if s_now + near < s < lane.length - 5.0:
+                found.append((s, e))
+        for s, e in sorted(found):
+            if abs(e) > ROUTE_OFF * width:
+                nb = wp.get_left_lane() if e > 0.0 else wp.get_right_lane()
+                if self._drivable(nb) and nb.lane_id * wp.lane_id > 0:
+                    return 1 if e > 0.0 else -1
+                return 0
+        return 0
+
+    def lane_path(self, frame, avoid=None, over=0):
         """The centre of the lane the car is in, from BEHIND metres behind it, along the lane past it. It does not go
         through the car: the car's offset from it stays the NMPC's to take out. None where the map has no lane.
         `avoid`: a point (x, y, the library's frame) whose lane the car is to leave (an emergency vehicle behind): while
@@ -225,6 +290,10 @@ class Route:
                     if nb is not None and self._drivable(nb) and nb.lane_id * wp.lane_id > 0:
                         wp = nb
                         break
+        if over:  # the lane beside it going the same way, on that side (+1 left): the route goes on there
+            nb = wp.get_left_lane() if over > 0 else wp.get_right_lane()
+            if self._drivable(nb) and nb.lane_id * wp.lane_id > 0:
+                wp = nb
         psi = frames.from_carla_yaw(wp.transform.rotation.yaw)
         if math.cos(_angle(psi - frame.psi)) < 0.0:
             # In the oncoming lane: the lane beside it that goes the car's way, the one to come back to. Kept to the
@@ -241,6 +310,10 @@ class Route:
         c, s = math.cos(psi), math.sin(psi)
         behind = [frame.to_car(x - d * c, y - d * s) for d in np.arange(BEHIND, -0.1, -2.5)]
         return self.ex.Path.from_waypoints([list(p) for p in behind + ahead], False)
+
+    def forget_turn(self):
+        """The junction lane the last turn_path took is not kept: the car is changing lane in the junction."""
+        self._turn = None
 
     def in_turn(self, frame):
         """Whether the car is inside the junction whose lane the last turn_path took (that turn is kept)."""
@@ -280,6 +353,11 @@ class Route:
         if len(pts) < 3:
             return None
         best, best_score = None, tolerance
+        route_pts, on_route = None, []
+        if self.route_xy is not None:  # the route's own points over the junction and a little past it
+            rp = np.array([frame.to_car(x, y) for x, y in self.route_xy])
+            rp = rp[(rp[:, 0] > 3.0) & (np.hypot(rp[:, 0], rp[:, 1]) < look + 40.0)]
+            route_pts = rp if len(rp) else None
         # Inside the junction, the lane already taken is kept: only lanes within 1.5 m of the car are looked at, and
         # into route 10's left turn at 7.6 m/s, still straight 3-5 m in, the left lane was beyond that; SimLingo's
         # line was matched elsewhere, the path went straight on and the ego left the route (grip_r10, grip2_r10)
@@ -316,8 +394,18 @@ class Route:
             world = [_xy(l.transform.location) for l in line + after]
             car = np.array([frame.to_car(*q) for q in world])
             score = float(np.mean([np.min(np.hypot(car[:, 0] - px, car[:, 1] - py)) for px, py in pts]))
+            if route_pts is not None and len(route_pts):
+                on_route.append(((line, after), float(np.mean(
+                    [np.min(np.hypot(car[:, 0] - px, car[:, 1] - py)) for px, py in route_pts]))))
             if score < best_score or kept_turn is not None:
                 best, best_score = (line, after), score
+        # The lane the route takes, where one plainly does (within ROUTE_TURN_NEAR of the route's points and well
+        # nearer than any other): SimLingo's line can follow another branch (route 129, 29 Nov: a highway fork,
+        # SimLingo's line matched the branch straight on, the route took the other, and the car left the route)
+        if kept_turn is None and on_route:
+            on_route.sort(key=lambda c: c[1])
+            if on_route[0][1] < ROUTE_TURN_NEAR and (len(on_route) == 1 or on_route[1][1] > on_route[0][1] + 1.5):
+                best = on_route[0][0]
         if best is None:
             return None
         line, after = best
@@ -557,17 +645,23 @@ class Route:
         end."""
         ex, carla = self.ex, self.carla
         out = []
-        for light, x, y, psi in self.lights:
+        for light, x, y, psi, edge in self.lights:
             if math.hypot(x - frame.x, y - frame.y) > LOOK:
                 continue
             s = self._on_path(path, *frame.to_car(x, y), psi - frame.psi)
-            if s is None or s < s_ego - 5.0 or s > s_ego + look_ahead:
+            s_edge = self._on_path(path, *frame.to_car(*edge), psi - frame.psi)
+            # its stop waypoint passed (under the car's front), the junction's edge is still to stop at
+            if s is not None and s < s_ego + PASSED and s_edge is not None and s_edge > s_ego + FRONT:
+                s = s_edge
+            # and the furthest the front may go before the tail crosses the edge (TAIL), where the light still counts
+            last = s_edge + TAIL if s_edge is not None else -math.inf
+            if s is None or max(s, last) < s_ego - 5.0 or s > s_ego + look_ahead:
                 continue
             state = light.get_state()
             if state == carla.TrafficLightState.Red:
-                out.append(ex.StopLine(light.id, ex.StopLine.Kind.red_light, s))
+                out.append(ex.StopLine(light.id, ex.StopLine.Kind.red_light, s, last))
             elif state == carla.TrafficLightState.Yellow:
-                out.append(ex.StopLine(light.id, ex.StopLine.Kind.amber_light, s))
+                out.append(ex.StopLine(light.id, ex.StopLine.Kind.amber_light, s, last))
         for sign, x, y, box, z in self.signs:
             if math.hypot(x - frame.x, y - frame.y) > LOOK:
                 continue

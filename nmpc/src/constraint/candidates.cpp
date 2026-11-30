@@ -147,10 +147,10 @@ Constraints::Result Constraints::build(const Percept& p, const Scene& sc, const 
             }
             else if (p.v0 < 0.3) {
                 peek = 2;
-                // forward as far as it backed up (all of the run if it is out of its lane, to straighten)
-                const double backed = std::max(0.0, gap - (peek_back_gap - opt.peek_back));
-                const double run = astray ? opt.peek_run : std::min(opt.peek_run, backed);
-                peek_gap = std::max(gap - run, std::min(gap, opt.peek_min_gap));
+                // forward to `peek_min_gap` short of the blocker: the pass from there is the shortest (29 Nov: from
+                // where it had backed up to, 13-22 m off, routes 4, 5 and 38 waited out gaps in the opposite flow
+                // they would have fitted from 8 m off)
+                peek_gap = std::min(gap, opt.peek_min_gap);
             }
         }
         out.peeking = peek != 0;

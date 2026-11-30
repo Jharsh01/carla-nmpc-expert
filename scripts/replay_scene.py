@@ -28,12 +28,15 @@ def scene(r):
     sc.t = r["st"]
     sc.ego = expertctl.Ego(*r["ego"])
     sc.v_max = r["v_max"]
+    if "v_traffic" in r:
+        sc.v_traffic = r["v_traffic"]
     sc.v_ref_t, sc.v_ref = r["v_ref_t"], r["v_ref"]
     sc.line_s, sc.line_e = r["line_s"], r["line_e"]
     sc.lanes = [expertctl.LaneSection(*l) for l in r["lanes"]]
     actors = []
-    for aid, kind, length, width, parked, stays_out, t, x, y, psi in r["actors"]:
+    for aid, kind, length, width, parked, stays_out, t, x, y, psi, *more in r["actors"]:
         a = expertctl.Actor()
+        a.emergency = bool(more[0]) if more else False
         a.id, a.kind = aid, getattr(expertctl.Actor.Kind, kind)
         a.length, a.width, a.parked, a.stays_out = length, width, parked, stays_out
         a.t, a.x, a.y, a.psi = t, x, y, psi

@@ -145,22 +145,55 @@ void overtake(const Constraints& cs, const Percept& p, const Scene& sc, bool lef
     bool unseen_traffic = false;
     if (opt.assume_unseen && oncoming_lane && std::isfinite(sight)) {
         const double half = 2.4;  // half a car's length [m]
+        // It sees the car as soon as the car could see it (at the edge of sight), the car out in its lane or about
+        // to be: after `unseen_react` it brakes at `unseen_decel` (0 m/s^2: it does not) and stops `unseen_gap` short
+        // of the car, as OppositeActorFlow's cars do (BasicAgent). Taken at the limit all the way, an oncoming car
+        // needed 100 m of sight and more, and routes 4 and 5 (68-84 m) waited out every gap in the flow.
+        const double v_u = std::isfinite(sc.v_traffic) ? sc.v_traffic : sc.v_max;
+        const double b = opt.unseen_decel, tr = opt.unseen_react;
+        const double gap = b > 0.0 ? opt.unseen_gap : opt.oncoming_gap;
         for (double t = 0.0; t <= T + 1e-9 && !unseen_traffic; t += 0.1) {
-            const double s = s0 + sight + half - (std::isfinite(sc.v_traffic) ? sc.v_traffic : sc.v_max) * t;
-            unseen_traffic = s + half > rear0 && s - half < ours(t) + opt.oncoming_gap;
+            double d = v_u * t;
+            if (b > 0.0 && t > tr) d = v_u * tr + (t - tr < v_u / b ? v_u * (t - tr) - 0.5 * b * (t - tr) * (t - tr) : 0.5 * v_u * v_u / b);
+            const double s = s0 + sight + half - d;
+            unseen_traffic = s + half > rear0 && s - half < ours(t) + gap;
         }
     }
     // Going round from where the car edged out to see (peek 3), what it saw then stands: on the way out the sight
     // read swings (route 4: 106 m, then 92 and 80 as the car turned and closed on the sign), and a way round
     // withdrawn half way out leaves the car askew in its lane. Traffic it does see still holds it.
-    if (cs.peek == 3 && last_label == label) unseen_traffic = false;
+    // So too once the way round is being driven: closing on the blocker the car sees less past it (route 35, 29 Nov:
+    // 64 m, then 54 and 48 at 3 m/s), and each time the way round was called off short of committing.
+    if (last_label == label) unseen_traffic = false;
     if (unseen_traffic) out.sight_short[left ? 1 : 0] = true;
-    const bool head_on_traffic = any_conflict(p.oncoming, T, head_on, false);
+    // An oncoming car below the limit speeds up: one just started from rest (OppositeActorFlow's, at its source, often
+    // the junction ahead) is predicted at the speed it has, and was taken as standing still or crawling. Checked also
+    // as speeding up at `oncoming_accel` to the limit.
+    const double v_lim = std::isfinite(sc.v_traffic) ? sc.v_traffic : sc.v_max;
+    auto speeding_up = [&] {
+        for (size_t k : p.oncoming) {
+            const Track& tr = p.tracks[k];
+            if (tr.t.empty() || tr.speed >= v_lim - 0.5 || tr.s[0] + tr.ext_s[0] < rear0) continue;
+            const double ta = (v_lim - tr.speed) / opt.oncoming_accel;
+            for (double t = 0.0; t <= T + 1e-9; t += 0.1) {
+                const double d = t < ta ? tr.speed * t + 0.5 * opt.oncoming_accel * t * t
+                                        : tr.speed * ta + 0.5 * opt.oncoming_accel * ta * ta + v_lim * (t - ta);
+                if (head_on(t, tr.s[0] - d, tr.e[0], tr.ext_s[0], tr.ext_e[0])) return true;
+            }
+        }
+        return false;
+    };
+    const bool head_on_traffic = any_conflict(p.oncoming, T, head_on, false) || (opt.oncoming_accel > 0.0 && speeding_up());
     const bool cut_off_traffic = any_conflict(p.along, std::min(T, opt.merge_time), cut_off, true);
     // once out in that lane and past where it would wait behind the blocker, the car finishes going round; short of
     // that it goes back behind it (route 6 kept on, as committed, into a car 29 m off)
+    // So too once it could no longer stop behind the blocker at COMMIT_DECEL: route 172 (29 Nov), out in the oncoming
+    // lane at 11 m/s, 13 m short of the accident when more of it came into view and oncoming traffic with it; called
+    // off, the plan back behind it could not stop in time (slack 6.6) and the car ran into the police car.
+    constexpr double COMMIT_DECEL = 3.0;  // [m/s^2]
     const double centre = 0.5 * (l.lo + l.hi);
-    const bool committed = last_label == label && sign * (z0[IE] - centre) > 0.5 && front0 > b_lo - 4.0;
+    const double stop_in = p.v0 * p.v0 / (2.0 * COMMIT_DECEL);
+    const bool committed = last_label == label && sign * (z0[IE] - centre) > 0.5 && front0 + stop_in > b_lo - 4.0;
     if (committed) out.committed = true;
     if (!committed && (head_on_traffic || cut_off_traffic || unseen_traffic)) {
         out.notes.push_back(head_on_traffic   ? std::string("blocker: oncoming traffic, waiting")

@@ -84,12 +84,27 @@ LOOK_RANGE = 150.0  # [m] the world model reports vehicles this far off (and in 
 # the vehicle is ahead (YieldToEmergencyVehicle: it follows the car in its lane at the car's speed plus 25 km/h and the
 # car fails unless it is ahead by the end; PDM-Lite moves over once it is within reach, autopilot.py)
 EV_REACH = 60.0  # [m]
+EV_AHEAD = (-2.0, 45.0)  # [m] an emergency vehicle this far ahead (and no further to either side) is approached slowly
+EV_CAUTION = 4.0  # [m/s] at most
 # SimLingo asking to stop well back from a stopped car in the lane, with no stop line, light or pedestrian before it:
 # the car closes up to its usual place behind it (the planner's stay_behind / lead) rather than standing CLOSE_GAP or
 # more back. BlockedIntersection removes its blocker only once the car is within 13 m of it (centre to centre); route 21
 # stood 21 m off for good, SimLingo asking to stop, while PDM-Lite follows the car up to it and goes on.
 CLOSE_GAP = 6.0  # [m] the car's front to the stopped car's rear, beyond which it closes up
 CLOSE_RANGE = 30.0  # [m] a stopped car further off than this is not closed up on
+# The lane the route goes on in is clear to go over into when no vehicle in it is nearer than this, centre to centre:
+# behind, ROUTE_GAP_BEHIND plus a second of its speed and ROUTE_CLOSING seconds of what it gains on the car; ahead,
+# ROUTE_GAP_AHEAD plus ROUTE_CLOSING seconds of what the car gains on it. A car coming up fast is given room (routes 117
+# and 67: over with a car coming up 8 m behind, struck); slow traffic leaves gaps of a few lengths (routes 94, 128, 129:
+# a queue in the exit lane, clear of nothing within 35 m behind, the car never went over and left the route).
+ROUTE_GAP_BEHIND, ROUTE_GAP_AHEAD, ROUTE_CLOSING = 8.0, 7.0, 2.0  # [m], [m], [s]
+# Not clear, with a vehicle in it beside or ahead of the car: the car falls back behind it, held this much under its
+# speed, to go over behind it (as PDM-Lite does); none beside or ahead, only ones coming up, it keeps on.
+ROUTE_FALL_BACK = 2.0  # [m/s]
+ROUTE_FALL_BACK_MIN = 3.0  # [m/s] and not below this
+STOP_UNCAUSED = 6.0  # [s] SimLingo stopped with nothing ahead this long: its stop is dropped
+UNCAUSED_RANGE = 30.0  # [m] how far ahead along the path there must be nothing for that
+UNCAUSED_V = 4.0  # [m/s] the most it then goes while SimLingo still asks to stop
 HALF_LENGTH = 2.45  # [m] the MKZ's front from its origin
 EV_SAME_LANE = 2.0  # [m] sideways, the vehicle is in the car's lane
 SIMLINGO_LATENCY = 6  # ticks from SimLingo's camera frame to its prediction's use: on its own core of an L4
@@ -201,13 +216,26 @@ def _scene_record(t, sc, path):
     return {"t": t,
             "path": [[float(q.x), float(q.y)] for q in path.piece_poses] + [[float(q.x), float(q.y)] for q in [path.pose(path.length)]],
             "ego": [sc.ego.x, sc.ego.y, sc.ego.psi, sc.ego.v, sc.ego.a, sc.ego.delta], "st": sc.t, "v_max": sc.v_max,
+            "v_traffic": sc.v_traffic,
             "v_ref_t": f(sc.v_ref_t), "v_ref": f(sc.v_ref), "line_s": f(sc.line_s), "line_e": f(sc.line_e),
             "lanes": [[l.s_from, l.s_to, l.lo, l.hi, l.left_width, l.left_oncoming, l.left_allowed, l.road_lo, l.road_hi,
                        l.right_width, l.right_oncoming, l.right_allowed, l.way_lo, l.way_hi] for l in sc.lanes],
             "actors": [[a.id, str(a.kind).split(".")[-1], a.length, a.width, a.parked, a.stays_out, f(a.t), f(a.x), f(a.y),
-                        f(a.psi)] for a in sc.actors],
+                        f(a.psi), bool(getattr(a, "emergency", False))] for a in sc.actors],
             "stops": [[st.id, str(st.kind).split(".")[-1], st.s] + ([st.at] if math.isfinite(st.at) else []) for st in sc.stops],
             "sight": [sc.sight_left, sc.sight_right], "asks_change": sc.asks_change}
+
+
+def _line_unusable(route):
+    """SimLingo's line (car frame, x ahead) goes nowhere: back on itself, or round more than sideways ahead (route 94:
+    its points ran backwards; route 128: 8 m to the side within 5 m ahead)."""
+    pts = [(float(x), float(y)) for x, y in route]
+    if len(pts) < 2:
+        return True
+    if any(b[0] < a[0] - 0.5 for a, b in zip(pts, pts[1:])):
+        return True
+    ahead = [p for p in pts if p[0] > 0.0]
+    return not ahead or abs(ahead[-1][1]) > ahead[-1][0]
 
 
 class _Job:
@@ -279,8 +307,15 @@ class SimLingoNMPCAgent(LingoAgent):
         if not self.filter_initialized:
             self.ukf.x = z
             self.filter_initialized = True
-        self.ukf.predict(steer=self.control.steer, throttle=self.control.throttle, brake=self.control.brake)
-        self.ukf.update(z)
+        try:
+            self.ukf.predict(steer=self.control.steer, throttle=self.control.throttle, brake=self.control.brake)
+            self.ukf.update(z)
+        except np.linalg.LinAlgError:
+            # Its covariance no longer positive definite (route 170, half its runs: "1-th leading minor ... not
+            # positive definite" in the sigma points, the agent crashed and the route ended there): started again
+            # from this measurement, as at the first tick (agent_simlingo.py sets P so).
+            self.ukf.x = z
+            self.ukf.P = np.diag([0.5, 0.5, 0.000001, 0.000001])
         filtered = np.array(self.ukf.x)
         self.state_log.append(filtered)
         route = list(self._route_planner.run_step(np.append(filtered[0:2], gps_pos[2])))
@@ -327,6 +362,10 @@ class SimLingoNMPCAgent(LingoAgent):
         # vehicles reported to LOOK_RANGE: an overtake at 50 km/h needs 100-140 m of oncoming lane seen clear
         self.actors = Actors(expertctl, carla, world, carla_map, self.hero, look_range=LOOK_RANGE)
         self.yielding = False  # moving over for an emergency vehicle (EV_REACH)
+        self.route_change = 0  # the side the route goes on in, when not the car's lane (_path)
+        self.route_fall_back = None  # the speed to fall back at to go over into it behind a car (_lane_taken)
+        self.uncaused_since = None  # since when SimLingo has stopped the car for nothing it can see
+        self.uncaused = False  # its stop dropped (STOP_UNCAUSED), until it asks to go again
         self.sight = Sight(carla, world, carla_map, self.hero)
         self.speed_limits = _speed_limit_table(carla_map.name.split("/")[-1])
         self.params = expertctl.VehicleParams.from_file(os.path.join(REPO, "config", "vehicles", "mkz2020.json"))
@@ -394,6 +433,29 @@ class SimLingoNMPCAgent(LingoAgent):
         if self.yielding:  # where it is now, in any lane (the car's path leaves its lane only while it is in the car's)
             avoid = self.actors.emergency_behind(frame.x, frame.y, frame.psi, LOOK_RANGE, math.inf)
         lane = self.route.lane_path(frame, avoid=avoid)
+        # the route goes on in the lane beside: over into it, as the planner changes lane for SimLingo (asks_change),
+        # whatever SimLingo's line does; not while yielding, nor while the planner keeps to the lane (the change runs
+        # into something), nor where that lane's path cannot be had
+        self.route_change = 0
+        self.route_fall_back = None
+        if lane is not None and not self.yielding:
+            side = self.route.last_side = self.route.route_side(lane, frame)
+            over = self.route.lane_path(frame, over=side) if side else None
+            if over is not None:
+                taken, self.route_fall_back = self._lane_taken(over, frame, ego.v)
+                if taken:
+                    over = None  # not while a car is in that lane near the car: on the next plan, when it is clear
+            # not where SimLingo goes over to that side itself along a line that can be driven: it does that better,
+            # waiting on the traffic in the lane (SequentialLaneChange, routes 117-121: taken over, 4 of 5 struck or
+            # stood beside a car); only where it does not ask, or its line goes nowhere (routes 94, 139), or in a long
+            # junction, where SimLingo's line is matched to a junction lane from the car's own (routes 94, 128, 129)
+            if side and self.intent.asks() == side and not _line_unusable(route) and not self.route.side_in_junction:
+                over = None
+            if over is not None and not (self.decision is not None and self.decision.keep_lane):
+                self.route_change = side
+                if self.route.side_in_junction:
+                    self.route.forget_turn()  # the junction lane kept so far is the one being left
+                return over, 0.0
         if lane is not None:
             s_now = lane.project(ego.x, ego.y)[0]
             points = [lane.project(float(x), float(-y)) for x, y in route]
@@ -433,6 +495,46 @@ class SimLingoNMPCAgent(LingoAgent):
         if gap is None or not CLOSE_GAP < gap < CLOSE_RANGE:
             return False
         return not any(-1.0 < st.s - s_now < gap + HALF_LENGTH + 5.0 for st in scene.stops)
+
+    def _lane_taken(self, lane, frame, v_ego):
+        """Whether a vehicle in `lane` (a lane path, the car's frame) is too near to go over into it (ROUTE_GAP_BEHIND,
+        ROUTE_GAP_AHEAD); and then the speed to fall back at (ROUTE_FALL_BACK under the slowest of those beside or
+        ahead of the car), or None when only ones behind are. Routes 117 and 67 (29 Nov): over into the lane the route
+        goes on in from the start, with a car coming up in it 8 m behind (and an ambulance 25 m behind), and struck."""
+        s_now = lane.project(0.0, 0.0)[0]
+        taken, cap = False, None
+        for tr in self.actors.tracks.values():
+            if tr.kind not in ("vehicle", "bike") or not tr.history:
+                continue
+            _, x, y, _ = tr.history[-1]
+            s, e = lane.project(*frame.to_car(x, y))[:2]
+            if abs(e) >= 2.0:
+                continue
+            ds, v = s - s_now, tr.speed()
+            if ds < 0.0:
+                near = ds > -(ROUTE_GAP_BEHIND + v + ROUTE_CLOSING * max(0.0, v - v_ego))
+            else:
+                near = ds < ROUTE_GAP_AHEAD + ROUTE_CLOSING * max(0.0, v_ego - v)
+            if near:
+                taken = True
+                if ds > -HALF_LENGTH - 2.0:  # beside or ahead
+                    c = max(0.0, v - ROUTE_FALL_BACK)
+                    cap = c if cap is None else min(cap, c)
+        return taken, cap
+
+    def _nothing_ahead(self, scene, path, s_now):
+        """No actor ahead within UNCAUSED_RANGE in or coming into the car's lane (within 3 m of the path, where it is or
+        where it goes: not the oncoming traffic in the next lane, route 147), and no stop line that near."""
+        if any(-1.0 < st.s - s_now < UNCAUSED_RANGE for st in scene.stops if st.kind != expertctl.StopLine.Kind.route_end):
+            return False
+        for a in scene.actors:
+            if not a.x:
+                continue
+            for x, y in zip(a.x[::4], a.y[::4]):  # where it is and where it goes, every second
+                s, e = path.project(x, y)[:2]
+                if -3.0 < s - s_now < UNCAUSED_RANGE and abs(e) < 3.0:
+                    return False
+        return True
 
     def _travel_speed(self, speed):
         """The speed the odometry carries the car on at: the speedometer's, signed while backing up."""
@@ -521,10 +623,31 @@ class SimLingoNMPCAgent(LingoAgent):
                 scene.v_ref_t, scene.v_ref = [], []
             scene.line_s, scene.line_e = [0.0, path.length], [0.0, 0.0]  # SimLingo's path itself
             scene.asks_change = 0 if self.yielding else self.intent.asks()  # the side its line leaves the lane to
+            if self.route_change:  # going over into the lane the route goes on in (_path)
+                scene.asks_change = self.route_change
+            # falling back to go over behind a car in that lane (_lane_taken); not while the planner is merging into
+            # that lane ahead of a car of it, which needs the speed (route 118, 29 Nov: held to 6 m/s merging in ahead
+            # of a car, and struck by it)
+            merging = self.decision is not None and self.decision.label.startswith("merge")
+            # Nor to below ROUTE_FALL_BACK_MIN: from rest beside a stream the planner's own merge needs to get going
+            # (route 119, 29 Nov: held at 0-1 m/s from the start, it never went)
+            if self.route_fall_back is not None and not merging and ego.v > ROUTE_FALL_BACK_MIN:
+                scene.v_max = min(scene.v_max, max(ROUTE_FALL_BACK_MIN, self.route_fall_back))
             with timing.stage("nmpc.lanes"):
                 scene.lanes = self.route.lanes(path, frame)
             with timing.stage("nmpc.scene_actors"):
                 scene.actors = self.actors.scene_actors(t, frame, lambda x, y: self.route.ego_lanes(path, x, y))
+            # an emergency vehicle ahead and not parked (waiting to cross, or crossing): approached at EV_CAUTION at
+            # most. Bench2Drive's OppositeVehicleTakingPriority holds a fire truck or ambulance at the junction and
+            # sends it across at 16.7 m/s once the car is 2.2 s or 12 m from where their paths meet; at 6-8 m/s the car
+            # could neither stop short nor get across first (routes 14, 16, 47, 87, 29 Nov: struck).
+            if not self.yielding and any(getattr(a, "emergency", False) and not a.parked and a.x and
+                                         EV_AHEAD[0] < a.x[0] < EV_AHEAD[1] and abs(a.y[0]) < EV_AHEAD[1]
+                                         for a in scene.actors):
+                scene.v_max = min(scene.v_max, EV_CAUTION)
+                self.ev_caution = True
+            else:
+                self.ev_caution = False
             with timing.stage("nmpc.stops"):
                 scene.stops = self.route.stops(path, s_now, frame)
             self.at_light = any(st.kind in (expertctl.StopLine.Kind.red_light, expertctl.StopLine.Kind.amber_light)
@@ -537,6 +660,21 @@ class SimLingoNMPCAgent(LingoAgent):
             self.closing_up = bool(stop) and self._close_up(scene, path, s_now)
             if self.closing_up:  # SimLingo's stop dropped: the limit, and the planner keeps the car behind the car
                 scene.v_ref_t, scene.v_ref = [], []
+            # SimLingo stopped for nothing the car can see, for STOP_UNCAUSED: its stop dropped too (route 147, 29 Nov:
+            # from the start it asked for 0.3 m/s, the car held the brake and never moved, SimLingo never saw it move)
+            # Once dropped, dropped while SimLingo still asks to stop, but at a crawl (UNCAUSED_V): what it stops for may
+            # be something the car cannot see yet (route 147, 29 Nov: a pedestrian stepping out from behind a parked
+            # van, struck at the limit).
+            if not stop:
+                self.uncaused_since, self.uncaused = None, False
+            elif ego.v < 0.3 and self._nothing_ahead(scene, path, s_now):
+                self.uncaused_since = t if self.uncaused_since is None else self.uncaused_since
+                self.uncaused = self.uncaused or t - self.uncaused_since >= STOP_UNCAUSED
+            elif not self.uncaused:  # moving, or something to stop for: the wait starts again
+                self.uncaused_since = None
+            if self.uncaused:
+                scene.v_ref_t, scene.v_ref = [], []
+                scene.v_max = min(scene.v_max, UNCAUSED_V)
             self.job = _Job(self.nmpc_thread.submit(self.planner.step, scene), self.ticks, t, scene, path, s_now,
                             s_simlingo, frame, route, [self.intent.manoeuvre, round(self.intent.side * self.intent.offset, 3), stop])
         job = None
@@ -597,7 +735,7 @@ class SimLingoNMPCAgent(LingoAgent):
             row = {"t": round(t, 3), "v": speed, "a": self.a_filtered, "a_ref": a_ref, "delta_ref": delta_ref,
                    "throttle": throttle, "brake": brake, "steer": steer, "label": self.decision.label,
                    "step_ms": 1e3 * self.decision.wall_time if job else 0.0, "success": self.decision.plan.success,
-                   "holding": self.hold.failed_since is not None, "reverse": self.reversing, "on_turn": getattr(self, "on_turn", False),
+                   "holding": self.hold.failed_since is not None, "reverse": self.reversing, "route_change": self.route_change, "fall_back": self.route_fall_back, "ev_caution": getattr(self, "ev_caution", False), "route_side": [getattr(self.route, "last_side", 0), round(getattr(self.route, "junction_size", 0.0), 1)], "on_turn": getattr(self, "on_turn", False),
                    "n_actors": len(self.actors.tracks), "notes": list(self.decision.notes) if job else [],
                    "yielding": self.yielding, "closing_up": getattr(self, "closing_up", False),
                    "emergency": bool(self.decision.emergency_stop)}

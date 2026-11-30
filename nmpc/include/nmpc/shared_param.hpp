@@ -72,6 +72,13 @@ struct PerceptionOptions {
     // circles' cover, a car parked beside a 2.9 m lane (2.65 m off the path) could not be driven past at all
     // (Bench2Drive route 0).
     double static_margin = 0.2;  // [m]
+    // A car parked beside the lane may open its door into it: its front door, open this far out from its side, is
+    // kept clear of as well. Bench2Drive routes 74 and 76 (VehicleOpensDoorTwoWays): the door opens once the ego is
+    // 3 s away; driven past 1.0 m off the car's side, the ego hit it at 8-10 m/s.
+    double door_reach = 1.1;  // [m]
+    // Only for a car parked on its own: no other parked car this near it (the door car of routes 74-76 had none
+    // within 99 m; parked rows are 5.5 m apart).
+    double door_alone = 15.0;  // [m]
 };
 
 // ---- the optimisation
@@ -190,11 +197,24 @@ struct ConstraintOptions : PerceptionOptions {
     // 10 m/s^2, the steering rate no longer binding)
     double junction_cut = 0.5;  // [m]
     double blocker_range = 40.0;  // a blocker nearer than this may be overtaken [m]
-    double oncoming_gap = 20.0;  // kept to oncoming traffic when overtaking [m]
+    // kept to oncoming traffic when overtaking [m] (29 Nov: 20 to 14, with oncoming_accel: replayed on the two-way
+    // routes' logs against what the opposite flow then did, no pass begun would have met a car nearer than 6 m)
+    double oncoming_gap = 14.0;
+    // An oncoming car slower than the limit is also checked as speeding up at this rate (0: not), as OppositeActorFlow's
+    // cars do from rest at its source (about 3 m/s^2 to 9 m/s, routes 4 and 177) [m/s^2]
+    double oncoming_accel = 3.0;
     // Whether a way round through an oncoming lane also waits for a car the ego cannot see, at the limit from the edge
     // of sight (overtake.cpp unseen_traffic). Off, only the traffic seen holds it, as PDM-Lite (privileged) judges it:
     // in the 220-route sweep (25 Nov) this held the two-way overtakes in 150 of the 185 plans PDM-Lite would have gone.
     bool assume_unseen = true;
+    // and that car brakes for the car once it can see it (overtake.cpp): after this long, at this deceleration (0: it
+    // does not brake), to stop this far short of the car's front. OppositeActorFlow's BasicAgents brake at 0.5 (about
+    // 4 m/s^2), every tick. Replaying the planner on 50 logged stands (routes 4, 5, 36, 38, 70, 170, 172, 174, 176-178,
+    // 29 Nov) against what the flow then did: 1 s and 3 m/s^2 went 24 times, route 4 in 2 of 5; 0.5 s and 4 m/s^2 went
+    // 28 times, route 4 in all 5 at the first safe moment, none unsafe.
+    double unseen_react = 0.5;  // [s]
+    double unseen_decel = 4.0;  // [m/s^2]
+    double unseen_gap = 6.0;  // [m]
     // an oncoming lane inside the band (SimLingo's path changing into it) counts as one to go round through when at
     // least this much of the band is oncoming on that side [m]
     double min_borrow_width = 2.5;
@@ -224,7 +244,7 @@ struct ConstraintOptions : PerceptionOptions {
     double peek_back = 12.0;  // [m] (route 4: sight grew about 4 m for each metre further back, the pass 1 m)
     double peek_run = 8.0;  // [m] (in CARLA the car moved over 0.15 m in the first 2.5 m)
     double peek_over = 0.3;  // [m]
-    double peek_min_gap = 8.0;  // [m]
+    double peek_min_gap = 10.0;  // [m] (29 Nov: from 8 m off the way round from rest broke its corridor past the blocker's corner, routes 172 and 176)
     double peek_rear_gap = 1.5;  // [m]
     double peek_speed = 2.0;  // [m/s]
     // Merging into a stream (constraint/merge): the ego goes in behind one car and ahead of the next when, driven
@@ -235,6 +255,7 @@ struct ConstraintOptions : PerceptionOptions {
     double merge_gap = 2.0;  // [m] (13 Nov: 2, as the NMPC keeps behind a chaser, framework.cpp pass_profile)
     double merge_lead_gap = 1.0;  // [m] (13 Nov: 1, close behind it at its speed; was 2)
     double merge_lag = 0.0;  // [s] (13 Nov: 0, the 1 m behind it is what keeps them apart; was 0.2)
+    double ev_stop_margin = 2.0;  // [m] the ego's front stops this far short of an emergency vehicle's way in (merge.cpp)
     // Waiting for the stream the ego stays this far back from where it comes in, as far as it can: from rest at
     // the entry the car behind in the stream closes 17 m while the ego gets up to its 13 m/s, with this run-up 1 m.
     double merge_run_up = 15.0;  // [m]
@@ -275,6 +296,7 @@ struct PlannerOptions : ConstraintOptions {
     // SimLingo's line asks to change lane and base, driven along it, runs into something beyond slack_contact: the
     // lane's own path for this long (Decision::keep_lane), the lane change called off (route 140)
     double hold_lane = 1.5;  // [s]
+    double hold_lane_min_speed = 2.0;  // [m/s] not from rest (route 191: pulling out of a parking space)
 };
 
 }  // namespace ex

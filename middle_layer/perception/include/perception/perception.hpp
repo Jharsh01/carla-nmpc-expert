@@ -40,6 +40,8 @@ struct Actor {
     // A car with no intent to use the lanes the ego is using (on the map: expert/world_model): left out of the plan,
     // but for what would take the ego into its lane (borrowing the left lane).
     bool stays_out = false;
+    // An emergency vehicle: it does not give way, so the ego never goes in ahead of it at a merge or a crossing.
+    bool emergency = false;
     // the centre's predicted trajectory in the world frame, at times t from the scene's time; t[0] = 0 is now
     std::vector<double> t, x, y, psi;
 };
@@ -74,6 +76,8 @@ struct StopLine {
     // A stop sign: where along the route its trigger area's centre is [m]. A stop counts (Bench2Drive's
     // RunningStopTest) only with the car's centre within 4 m of it: route 18 stood 4.4 m off, 2 m short of `s`, was
     // released and drove on, a stop infraction. -INF: not known.
+    // A light: the furthest the front may go and still stop for it (Bench2Drive's RunningRedLightTest fails the car
+    // only once its tail crosses the junction's edge on red), where it stops if `s` is too near to stop at.
     double at = -INF;
 };
 
@@ -121,6 +125,7 @@ struct Track {
     double cos_rel = 1.0;  // of its heading relative to the route, now
     double cos_end = 1.0;  // and at the end of its track, where it is then
     double speed = 0.0;  // now [m/s]
+    bool door = false;  // a parked car on its own, whose door may open towards the path
 };
 
 struct Crosser {

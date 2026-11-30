@@ -173,6 +173,8 @@ void classify(Percept& p, const Body& body, const PerceptionOptions& opt, const 
             // car behind the ego after a merge: its circles, driven on through the ego, sent the plan off the road)
         } else {
             add_circles(tr, project, opt.static_margin, p.movers);
+            // beside the lane, a parked car's door may open into it (not one in the lane: that one is gone round)
+            if (tr.door && !in_now && !far_side) add_door(tr, project, opt.door_reach, opt.static_margin, p.movers);
             if (still_kind) p.still.push_back(k);
             else add_circles(tr, project, opt.static_margin, p.moving);
             if (oncoming_traffic) p.oncoming.push_back(k);

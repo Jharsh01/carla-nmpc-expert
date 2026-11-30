@@ -30,7 +30,10 @@ BRANCH_LOOK = 8.0
 # (leaderboard/scenarios/route_scenario.py, spawn_parked_vehicles), whose bounding boxes CARLA gets wrong (a 5 m
 # Charger reports 3.0 x 3.9 m; on Town12 they came out 2.0 x 4.3 m, a car turned sideways): taken as parked cars of
 # this size, along the actor's heading, as a detector would report them
+EMERGENCY_TYPES = ("firetruck", "ambulance", "police")  # in the blueprint id
+EV_MOVING = 2.0  # [m/s] an emergency vehicle slower than this is not yielded to
 PARKED_CAR = (4.8, 2.0)  # length, width [m]
+CENTRED = 0.35  # a car at rest no further than this from its lane's centre line, no hazard lights, is in traffic [m]
 DRIVE_OVER_HEIGHT = 0.12  # an object lower than this is driven over (the MKZ's ground clearance is about 0.14 m) [m]
 # A car intends to use a lane if it is in it, is predicted in it, reaches into it or is moving into it:
 INTENT_SAMPLES = 4  # steps between the predicted points looked up on the map
@@ -68,6 +71,7 @@ class Track:
         self.history = []  # (t, x, y, psi) in the library's frame
         self.last_seen = -math.inf
         self.still_since = None  # when it last came to rest
+        self.parked_at = None  # still_since when it was found parked: parked until it moves
         self.stopped_at_sign = -math.inf  # when it was last at rest at the stop sign ahead of it (STOP_DONE)
         self.length = self.width = 0.0
         self.mesh_car = False  # a parked car spawned as a static mesh (PARKED_CAR)
@@ -83,10 +87,12 @@ class Track:
             self.still_since = None
 
     def velocity(self):
-        """(vx, vy) from a straight-line fit to the last half second of positions; zero until there are three."""
+        """(vx, vy) from a straight-line fit to the last half second of positions; as CARLA reports it until there are
+        three (a car just come into sight at 17 m/s was taken as standing: route 19, 29 Nov, judged clear to go ahead of
+        it at the on-ramp, and struck)."""
         h = [p for p in self.history if p[0] >= self.history[-1][0] - 0.5]
         if len(h) < 3:
-            return 0.0, 0.0
+            return self._reported_velocity()
         t = np.array([p[0] for p in h])
         t = t - t.mean()
         if np.allclose(t, 0.0):
@@ -94,6 +100,16 @@ class Track:
         vx = float(np.dot(t, [p[1] for p in h]) / np.dot(t, t))
         vy = float(np.dot(t, [p[2] for p in h]) / np.dot(t, t))
         return vx, vy
+
+    def _reported_velocity(self):
+        actor = getattr(self, "actor", None)
+        if actor is None:
+            return 0.0, 0.0
+        try:
+            v = actor.get_velocity()
+            return frames.from_carla_xy(float(v.x), float(v.y))
+        except Exception:  # gone, or not a CARLA actor
+            return 0.0, 0.0
 
     def speed(self):
         return math.hypot(*self.velocity())
@@ -209,12 +225,13 @@ class Actors:
             x, y = frames.from_carla_xy(tr.location.x, tr.location.y)
             bb = actor.bounding_box
             cx, cy = frames.from_carla_xy(*_rotate(bb.location.x, bb.location.y, tr.rotation.yaw))
+            track.actor = actor
             track.add(t, x + cx, y + cy, frames.from_carla_yaw(tr.rotation.yaw))
             track.length, track.width = 2.0 * bb.extent.x, 2.0 * bb.extent.y
             if actor.type_id == "static.prop.mesh":
                 track.mesh_car = True
                 track.length, track.width = PARKED_CAR
-            track.emergency = kind == "vehicle" and actor.attributes.get("special_type", "") == "emergency"
+            track.emergency = kind == "vehicle" and _emergency(actor)
             track.last_seen = t
             track.actor = actor
         # tracks lapse `keep` seconds after last seen; an actor the scenario has removed is gone at once. Only the list
@@ -229,7 +246,8 @@ class Actors:
         best, best_d = None, reach
         c, s = math.cos(psi), math.sin(psi)
         for tr in self.tracks.values():
-            if not tr.emergency or not tr.history:
+            # (not one standing: the police car parked with its lights on behind an accident, once gone round)
+            if not tr.emergency or not tr.history or tr.speed() < EV_MOVING:
                 continue
             _, tx, ty, _ = tr.history[-1]
             along, side = (tx - x) * c + (ty - y) * s, -(tx - x) * s + (ty - y) * c
@@ -241,7 +259,7 @@ class Actors:
         """Whether every emergency vehicle tracked is ahead of the car (none behind)."""
         c, s = math.cos(psi), math.sin(psi)
         return all((tr.history[-1][1] - x) * c + (tr.history[-1][2] - y) * s > 0.0
-                   for tr in self.tracks.values() if tr.emergency and tr.history)
+                   for tr in self.tracks.values() if tr.emergency and tr.history and tr.speed() >= EV_MOVING)
 
     # ---- prediction
 
@@ -254,19 +272,39 @@ class Actors:
             return True
         if track.kind != "vehicle" or track.still_since is None:
             return False
+        # Once parked, parked until it moves. Route 172: the background car held beyond the accident drives off as the
+        # ego moves round it, and the accident cars, 10 m behind it, read as traffic held up by it: the blockers went,
+        # the way round with them, and the ego stood half out in the oncoming lane.
+        if track.parked_at == track.still_since:
+            return True
         actor = track.actor
         lights = actor.get_light_state()
         hazard = self.carla.VehicleLightState
         if (lights & hazard.LeftBlinker) and (lights & hazard.RightBlinker):
             return True
+        # its handbrake on: Bench2Drive's scenario cars left standing (accidents, the static cut-in queue, the car whose
+        # door opens, parking exits); the background traffic never sets it
+        control = getattr(actor, "get_control", None)
+        if control is not None and control().hand_brake:
+            return True
         loc = actor.get_location()
         wp = self.map.get_waypoint(loc, project_to_road=False, lane_type=self.carla.LaneType.Any)
         if wp is None or wp.lane_type != self.carla.LaneType.Driving:
             return True
-        if wp.transform.location.distance(loc) > 0.6 * wp.lane_width:
+        off_centre = wp.transform.location.distance(loc)
+        if off_centre > 0.6 * wp.lane_width:
             return True
+        # On its lane's centre line, no hazard lights: traffic held up, not parked. Bench2Drive's obstacles stand
+        # 0.65-1.2 m off the centre (route_obstacles.py, vehicle_opens_door.py); the background cars it keeps beyond
+        # them (LeaveSpaceInFront) stand on the centre, at rest while the ego is and moving off once it moves. Taken
+        # as parked they joined the blockers, and the way round to pass them all was 30-41 m long, never clear of the
+        # opposite flow (routes 38, 172, 176, 177, 178: 4.6-15 m without them). But one queued close behind a parked
+        # car is held up by it for good, as the rest of a row (route 39, StaticCutIn: the car that cut in stood behind
+        # a car of the static queue, both on their lane's centre; taken as traffic, the ego waited behind them for good).
+        centred = off_centre < CENTRED
         if t - track.still_since < 4.0 or actor.is_at_traffic_light():
             return False
+        behind_parked = False
         x0, y0, psi0 = track.history[-1][1:]
         for other in self.tracks.values():
             if other is track or other.kind not in ("vehicle", "bike"):
@@ -277,7 +315,8 @@ class Actors:
             if 0.0 < ahead < 10.0 + 0.5 * (track.length + other.length) and abs(side) < 1.5:
                 if other in _behind or not self._parked(other, t, _behind + (track,)):
                     return False  # held up by one that is itself in traffic
-        return True
+                behind_parked = True
+        return behind_parked or not centred
 
     def _stop_ahead(self, wp):
         """How far along its lane the stop sign before the next junction is [m], or None."""
@@ -410,6 +449,8 @@ class Actors:
             a.length, a.width = max(track.length, 0.5), max(track.width, 0.5)
             try:  # both read the actor (its lights, its lane): one the scenario has just removed answers nothing
                 a.parked = self._parked(track, t)
+                if a.parked:
+                    track.parked_at = track.still_since
                 predicted = None
                 if track.kind == "vehicle" and speed >= 0.5:
                     predicted = self._follow_lane(track, speed, track.accel(), t)
@@ -439,6 +480,8 @@ class Actors:
                 except RuntimeError:
                     gone.append(track.id)
                     continue
+            if hasattr(a, "emergency"):  # (a build from before the field)
+                a.emergency = bool(track.emergency)
             out.append(a)
         for aid in gone:
             del self.tracks[aid]
@@ -455,6 +498,17 @@ def _on_turn(x0, y0, psi0, speed, rate):
         x.append(x[-1] + speed * STEP * math.cos(mid))
         y.append(y[-1] + speed * STEP * math.sin(mid))
     return times, np.array(x), np.array(y), psi
+
+
+def _emergency(actor):
+    """An emergency vehicle: CARLA's special_type says so, or its blueprint is a fire truck, ambulance or police car.
+    Bench2Drive's OppositeVehicleTakingPriority sends one (special_type "emergency" asked for at spawn) across the
+    junction at 16.7 m/s, and neither its special_type nor its siren lights read so from the actor (routes 14, 16, 47,
+    87, 29 Nov: gone in ahead of it and struck). A parked one (the police car behind an accident) is not yielded to
+    (EV_MOVING)."""
+    if actor.attributes.get("special_type", "") == "emergency":
+        return True
+    return any(k in actor.type_id for k in EMERGENCY_TYPES)
 
 
 def _rotate(x, y, yaw_deg):

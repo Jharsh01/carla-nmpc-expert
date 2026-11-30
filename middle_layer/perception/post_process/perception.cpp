@@ -1,5 +1,7 @@
 #include "perception/perception.hpp"
 
+#include <cmath>
+
 #include "perception/classify.hpp"
 #include "perception/tracks.hpp"
 
@@ -22,6 +24,20 @@ Percept Perception::perceive(const Scene& sc, const Path& route, const Eigen::Ma
         Track tr;
         if (make_track(a, project, tr) && near_route(tr, s0, p.rear0, opt.look_ahead)) p.tracks.push_back(std::move(tr));
     }
+    // A car parked on its own may open its door into the lane (Bench2Drive VehicleOpensDoorTwoWays, routes 74-76: one
+    // car, no other parked within 99 m): it gets a door to keep clear of (classify). Not a car in a row (parking-lot
+    // and kerbside rows 5.5 m apart, routes 7, 73, 77, 124, 125): a door on each of them narrowed the lane, and the
+    // car stood for good behind a queue it could have closed up on (route 7).
+    if (opt.door_reach > 0.0)
+        for (Track& tr : p.tracks) {
+            const Actor& a = *tr.actor;
+            if (a.kind != Actor::vehicle || !a.parked || a.length <= 3.0) continue;
+            bool alone = true;
+            for (const Actor& b : sc.actors)
+                if (&b != &a && b.kind == Actor::vehicle && b.parked && !b.t.empty() &&
+                    std::hypot(b.x[0] - a.x[0], b.y[0] - a.y[0]) < opt.door_alone) alone = false;
+            tr.door = alone;
+        }
     for (double s = s0; s <= std::min(route.length(), s0 + opt.look_ahead); s += 2.0)
         p.bend_s.push_back(s), p.bend_kappa.push_back(route.curvature(s));
     classify(p, body, opt, project);

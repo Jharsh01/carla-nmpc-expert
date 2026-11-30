@@ -14,6 +14,7 @@ void StopRules::reset() {
     stopped_since_.clear();
     released_.clear();
     seen_.clear();
+    late_.clear();
 }
 
 std::vector<Gate> StopRules::gates(const Percept& p, const Scene& sc, double a_ref, const ConstraintOptions& opt,
@@ -24,7 +25,9 @@ std::vector<Gate> StopRules::gates(const Percept& p, const Scene& sc, double a_r
     for (const StopLine& st : sc.stops) {
         present.insert(st.id);
         const double to_line = st.s - front0;
-        if (to_line > opt.look_ahead || to_line < -2.0) continue;
+        const bool light = st.kind == StopLine::red_light || st.kind == StopLine::amber_light;
+        const double to_last = light && std::isfinite(st.at) ? st.at - front0 : -INF;
+        if (to_line > opt.look_ahead || std::max(to_line, to_last) < -2.0) continue;
         const double decel = v0 * v0 / (2.0 * std::max(0.1, to_line));
         switch (st.kind) {
             case StopLine::route_end: out.push_back({st.s, 0.0, INF, true, true}); break;
@@ -47,22 +50,33 @@ std::vector<Gate> StopRules::gates(const Percept& p, const Scene& sc, double a_r
             case StopLine::red_light: {
                 // decided once per light: through if stopping would take more than the limit (on amber, more
                 // than comfortable braking), else stop
+                // through if stopping would take more than the limit (on amber, more than comfortable braking) both at
+                // the line and at the last place the light still counts (the tail over the junction's edge), else stop:
+                // at the line, or at that last place if the line is too near (Bench2Drive's red-light scenario turns
+                // the light red as the car pulls away on green: routes 97 and 98, the front 0.7 and 1.4 m short of the
+                // junction's edge at 5 m/s, 17 and 6 m/s^2 to stop there, driven through)
                 if (!seen_.count(st.id)) {
                     seen_.insert(st.id);
                     const double limit = st.kind == StopLine::amber_light ? a_ref * 1.5 : opt.dilemma_decel;
-                    if (decel > limit) {
+                    const double decel_last = to_last > 0.0 ? v0 * v0 / (2.0 * std::max(0.1, to_last)) : INF;
+                    char buf[96];
+                    // (a little harder there: TAIL keeps 0.6 m of margin, and route 59 went through needing 4.7)
+                    if ((decel > limit || to_line < -0.5) && decel_last <= limit + 1.0) {
+                        late_.insert(st.id);
+                        std::snprintf(buf, sizeof buf, "light: %.1f m/s^2 to stop at its last place", decel_last);
+                        notes.push_back(buf);
+                    } else if (decel > limit || to_line < -0.5) {
                         released_.insert(st.id);
-                        char buf[96];
                         std::snprintf(buf, sizeof buf, "light: %.1f m/s^2 to stop, going through", decel);
                         notes.push_back(buf);
                     }
                 }
-                if (!released_.count(st.id)) out.push_back({st.s});
+                if (!released_.count(st.id)) out.push_back({late_.count(st.id) ? st.at : st.s});
                 break;
             }
         }
     }
-    for (auto* ids : {&seen_, &released_})
+    for (auto* ids : {&seen_, &released_, &late_})
         for (auto it = ids->begin(); it != ids->end();) it = present.count(*it) ? std::next(it) : ids->erase(it);
     for (auto it = stopped_since_.begin(); it != stopped_since_.end();)
         it = present.count(it->first) ? std::next(it) : stopped_since_.erase(it);
