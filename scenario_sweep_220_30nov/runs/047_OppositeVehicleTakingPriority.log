@@ -1,0 +1,8 @@
+== bench2drive_47 (attempt 1/1)  16:06:26
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 50.0 s simulated in 52.7 s wall clock, 0.949x real time, 0 irregular ticks
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 54.7, route 54.7%, penalty 1.00
+   video: 276 frames, 27.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/047_OppositeVehicleTakingPriority/videos/47_OppositeVehicleTakingPriority.mp4
+
+1 routes: driving score 54.68, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/047_OppositeVehicleTakingPriority/res/merged.json

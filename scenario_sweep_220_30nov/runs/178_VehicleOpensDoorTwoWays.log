@@ -1,0 +1,8 @@
+== bench2drive_178 (attempt 1/1)  22:33:47
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 40.0 s simulated in 25.2 s wall clock, 1.587x real time, 0 irregular ticks
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 48.0, route 48.0%, penalty 1.00
+   video: 444 frames, 44.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/178_VehicleOpensDoorTwoWays/videos/178_VehicleOpensDoorTwoWays.mp4
+
+1 routes: driving score 48.04, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/178_VehicleOpensDoorTwoWays/res/merged.json

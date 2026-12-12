@@ -1,0 +1,8 @@
+== bench2drive_140 (attempt 1/1)  20:31:41
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 20.0 s simulated in 50.2 s wall clock, 0.399x real time, 0 irregular ticks
+   Completed: score 100.0, route 100.0%, penalty 1.00, route_dev
+   video: 223 frames, 22.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/140_HighwayExit/videos/140_HighwayExit.mp4
+
+1 routes: driving score 100.00, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/140_HighwayExit/res/merged.json

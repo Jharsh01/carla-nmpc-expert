@@ -1,0 +1,717 @@
+{
+ "1": {
+  "route": 1,
+  "type": "ParkedObstacle",
+  "score": 22.7,
+  "route_pct": 37.9,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": 7.4,
+  "labels": {
+   "base": 10
+  },
+  "forced_commit": false,
+  "cause": "collision (vehicle) on base"
+ },
+ "3": {
+  "route": 3,
+  "type": "HazardAtSideLane",
+  "score": 42.1,
+  "route_pct": 42.1,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [],
+  "at_rest_s": 32.6,
+  "top_notes": {
+   "merge: clear": 4,
+   "merging in at 5.0 s at s 7.7 m": 1,
+   "switched from base to merge": 1,
+   "merging in at 4.2 s at s 8.0 m": 1
+  },
+  "simlingo_stop": 0.96,
+  "cause": "stuck: merge: clear"
+ },
+ "7": {
+  "route": 7,
+  "type": "ParkingExit",
+  "score": 6.1,
+  "route_pct": 6.1,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [],
+  "at_rest_s": 32.6,
+  "top_notes": {},
+  "simlingo_stop": 0.04,
+  "cause": "stuck: no note"
+ },
+ "10": {
+  "route": 10,
+  "type": "NonSignalizedJunctionLeftTurn",
+  "score": 40.4,
+  "route_pct": 65.9,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [
+   "collisions_layout",
+   "outside_route_lanes"
+  ],
+  "impact_t": 9.0,
+  "labels": {
+   "merge": 6,
+   "cross": 4
+  },
+  "forced_commit": false,
+  "cause": "collision (layout) on merge"
+ },
+ "13": {
+  "route": 13,
+  "type": "NonSignalizedJunctionRightTurn",
+  "score": 55.4,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_vehicle",
+   "outside_route_lanes"
+  ],
+  "impact_t": 4.35,
+  "labels": {
+   "merge": 7,
+   "cross": 4
+  },
+  "forced_commit": false,
+  "cause": "collision (vehicle) on merge"
+ },
+ "19": {
+  "route": 19,
+  "type": "EnterActorFlow",
+  "score": 49.9,
+  "route_pct": 49.9,
+  "status": "Failed - Simulation crashed (watchdog: route over 150 s of simulation time)",
+  "infractions": [],
+  "at_rest_s": 131.4,
+  "top_notes": {
+   "crosser in the lane": 372,
+   "cut-in": 251,
+   "merge: no gap clear": 190,
+   "cross: clear": 184
+  },
+  "simlingo_stop": 0.95,
+  "cause": "stuck: merge: no gap clear (out of time)"
+ },
+ "30": {
+  "route": 30,
+  "type": "ConstructionObstacle",
+  "score": 65.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_layout"
+  ],
+  "impact_t": 7.35,
+  "labels": {
+   "base": 11
+  },
+  "forced_commit": false,
+  "cause": "collision (layout) on base"
+ },
+ "31": {
+  "route": 31,
+  "type": "ConstructionObstacle",
+  "score": 65.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_layout"
+  ],
+  "impact_t": 7.95,
+  "labels": {
+   "borrow_left": 2,
+   "base": 9
+  },
+  "forced_commit": false,
+  "cause": "collision (layout) on base"
+ },
+ "47": {
+  "route": 47,
+  "type": "OppositeVehicleTakingPriority",
+  "score": 54.7,
+  "route_pct": 54.7,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [],
+  "at_rest_s": 36.4,
+  "top_notes": {
+   "crosser in the lane": 24,
+   "cross: clear": 11,
+   "cross": 9,
+   "cut-in": 6
+  },
+  "simlingo_stop": 0.09,
+  "cause": "stuck: cross: clear"
+ },
+ "49": {
+  "route": 49,
+  "type": "BlockedIntersection",
+  "score": 0.0,
+  "route_pct": 0.0,
+  "status": "Failed - Agent got blocked",
+  "infractions": [
+   "vehicle_blocked"
+  ],
+  "cause": "vehicle_blocked"
+ },
+ "59": {
+  "route": 59,
+  "type": "VanillaSignalizedTurnEncounterRedLight",
+  "score": 70.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "red_light"
+  ],
+  "cause": "red_light"
+ },
+ "62": {
+  "route": 62,
+  "type": "VanillaNonSignalizedTurnEncounterStopsign",
+  "score": 33.8,
+  "route_pct": 33.8,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [],
+  "at_rest_s": 63.0,
+  "top_notes": {
+   "crosser in the lane": 282,
+   "cross: clear": 266,
+   "cross": 32,
+   "cut-in": 14
+  },
+  "simlingo_stop": 0.11,
+  "cause": "stuck: cross: clear"
+ },
+ "67": {
+  "route": 67,
+  "type": "YieldToEmergencyVehicle",
+  "score": 60.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": null,
+  "labels": {},
+  "forced_commit": false,
+  "cause": "collision (vehicle) on ?"
+ },
+ "70": {
+  "route": 70,
+  "type": "AccidentTwoWays",
+  "score": 32.4,
+  "route_pct": 32.4,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [],
+  "at_rest_s": 35.6,
+  "top_notes": {
+   "blocker at s": 532,
+   "peek:": 166,
+   "blocker: oncoming traffic": 164,
+   "crosser in the lane": 2
+  },
+  "simlingo_stop": 0.13,
+  "cause": "stuck: peek:"
+ },
+ "73": {
+  "route": 73,
+  "type": "VehicleOpensDoorTwoWays",
+  "score": 60.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": 9.25,
+  "labels": {
+   "base": 10
+  },
+  "forced_commit": false,
+  "cause": "collision (vehicle) on base"
+ },
+ "74": {
+  "route": 74,
+  "type": "VehicleOpensDoorTwoWays",
+  "score": 60.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": 10.1,
+  "labels": {
+   "base": 10
+  },
+  "forced_commit": false,
+  "cause": "collision (vehicle) on base"
+ },
+ "78": {
+  "route": 78,
+  "type": "ParkingExit",
+  "score": 93.5,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "outside_route_lanes"
+  ],
+  "cause": "outside_route_lanes"
+ },
+ "85": {
+  "route": 85,
+  "type": "NonSignalizedJunctionRightTurn",
+  "score": 34.5,
+  "route_pct": 60.2,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [
+   "collisions_vehicle",
+   "outside_route_lanes"
+  ],
+  "impact_t": 14.7,
+  "labels": {
+   "merge": 10
+  },
+  "forced_commit": false,
+  "cause": "collision (vehicle) on merge"
+ },
+ "86": {
+  "route": 86,
+  "type": "NonSignalizedJunctionRightTurn",
+  "score": 36.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": 17.8,
+  "labels": {
+   "merge": 10
+  },
+  "forced_commit": false,
+  "cause": "collision (vehicle) on merge"
+ },
+ "88": {
+  "route": 88,
+  "type": "VehicleTurningRoute",
+  "score": 33.8,
+  "route_pct": 56.4,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": 14.4,
+  "labels": {
+   "merge": 1,
+   "cross": 9
+  },
+  "forced_commit": true,
+  "cause": "collision (vehicle) on cross after forced commit"
+ },
+ "103": {
+  "route": 103,
+  "type": "SignalizedJunctionLeftTurn",
+  "score": 34.4,
+  "route_pct": 34.4,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [],
+  "at_rest_s": 49.2,
+  "top_notes": {
+   "crosser in the lane": 803,
+   "cross: no gap clear": 166,
+   "merge: no gap clear": 120,
+   "merge: clear": 116
+  },
+  "simlingo_stop": 0.69,
+  "cause": "stuck: cross: no gap clear"
+ },
+ "105": {
+  "route": 105,
+  "type": "SignalizedJunctionLeftTurn",
+  "score": 60.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": 13.7,
+  "labels": {
+   "cross": 6,
+   "base": 2,
+   "pass": 1,
+   "merge": 1
+  },
+  "forced_commit": true,
+  "cause": "collision (vehicle) on cross after forced commit"
+ },
+ "109": {
+  "route": 109,
+  "type": "VehicleTurningRoutePedestrian",
+  "score": 40.0,
+  "route_pct": 40.0,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [],
+  "at_rest_s": 32.6,
+  "top_notes": {
+   "crosser in the lane": 219,
+   "cross: clear": 88,
+   "cross": 71,
+   "cross: no gap clear": 25
+  },
+  "simlingo_stop": 0.92,
+  "cause": "stuck: cross: clear"
+ },
+ "111": {
+  "route": 111,
+  "type": "EnterActorFlow",
+  "score": 60.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": 32.45,
+  "labels": {
+   "cross": 9,
+   "base": 1
+  },
+  "forced_commit": false,
+  "cause": "collision (vehicle) on cross"
+ },
+ "135": {
+  "route": 135,
+  "type": "MergerIntoSlowTrafficV2",
+  "score": 60.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": null,
+  "labels": {},
+  "forced_commit": false,
+  "cause": "collision (vehicle) on ?"
+ },
+ "147": {
+  "route": 147,
+  "type": "DynamicObjectCrossing",
+  "score": 50.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_pedestrian"
+  ],
+  "impact_t": 17.55,
+  "labels": {
+   "base": 10,
+   "cross": 1
+  },
+  "forced_commit": false,
+  "cause": "collision (pedestrian) on base"
+ },
+ "152": {
+  "route": 152,
+  "type": "HardBreakRoute",
+  "score": 0.0,
+  "route_pct": 0.0,
+  "status": "no result",
+  "infractions": [],
+  "cause": "no log (hang or crash)"
+ },
+ "155": {
+  "route": 155,
+  "type": "ConstructionObstacle",
+  "score": 20.0,
+  "route_pct": 33.4,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": 7.7,
+  "labels": {
+   "base": 5,
+   "borrow_left": 1,
+   "merge": 4
+  },
+  "forced_commit": false,
+  "cause": "collision (vehicle) on base"
+ },
+ "160": {
+  "route": 160,
+  "type": "ConstructionObstacle",
+  "score": 32.4,
+  "route_pct": 32.4,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [],
+  "at_rest_s": 32.6,
+  "top_notes": {
+   "blocker at s": 450,
+   "peek:": 151,
+   "blocker: traffic in the": 150
+  },
+  "simlingo_stop": 0.91,
+  "cause": "stuck: peek:"
+ },
+ "161": {
+  "route": 161,
+  "type": "ConstructionObstacle",
+  "score": 22.0,
+  "route_pct": 33.9,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [
+   "collisions_layout"
+  ],
+  "impact_t": 9.8,
+  "labels": {
+   "merge": 10
+  },
+  "forced_commit": false,
+  "cause": "collision (layout) on merge"
+ },
+ "162": {
+  "route": 162,
+  "type": "Accident",
+  "score": 60.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": 7.9,
+  "labels": {
+   "base": 5,
+   "merge": 5
+  },
+  "forced_commit": false,
+  "cause": "collision (vehicle) on base"
+ },
+ "164": {
+  "route": 164,
+  "type": "HazardAtSideLane",
+  "score": 60.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": 20.7,
+  "labels": {
+   "base": 6,
+   "merge": 4
+  },
+  "forced_commit": false,
+  "cause": "collision (vehicle) on base"
+ },
+ "171": {
+  "route": 171,
+  "type": "HazardAtSideLane",
+  "score": 74.6,
+  "route_pct": 74.6,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [],
+  "at_rest_s": 35.8,
+  "top_notes": {
+   "merge: clear": 3,
+   "merging in at 2.9 s at s 8.5 m": 1,
+   "switched from merge": 1,
+   "merging in at 2.8 s at s 9.7 m": 1
+  },
+  "simlingo_stop": 0.48,
+  "cause": "stuck: merge: clear"
+ },
+ "172": {
+  "route": 172,
+  "type": "AccidentTwoWays",
+  "score": 50.5,
+  "route_pct": 50.5,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [],
+  "at_rest_s": 52.4,
+  "top_notes": {
+   "blocker: oncoming traffic": 404,
+   "blocker at s": 260,
+   "merge: clear": 9,
+   "switched from merge": 3
+  },
+  "simlingo_stop": 0.0,
+  "cause": "stuck: blocker: oncoming traffic"
+ },
+ "174": {
+  "route": 174,
+  "type": "AccidentTwoWays",
+  "score": 32.3,
+  "route_pct": 32.3,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [],
+  "at_rest_s": 32.6,
+  "top_notes": {
+   "blocker at s": 326,
+   "blocker: oncoming traffic": 96,
+   "blocker: left lane seen only": 54,
+   "blocker: SimLingo asks": 1
+  },
+  "simlingo_stop": 0.05,
+  "cause": "stuck: blocker: oncoming traffic"
+ },
+ "177": {
+  "route": 177,
+  "type": "ParkedObstacleTwoWays",
+  "score": 62.7,
+  "route_pct": 62.7,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [],
+  "at_rest_s": 67.8,
+  "top_notes": {
+   "blocker at s": 164,
+   "blocker: oncoming traffic": 158,
+   "peek:": 142,
+   "cut-in": 11
+  },
+  "simlingo_stop": 0.01,
+  "cause": "stuck: blocker: oncoming traffic"
+ },
+ "178": {
+  "route": 178,
+  "type": "VehicleOpensDoorTwoWays",
+  "score": 48.0,
+  "route_pct": 48.0,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [],
+  "at_rest_s": 36.0,
+  "top_notes": {
+   "blocker at s": 180,
+   "blocker: oncoming traffic": 167,
+   "peek:": 166,
+   "cut-in": 3
+  },
+  "simlingo_stop": 0.03,
+  "cause": "stuck: blocker: oncoming traffic"
+ },
+ "184": {
+  "route": 184,
+  "type": "MergerIntoSlowTrafficV2",
+  "score": 46.8,
+  "route_pct": 46.8,
+  "status": "Failed - Agent deviated from the route",
+  "infractions": [
+   "route_dev"
+  ],
+  "cause": "route_dev"
+ },
+ "189": {
+  "route": 189,
+  "type": "MergerIntoSlowTrafficV2",
+  "score": 46.2,
+  "route_pct": 46.2,
+  "status": "Failed - Agent deviated from the route",
+  "infractions": [
+   "route_dev"
+  ],
+  "cause": "route_dev"
+ },
+ "196": {
+  "route": 196,
+  "type": "SignalizedJunctionRightTurn",
+  "score": 60.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": 4.85,
+  "labels": {
+   "merge": 9,
+   "cross": 1
+  },
+  "forced_commit": false,
+  "cause": "collision (vehicle) on merge"
+ },
+ "197": {
+  "route": 197,
+  "type": "SignalizedJunctionRightTurn",
+  "score": 20.7,
+  "route_pct": 20.7,
+  "status": "Failed - Simulation crashed (watchdog: route over 150 s of simulation time)",
+  "infractions": [],
+  "at_rest_s": 139.6,
+  "top_notes": {
+   "merge: no gap clear": 572,
+   "merge": 109,
+   "merging in at 0.2 s at s 31.6 ": 17,
+   "merging in at 0.2 s at s 31.9 ": 16
+  },
+  "simlingo_stop": 0.0,
+  "cause": "stuck: merge: no gap clear (out of time)"
+ },
+ "198": {
+  "route": 198,
+  "type": "NonSignalizedJunctionLeftTurn",
+  "score": 60.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": 47.05,
+  "labels": {
+   "cross": 8,
+   "base": 2
+  },
+  "forced_commit": true,
+  "cause": "collision (vehicle) on cross after forced commit"
+ },
+ "200": {
+  "route": 200,
+  "type": "BlockedIntersection",
+  "score": 49.0,
+  "route_pct": 49.0,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [],
+  "at_rest_s": 73.4,
+  "top_notes": {
+   "blocker at s": 298,
+   "blocker: oncoming traffic": 290,
+   "crosser in the lane": 28,
+   "cross: clear": 23
+  },
+  "simlingo_stop": 0.95,
+  "cause": "stuck: blocker: oncoming traffic"
+ },
+ "215": {
+  "route": 215,
+  "type": "NonSignalizedJunctionLeftTurnEnterFlow",
+  "score": 33.6,
+  "route_pct": 55.9,
+  "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": 9.0,
+  "labels": {
+   "cross": 3,
+   "merge": 7
+  },
+  "forced_commit": false,
+  "cause": "collision (vehicle) on merge"
+ },
+ "216": {
+  "route": 216,
+  "type": "NonSignalizedJunctionLeftTurnEnterFlow",
+  "score": 36.0,
+  "route_pct": 100,
+  "status": "Completed",
+  "infractions": [
+   "collisions_vehicle"
+  ],
+  "impact_t": 35.05,
+  "labels": {
+   "cross": 2,
+   "pass": 1,
+   "base": 7
+  },
+  "forced_commit": true,
+  "cause": "collision (vehicle) on base after forced commit"
+ }
+}

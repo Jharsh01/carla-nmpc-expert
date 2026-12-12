@@ -1,0 +1,8 @@
+== bench2drive_01 (attempt 1/1)  14:19:20
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 40.0 s simulated in 61.6 s wall clock, 0.650x real time, 0 irregular ticks
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 22.7, route 37.9%, penalty 0.60, collisions_vehicle
+   video: 461 frames, 46.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/001_ParkedObstacle/videos/01_ParkedObstacle.mp4
+
+1 routes: driving score 22.75, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/001_ParkedObstacle/res/merged.json

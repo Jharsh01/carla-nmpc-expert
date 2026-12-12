@@ -1,0 +1,8 @@
+== bench2drive_111 (attempt 1/1)  18:40:08
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 30.0 s simulated in 61.6 s wall clock, 0.487x real time, 0 irregular ticks
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 364 frames, 36.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/111_EnterActorFlow/videos/111_EnterActorFlow.mp4
+
+1 routes: driving score 60.00, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/111_EnterActorFlow/res/merged.json
