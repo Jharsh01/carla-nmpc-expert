@@ -1,0 +1,8 @@
+== bench2drive_146 (attempt 1/1)  07:03:54
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 20.0 s simulated in 15.6 s wall clock, 1.283x real time, 0 irregular ticks
+   Completed: score 50.0, route 100.0%, penalty 0.50, collisions_pedestrian
+   video: 191 frames, 19.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/146_DynamicObjectCrossing/videos/146_DynamicObjectCrossing.mp4
+
+1 routes: driving score 50.00, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/146_DynamicObjectCrossing/res/merged.json

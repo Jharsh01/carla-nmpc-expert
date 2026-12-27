@@ -1,0 +1,8 @@
+== bench2drive_213 (attempt 1/1)  23:40:13
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 10.0 s simulated in 8.3 s wall clock, 1.209x real time, 0 irregular ticks
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 102 frames, 10.2 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/213_SignalizedJunctionLeftTurnEnterFlow/videos/213_SignalizedJunctionLeftTurnEnterFlow.mp4
+
+1 routes: driving score 100.00, success rate 100.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/213_SignalizedJunctionLeftTurnEnterFlow/res/merged.json

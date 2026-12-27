@@ -41,7 +41,7 @@ notes: [docs/STATUS.md](docs/STATUS.md). Where the code came from: [PROVENANCE.m
 
 ```bash
 scripts/install_carla.sh        # CARLA 0.9.15 into external/carla
-scripts/install_simlingo.sh     # SimLingo, its checkpoint, Bench2Drive and the Python 3.8 environment
+scripts/install_simlingo.sh     # SimLingo, its checkpoint, Bench2Drive and the Python 3.10 environment
 cmake -S . -B build && cmake --build build -j    # builds against external/simlingo_venv's Python
 ctest --test-dir build --output-on-failure
 external/simlingo_venv/bin/python -m pytest -q

@@ -1,0 +1,8 @@
+== bench2drive_159 (attempt 1/1)  07:26:28
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 10.0 s simulated in 7.6 s wall clock, 1.322x real time, 0 irregular ticks
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 106 frames, 10.6 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/159_ControlLoss/videos/159_ControlLoss.mp4
+
+1 routes: driving score 100.00, success rate 100.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/159_ControlLoss/res/merged.json

@@ -13,6 +13,9 @@ namespace ex {
 
 namespace {
 
+constexpr double MERGE_BEHIND_SOON = 3.0;  // [s] a car behind predicted on the path this soon is one coming up behind
+
+
 constexpr double DT = 0.1, T_CHECK = 10.0;  // the ego and the stream are compared this far ahead [s]
 
 // A track's value at time t: interpolated, and beyond its end carried on at the rate it ends with.
@@ -38,9 +41,11 @@ double gate_of(const Percept& p, const ConstraintOptions& opt) {
 
 }  // namespace
 
-void wait_for_mergers(Problem& pr, const Percept& p, const ConstraintOptions& opt) {
+void wait_for_mergers(Problem& pr, const Percept& p, const ConstraintOptions& opt,
+                      const std::function<bool(const Merger&)>& clear_of) {
     const double s_gate = gate_of(p, opt) - opt.merge_run_up;  // back from the entry, with a run-up to it
     for (const Merger& m : p.mergers) {
+        if (clear_of && clear_of(m)) continue;
         pr.gates.push_back(Gate{s_gate, 0.0, m.t_in + opt.merge_lag, true});
         pr.leads.push_back(m.lead);
     }
@@ -59,12 +64,20 @@ void merge(const Constraints& cs, const Percept& p, const Scene& sc, const std::
     // (Not the cars queued behind the ego on the road it came by: only once it is past where the stream comes in.)
     double entry = INF;
     for (const Merger& m : p.mergers) entry = std::min(entry, m.s_in - opt.gate_margin);
+    // or in the lane the path goes over into, coming up on it: route 121 (25 Dec), half over, the car behind in that
+    // lane 3.4 m to the side was neither a merger any more nor within 2.5 m of the ego, and the plan went in ahead
+    // of it unchecked and was struck from behind
+    auto on_path_soon = [&](const Track& tr) {
+        for (size_t i = 0; i < tr.t.size() && tr.t[i] <= MERGE_BEHIND_SOON; ++i)
+            if (std::fabs(tr.e[i]) < 1.5) return true;
+        return false;
+    };
     std::vector<const Track*> behind_all;
     if (last_label.rfind("merge:", 0) == 0 && (p.mergers.empty() || p.front0 >= entry))
         for (const Track& tr : p.tracks)
             if ((tr.actor->kind == Actor::vehicle || tr.actor->kind == Actor::bike) && !tr.actor->parked &&
                 tr.s[0] < p.s0 && p.rear0 - (tr.s[0] + tr.ext_s[0]) < 40.0 && tr.cos_rel > 0.5 && tr.speed > 1.0 &&
-                std::fabs(tr.e[0] - p.z0[IE]) < 2.5 &&
+                (std::fabs(tr.e[0] - p.z0[IE]) < 2.5 || on_path_soon(tr)) &&
                 std::none_of(p.mergers.begin(), p.mergers.end(), [&](const Merger& m) { return m.id == tr.actor->id; }))
                 behind_all.push_back(&tr);
     std::sort(behind_all.begin(), behind_all.end(), [](auto* a, auto* b) { return a->s[0] > b->s[0]; });
@@ -93,7 +106,9 @@ void merge(const Constraints& cs, const Percept& p, const Scene& sc, const std::
         double v = v_top;
         for (size_t i = 0; i < p.bend_s.size(); ++i)
             if (p.bend_s[i] >= s - 1.0) {
-                const double vb = bend_speed(v_top, p.bend_kappa[i], opt.merge_a_lat);
+                // a bend in a junction at what grip allows (turn.hpp), elsewhere at merge_a_lat
+                const double a_lat = p.section(p.bend_s[i]).junction ? no.junction_mu * cs.params.g : opt.merge_a_lat;
+                const double vb = bend_speed(v_top, p.bend_kappa[i], a_lat);
                 v = std::min(v, std::sqrt(vb * vb + 2.0 * no.a_ref * std::max(0.0, p.bend_s[i] - s)));
             }
         return v;
@@ -216,8 +231,20 @@ void merge(const Constraints& cs, const Percept& p, const Scene& sc, const std::
         for (size_t i = 0; i < tr.t.size(); ++i)
             if (tr.s[0] < p.s0 && std::fabs(tr.e[i] - p.z0[IE]) < tr.ext_e[i] + 0.5 * cs.body.width + 0.5)
                 room = std::min(room, p.rear0 - (tr.s[i] + tr.ext_s[i]) - opt.peek_rear_gap);
-    const bool back_up = p.v0 < 0.3 && short_by > 2.0 && room > 0.5 && !in_already &&
-                         (found.empty() || found.front()->id != last_id);
+    // Not where there are cars crossing its path too, nor near a stop sign: on route 10 (a left turn, a stop sign on
+    // every approach, the oncoming lane to cross and the stream to join) backing up took the car back out of the
+    // stop's zone, it came forward without a valid stop (a stop infraction), and backed up again; cross() judges
+    // the launch from where it stands (branch_r10).
+    // Nor at a red or amber light before the entry: the car waits there anyway, and it backed up onto the car queued
+    // behind it (routes 59 and 182)
+    bool near_sign = false;
+    for (const StopLine& st : sc.stops)
+        if ((st.kind == StopLine::stop_sign && st.s - p.front0 > -30.0 && st.s - p.front0 < s_gate - p.front0 + 1.0) ||
+            ((st.kind == StopLine::red_light || st.kind == StopLine::amber_light) && st.s - p.front0 > -1.0 &&
+             st.s < s_gate + 1.0))
+            near_sign = true;
+    const bool back_up = p.v0 < 0.3 && short_by > 2.0 && room > 0.5 && !in_already && p.crossers.empty() &&
+                         !near_sign && (found.empty() || found.front()->id != last_id);
     if (back_up) {
         t_hold = -1.0, found.clear();
         out.reverse = std::min(short_by, room);
@@ -234,6 +261,38 @@ void merge(const Constraints& cs, const Percept& p, const Scene& sc, const std::
         out.notes.push_back(note);
     }
     if (t_hold < 0.0 || (found.empty() && behind == nullptr && !joining)) return;
+    // never in ahead of an emergency vehicle, which does not give way (Bench2Drive route 14: in ahead of a fire truck
+    // at 16.8 m/s, judged on the ego reaching 17.7 m/s; it was at 10 when the truck came in behind it and struck it)
+    // never in ahead of an emergency vehicle, which does not give way (Bench2Drive route 14: in ahead of a fire truck
+    // at 16.8 m/s, judged on the ego reaching 17.7 m/s; it was at 10 when the truck came in behind it and struck it).
+    // Past the entry already, it stops short of the vehicle's own way in while it can still: Bench2Drive's fire truck
+    // sets off only once the ego is within 12 m of where their paths meet, when the ego has pulled up to the entry
+    // (routes 16, 47, 29 Nov: "in already" at 4.8 m/s, 1.4 m from a stop, and went on ahead of it, struck).
+    {
+        bool emergency = behind != nullptr && behind->actor->emergency;
+        double ev_s = INF, ev_t = 0.0;
+        for (const Merger* m : found)
+            if (p.tracks[m->track].actor->emergency) {
+                emergency = true;
+                ev_s = std::min(ev_s, m->s_in);
+                ev_t = std::max(ev_t, m->t_in);
+            }
+        const double stop_at = p.front0 + p.v0 * p.v0 / (2.0 * std::fabs(no.a_min));
+        if (emergency && (!in_already || stop_at < ev_s - 0.3)) {
+            out.notes.push_back("merge: not in ahead of an emergency vehicle");
+            if (in_already && std::isfinite(ev_s)) {
+                Candidate w;
+                w.label = "ev_wait";
+                w.problem = base;
+                for (const Crosser& x : p.crossers) w.problem.gates.push_back(yield_gate(x, opt));
+                stay_behind(w.problem, p);
+                w.problem.gates.push_back(Gate{std::max(stop_at + 0.2, ev_s - opt.ev_stop_margin), 0.0,
+                                               ev_t + opt.merge_lag + 1.0, true});
+                out.candidates.push_back(std::move(w));
+            }
+            return;
+        }
+    }
 
     Candidate c;
     const int id = !found.empty() ? found.front()->id : behind != nullptr ? behind->actor->id : last_id;
@@ -242,7 +301,10 @@ void merge(const Constraints& cs, const Percept& p, const Scene& sc, const std::
     Problem& pr = c.problem;
     pr.v_max = v_top;
     pr.a_lat_ref = opt.merge_a_lat;
-    pr.follow_gap = opt.merge_lead_gap, pr.follow_time_gap = 0.0;  // close behind the car it goes in after
+    // close behind the car it goes in after; once in (no stream left to go into, only the cars behind it in the lane),
+    // the lane's own spacing: kept at 1 m and no time gap, route 69 (in, then moved over for an ambulance) closed to
+    // 2 m behind the car ahead at 9 m/s and hit it when it slowed
+    if (!stream.empty() && p.front0 <= s_gate + 1.0) pr.follow_gap = opt.merge_lead_gap, pr.follow_time_gap = 0.0;
     pr.a_max = INF;  // full throttle
     // the speed asked for is the drive the gap was judged on: slow up to the entry so as to be rolling as it opens,
     // then as hard as the car can (not SimLingo's speed, which waits)

@@ -1,0 +1,8 @@
+== bench2drive_209 (attempt 1/1)  08:54:17
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 40.0 s simulated in 33.3 s wall clock, 1.203x real time, 0 irregular ticks
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 30.9, route 30.9%, penalty 1.00
+   video: 214 frames, 21.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/209_NonSignalizedJunctionLeftTurnEnterFlow/videos/209_NonSignalizedJunctionLeftTurnEnterFlow.mp4
+
+1 routes: driving score 30.86, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/209_NonSignalizedJunctionLeftTurnEnterFlow/res/merged.json

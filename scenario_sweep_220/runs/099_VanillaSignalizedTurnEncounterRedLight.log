@@ -1,0 +1,8 @@
+== bench2drive_99 (attempt 1/1)  05:16:18
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 10.0 s simulated in 14.1 s wall clock, 0.710x real time, 0 irregular ticks
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 114 frames, 11.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/099_VanillaSignalizedTurnEncounterRedLight/videos/99_VanillaSignalizedTurnEncounterRedLight.mp4
+
+1 routes: driving score 60.00, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/099_VanillaSignalizedTurnEncounterRedLight/res/merged.json

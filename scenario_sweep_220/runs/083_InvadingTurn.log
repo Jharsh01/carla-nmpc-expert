@@ -1,0 +1,8 @@
+== bench2drive_83 (attempt 1/1)  04:38:51
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 10.0 s simulated in 8.2 s wall clock, 1.224x real time, 0 irregular ticks
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 113 frames, 11.3 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/083_InvadingTurn/videos/83_InvadingTurn.mp4
+
+1 routes: driving score 100.00, success rate 100.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/083_InvadingTurn/res/merged.json

@@ -1,0 +1,17 @@
+ .github/workflows/ci.yml                           |  4 +-
+ README.md                                          |  2 +-
+ bindings/expertctl.cpp                             |  7 ++-
+ docs/learnings.md                                  | 24 ++++++++
+ docs/todo.md                                       | 23 +++++++-
+ expert/agents/simlingo_nmpc_agent.py               | 13 ++++-
+ .../perception/include/perception/perception.hpp   |  4 ++
+ middle_layer/perception/sensors/actors.py          | 40 ++++++++++++++
+ middle_layer/perception/sensors/map.py             |  5 +-
+ nmpc/include/nmpc/shared_param.hpp                 |  1 +
+ nmpc/src/constraint/crossing.cpp                   | 36 ++++++++++--
+ nmpc/src/constraint/stop.cpp                       |  5 +-
+ requirements.txt                                   |  2 +-
+ scripts/env.sh                                     |  4 +-
+ scripts/install_simlingo.sh                        | 64 +++++++++++++++++-----
+ scripts/replay_scene.py                            |  2 +-
+ 16 files changed, 202 insertions(+), 34 deletions(-)

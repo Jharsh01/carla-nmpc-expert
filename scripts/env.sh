@@ -10,8 +10,8 @@ export REPO
 export EXTERNAL="${EXTERNAL:-$REPO/external}"
 export CARLA_ROOT="${CARLA_ROOT:-$EXTERNAL/carla}"
 export CARLA_PORT="${CARLA_PORT:-2000}"
-# Python 3.8 (the CARLA 0.9.15 client only exists for 3.7 and 3.8): SimLingo's environment, where the
-# leaderboard and both agents run (scripts/install_simlingo.sh makes it)
+# Python 3.10 (the CARLA 0.9.15 client has wheels for 3.7 to 3.10; PyTorch for Blackwell GPUs needs 3.9 or newer):
+# SimLingo's environment, where the leaderboard and both agents run (scripts/install_simlingo.sh makes it)
 export PY="$EXTERNAL/simlingo_venv/bin/python"
 
 # the repository's own module (expertctl) and the agents; nothing else, so a sourced ROS 2 setup cannot leak in

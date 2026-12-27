@@ -74,6 +74,22 @@ def _planner_and_scene(v):
     return planner, scene
 
 
+@pytest.mark.parametrize("last, stops", [(25.0, True), (-math.inf, False)])
+def test_a_light_turning_red_too_near_to_stop_at_is_stopped_for_at_its_last_place(last, stops):
+    # the front 1 m short of the line at 5 m/s (12.5 m/s^2 to stop there); the tail still short of the junction's
+    # edge until the front is 6.5 m on: stopped there, at 2 m/s^2. Without that last place: driven through.
+    planner, scene = _planner_and_scene(5.0)
+    front = 15.3 + 0.5 * expertctl.Body().length - expertctl.Body().cg_to_center
+    scene.stops = [expertctl.StopLine(3, expertctl.StopLine.Kind.red_light, front + 1.0, front + 6.5 if stops else last)]
+    d = planner.step(scene)
+    notes = " ".join(d.notes)
+    assert ("last place" in notes) == stops and ("going through" in notes) == (not stops)
+    x = d.plan.x
+    body = expertctl.Body()
+    front_end = x[-1][0] + 0.5 * body.length - body.cg_to_center + x[-1][3] ** 2 / (2.0 * 4.0)
+    assert (front_end < front + 6.6) == stops  # able to stop short of it
+
+
 def _car(x, y, vx, vy=0.0):
     car = expertctl.Actor()
     car.id, car.kind = 1, expertctl.Actor.Kind.vehicle
@@ -255,6 +271,40 @@ def test_an_oncoming_car_beyond_the_prediction_holds_the_overtake():
     assert planner.step(scene).label == "borrow_left"
 
 
+def test_an_oncoming_car_starting_from_rest_holds_the_overtake():
+    """Bench2Drive's opposite flows start each car from rest at their source, often the junction ahead (routes 4, 174,
+    177). Predicted at the speed it has, one standing 60 m off was no hazard; it reaches the limit in about 3 s."""
+    planner, scene = _two_way_road_with_a_blocker(0.0, oncoming_at=60.0, oncoming_speed=0.0)
+    assert planner.step(scene).label == "base"
+    options = expertctl.PlannerOptions()
+    options.oncoming_accel = 0.0
+    planner, scene = _two_way_road_with_a_blocker(0.0, oncoming_at=60.0, oncoming_speed=0.0)
+    planner = expertctl.Planner(planner.route, expertctl.VehicleParams.from_file(os.path.join(REPO, "config", "vehicles", "mkz2020.json")),
+                                expertctl.Body(), _short_horizon(), options)
+    assert planner.step(scene).label == "borrow_left"
+
+
+@pytest.mark.parametrize("v, kept", [(11.0, True), (2.0, False)])
+def test_a_way_round_that_can_no_longer_stop_behind_the_blocker_is_finished(v, kept):
+    """Bench2Drive route 172: out in the oncoming lane at 11 m/s, 13 m short of the blocker, when oncoming traffic came
+    into view; called off, the plan back behind it could not stop in time and the car ran into it. At 11 m/s (20 m to
+    stop at 3 m/s^2) the way round is kept; at 2 m/s it is still called off."""
+    planner, scene = _two_way_road_with_a_blocker(0.0)
+    assert planner.step(scene).label == "borrow_left"  # gone round, the road clear
+    body = expertctl.Body()
+    front = 0.3 + 0.5 * body.length - body.cg_to_center
+    blocker = _car(front + 13.0 + 2.4, 0.0, 0.0)
+    blocker.id, blocker.parked = 2, True
+    car = _car(60.0, 3.2, -8.3)
+    car.id, car.psi = 3, [math.pi] * len(car.t)
+    scene.actors = [blocker, car]
+    scene.ego = expertctl.Ego(x=0.3, y=3.2, v=v)
+    scene.t = 0.2
+    decision = planner.step(scene)
+    assert (decision.label == "borrow_left") == kept
+    assert ("blocker: oncoming traffic, waiting" in decision.notes) == (not kept)
+
+
 def _road_with_a_blocker(lane, others=(), v0=5.0):
     """A blocker 25 m ahead in the car's lane, on a road whose neighbouring lanes are `lane`'s."""
     route = expertctl.Path.from_waypoints([[x, 0.0] for x in range(-15, 200, 5)], False)
@@ -431,15 +481,37 @@ def test_an_overtake_goes_up_to_20_kmh_over_the_limit():
     def clear(over, sight):
         options = expertctl.PlannerOptions()
         options.overtake_over_limit = over
+        options.unseen_decel = 0.0  # an unseen car that does not brake: the sight needed is the pass's own
         planner, scene = _road_with_a_blocker(lane, v0=0.0)
         planner = expertctl.Planner(planner.route, expertctl.VehicleParams.from_file(
             os.path.join(REPO, "config", "vehicles", "mkz2020.json")), expertctl.Body(), _short_horizon(), options)
         scene.sight_left = sight
         return any(c.label == "borrow_left" for c in planner.step(scene).candidates)
 
-    # from rest 25 m back: 100 m of sight needed at the limit, 96 m over it (the car is back in its lane further on)
-    assert not clear(0.0, 98.0)
-    assert clear(20.0 / 3.6, 98.0)
+    # from rest 25 m back: 93 m of sight needed at the limit, 90 m over it (the car is back in its lane further on)
+    assert not clear(0.0, 91.0)
+    assert clear(20.0 / 3.6, 91.0)
+
+
+def test_an_unseen_oncoming_car_is_taken_to_brake_once_it_can_see_the_car():
+    """Routes 4 and 5: 68-84 m of sight, a car at the limit from the edge of it all the way needed 90 m and more. One
+    that can be seen sees the car, and brakes (OppositeActorFlow's cars do); it only holds the pass where it could not
+    stop short of the car."""
+    lane = expertctl.LaneSection(lo=-1.6, hi=1.6, left_width=3.2, left_oncoming=True, left_allowed=True,
+                                 road_lo=-1.6, road_hi=4.8)
+
+    def clear(sight, decel):
+        options = expertctl.PlannerOptions()
+        options.unseen_decel = decel
+        planner, scene = _road_with_a_blocker(lane, v0=0.0)
+        planner = expertctl.Planner(planner.route, expertctl.VehicleParams.from_file(
+            os.path.join(REPO, "config", "vehicles", "mkz2020.json")), expertctl.Body(), _short_horizon(), options)
+        scene.sight_left = sight
+        return any(c.label == "borrow_left" for c in planner.step(scene).candidates)
+
+    assert not clear(75.0, 0.0)
+    assert clear(75.0, 3.0)
+    assert not clear(40.0, 3.0)
 
 
 def _short_horizon():

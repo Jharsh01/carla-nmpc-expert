@@ -35,6 +35,9 @@ struct Decision {
     double reverse_delta = 0.0;  // the road-wheel angle to back up with [rad]
     // Plan along the lane's own path next time, not a line that leaves it: peeking, and the way round that follows
     bool keep_lane = false;
+    // Brake in full now: a gap gone across has shut, and only the car's hard stop (beyond the plans' a_min) stops it
+    // short of the crossers' path (constraint/crossing.cpp)
+    bool emergency_stop = false;
 };
 
 // Whether a line asked for (SimLingo's path) is a manoeuvre: a lane change or a turn. Given as offsets from the lane

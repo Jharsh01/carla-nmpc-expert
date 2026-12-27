@@ -1,0 +1,483 @@
+{
+ "driving_score": 88.79,
+ "passed": 169,
+ "success": 76.8,
+ "with_penalty": 24,
+ "mean_route": 92.7,
+ "bytype": {
+  "ParkingCutIn": 5,
+  "ParkedObstacle": 4,
+  "HazardAtSideLane": 2,
+  "ConstructionObstacleTwoWays": 5,
+  "AccidentTwoWays": 2,
+  "ParkingExit": 3,
+  "SignalizedJunctionRightTurn": 3,
+  "OppositeVehicleRunningRedLight": 5,
+  "NonSignalizedJunctionLeftTurn": 3,
+  "NonSignalizedJunctionRightTurn": 2,
+  "OppositeVehicleTakingPriority": 4,
+  "VehicleTurningRoute": 4,
+  "VehicleTurningRoutePedestrian": 4,
+  "EnterActorFlow": 3,
+  "BlockedIntersection": 3,
+  "MergerIntoSlowTraffic": 3,
+  "HighwayCutIn": 5,
+  "VanillaSignalizedTurnEncounterRedLight": 4,
+  "VanillaNonSignalizedTurn": 5,
+  "VanillaNonSignalizedTurnEncounterStopsign": 4,
+  "ConstructionObstacle": 0,
+  "Accident": 4,
+  "ParkedObstacleTwoWays": 4,
+  "StaticCutIn": 5,
+  "InvadingTurn": 5,
+  "CrossingBicycleFlow": 5,
+  "ParkingCrossingPedestrian": 5,
+  "YieldToEmergencyVehicle": 4,
+  "HazardAtSideLaneTwoWays": 5,
+  "VehicleOpensDoorTwoWays": 2,
+  "HardBreakRoute": 4,
+  "ControlLoss": 5,
+  "SignalizedJunctionLeftTurn": 3,
+  "PedestrianCrossing": 5,
+  "VanillaSignalizedTurnEncounterGreenLight": 5,
+  "SequentialLaneChange": 5,
+  "DynamicObjectCrossing": 4,
+  "HighwayExit": 3,
+  "InterurbanAdvancedActorFlow": 5,
+  "MergerIntoSlowTrafficV2": 2,
+  "InterurbanActorFlow": 3,
+  "T_Junction": 5,
+  "NonSignalizedJunctionLeftTurnEnterFlow": 3,
+  "SignalizedJunctionLeftTurnEnterFlow": 5
+ },
+ "failures": [
+  {
+   "route": 1,
+   "type": "ParkedObstacle",
+   "score": 22.7,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  },
+  {
+   "route": 3,
+   "type": "HazardAtSideLane",
+   "score": 42.1,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": []
+  },
+  {
+   "route": 7,
+   "type": "ParkingExit",
+   "score": 6.1,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": []
+  },
+  {
+   "route": 10,
+   "type": "NonSignalizedJunctionLeftTurn",
+   "score": 40.4,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": [
+    "collisions_layout",
+    "outside_route_lanes"
+   ]
+  },
+  {
+   "route": 13,
+   "type": "NonSignalizedJunctionRightTurn",
+   "score": 55.4,
+   "status": "Completed",
+   "infractions": [
+    "collisions_vehicle",
+    "outside_route_lanes"
+   ]
+  },
+  {
+   "route": 19,
+   "type": "EnterActorFlow",
+   "score": 49.9,
+   "status": "Failed - Simulation crashed (watchdog: route over 150 s of simulation time)",
+   "infractions": []
+  },
+  {
+   "route": 30,
+   "type": "ConstructionObstacle",
+   "score": 65.0,
+   "status": "Completed",
+   "infractions": [
+    "collisions_layout"
+   ]
+  },
+  {
+   "route": 31,
+   "type": "ConstructionObstacle",
+   "score": 65.0,
+   "status": "Completed",
+   "infractions": [
+    "collisions_layout"
+   ]
+  },
+  {
+   "route": 47,
+   "type": "OppositeVehicleTakingPriority",
+   "score": 54.7,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": []
+  },
+  {
+   "route": 49,
+   "type": "BlockedIntersection",
+   "score": 0.0,
+   "status": "Failed - Agent got blocked",
+   "infractions": [
+    "vehicle_blocked"
+   ]
+  },
+  {
+   "route": 59,
+   "type": "VanillaSignalizedTurnEncounterRedLight",
+   "score": 70.0,
+   "status": "Completed",
+   "infractions": [
+    "red_light"
+   ]
+  },
+  {
+   "route": 62,
+   "type": "VanillaNonSignalizedTurnEncounterStopsign",
+   "score": 33.8,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": []
+  },
+  {
+   "route": 67,
+   "type": "YieldToEmergencyVehicle",
+   "score": 60.0,
+   "status": "Completed",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  },
+  {
+   "route": 70,
+   "type": "AccidentTwoWays",
+   "score": 32.4,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": []
+  },
+  {
+   "route": 73,
+   "type": "VehicleOpensDoorTwoWays",
+   "score": 60.0,
+   "status": "Completed",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  },
+  {
+   "route": 74,
+   "type": "VehicleOpensDoorTwoWays",
+   "score": 60.0,
+   "status": "Completed",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  },
+  {
+   "route": 78,
+   "type": "ParkingExit",
+   "score": 93.5,
+   "status": "Completed",
+   "infractions": [
+    "outside_route_lanes"
+   ]
+  },
+  {
+   "route": 85,
+   "type": "NonSignalizedJunctionRightTurn",
+   "score": 34.5,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": [
+    "collisions_vehicle",
+    "outside_route_lanes"
+   ]
+  },
+  {
+   "route": 86,
+   "type": "NonSignalizedJunctionRightTurn",
+   "score": 36.0,
+   "status": "Completed",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  },
+  {
+   "route": 88,
+   "type": "VehicleTurningRoute",
+   "score": 33.8,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  },
+  {
+   "route": 94,
+   "type": "MergerIntoSlowTraffic",
+   "score": 100.0,
+   "status": "Completed",
+   "infractions": [
+    "route_dev"
+   ]
+  },
+  {
+   "route": 95,
+   "type": "MergerIntoSlowTraffic",
+   "score": 100.0,
+   "status": "Completed",
+   "infractions": [
+    "route_dev"
+   ]
+  },
+  {
+   "route": 103,
+   "type": "SignalizedJunctionLeftTurn",
+   "score": 34.4,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": []
+  },
+  {
+   "route": 105,
+   "type": "SignalizedJunctionLeftTurn",
+   "score": 60.0,
+   "status": "Completed",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  },
+  {
+   "route": 109,
+   "type": "VehicleTurningRoutePedestrian",
+   "score": 40.0,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": []
+  },
+  {
+   "route": 111,
+   "type": "EnterActorFlow",
+   "score": 60.0,
+   "status": "Completed",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  },
+  {
+   "route": 130,
+   "type": "HighwayExit",
+   "score": 100.0,
+   "status": "Completed",
+   "infractions": [
+    "route_dev"
+   ]
+  },
+  {
+   "route": 135,
+   "type": "MergerIntoSlowTrafficV2",
+   "score": 60.0,
+   "status": "Completed",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  },
+  {
+   "route": 136,
+   "type": "InterurbanActorFlow",
+   "score": 100.0,
+   "status": "Completed",
+   "infractions": [
+    "route_dev"
+   ]
+  },
+  {
+   "route": 138,
+   "type": "InterurbanActorFlow",
+   "score": 100.0,
+   "status": "Completed",
+   "infractions": [
+    "route_dev"
+   ]
+  },
+  {
+   "route": 140,
+   "type": "HighwayExit",
+   "score": 100.0,
+   "status": "Completed",
+   "infractions": [
+    "route_dev"
+   ]
+  },
+  {
+   "route": 147,
+   "type": "DynamicObjectCrossing",
+   "score": 50.0,
+   "status": "Completed",
+   "infractions": [
+    "collisions_pedestrian"
+   ]
+  },
+  {
+   "route": 152,
+   "type": "HardBreakRoute",
+   "score": null,
+   "status": "no result",
+   "infractions": []
+  },
+  {
+   "route": 155,
+   "type": "ConstructionObstacle",
+   "score": 20.0,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  },
+  {
+   "route": 160,
+   "type": "ConstructionObstacle",
+   "score": 32.4,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": []
+  },
+  {
+   "route": 161,
+   "type": "ConstructionObstacle",
+   "score": 22.0,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": [
+    "collisions_layout"
+   ]
+  },
+  {
+   "route": 162,
+   "type": "Accident",
+   "score": 60.0,
+   "status": "Completed",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  },
+  {
+   "route": 164,
+   "type": "HazardAtSideLane",
+   "score": 60.0,
+   "status": "Completed",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  },
+  {
+   "route": 171,
+   "type": "HazardAtSideLane",
+   "score": 74.6,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": []
+  },
+  {
+   "route": 172,
+   "type": "AccidentTwoWays",
+   "score": 50.5,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": []
+  },
+  {
+   "route": 174,
+   "type": "AccidentTwoWays",
+   "score": 32.3,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": []
+  },
+  {
+   "route": 177,
+   "type": "ParkedObstacleTwoWays",
+   "score": 62.7,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": []
+  },
+  {
+   "route": 178,
+   "type": "VehicleOpensDoorTwoWays",
+   "score": 48.0,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": []
+  },
+  {
+   "route": 184,
+   "type": "MergerIntoSlowTrafficV2",
+   "score": 46.8,
+   "status": "Failed - Agent deviated from the route",
+   "infractions": [
+    "route_dev"
+   ]
+  },
+  {
+   "route": 189,
+   "type": "MergerIntoSlowTrafficV2",
+   "score": 46.2,
+   "status": "Failed - Agent deviated from the route",
+   "infractions": [
+    "route_dev"
+   ]
+  },
+  {
+   "route": 196,
+   "type": "SignalizedJunctionRightTurn",
+   "score": 60.0,
+   "status": "Completed",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  },
+  {
+   "route": 197,
+   "type": "SignalizedJunctionRightTurn",
+   "score": 20.7,
+   "status": "Failed - Simulation crashed (watchdog: route over 150 s of simulation time)",
+   "infractions": []
+  },
+  {
+   "route": 198,
+   "type": "NonSignalizedJunctionLeftTurn",
+   "score": 60.0,
+   "status": "Completed",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  },
+  {
+   "route": 200,
+   "type": "BlockedIntersection",
+   "score": 49.0,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": []
+  },
+  {
+   "route": 215,
+   "type": "NonSignalizedJunctionLeftTurnEnterFlow",
+   "score": 33.6,
+   "status": "Failed - Simulation crashed (watchdog: ego at rest for 30 s)",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  },
+  {
+   "route": 216,
+   "type": "NonSignalizedJunctionLeftTurnEnterFlow",
+   "score": 36.0,
+   "status": "Completed",
+   "infractions": [
+    "collisions_vehicle"
+   ]
+  }
+ ]
+}

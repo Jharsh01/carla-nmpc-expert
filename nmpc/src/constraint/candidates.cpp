@@ -12,6 +12,9 @@
 
 namespace ex {
 
+constexpr double PEEK_HELD_REACH = 35.0;  // [m] an oncoming car stopped this far ahead of the front has stopped for the car (BasicAgent: 10 m + 1.6 s)
+
+
 Constraints::Result Constraints::build(const Percept& p, const Scene& sc, const std::string& last_label) {
     Result out;
     const std::vector<Gate> stop_gates = stops.gates(p, sc, nmpc_opt.a_ref, opt, out.notes);
@@ -48,7 +51,9 @@ Constraints::Result Constraints::build(const Percept& p, const Scene& sc, const 
         wait_for_mergers(c.problem, p, opt);
         cands.push_back(std::move(c));
     }
-    cross(*this, p, sc, last_label, base_problem(), out);  // across their path, between two of them
+    const bool hard_before = hard_stop;
+    hard_stop = false;  // set again by cross() while it asks for one
+    cross(*this, p, sc, last_label, base_problem(), out, hard_before);  // across their path, between two of them
     {  // pass ahead of one crosser, where the car can get past in time
         std::vector<const Crosser*> by_time;
         for (const Crosser& x : p.crossers) by_time.push_back(&x);
@@ -124,6 +129,25 @@ Constraints::Result Constraints::build(const Percept& p, const Scene& sc, const 
             out.notes.push_back(astray ? "peek: out of the lane, backing up into it"
                                        : "peek: the lane to go into is not seen far enough, backing up to see past the blocker");
         }
+        // Edged out and waited on: an oncoming car stopped ahead, in that lane, for the car's nose out in it
+        // (Bench2Drive's opposite flows are BasicAgents and brake for anything in their lane), and each waited on the
+        // other until the watchdog (route 178, 25 Dec: two cars stopped 9 and 19 m ahead). Back into the lane, as
+        // from a way round withdrawn, and let them by.
+        if (peek == 2 && p.v0 < 0.3) {
+            const double edge = left ? (w_lo < w_hi ? w_hi : here.hi) : (w_lo < w_hi ? w_lo : here.lo);
+            const bool out_in_it = left ? p.z0[IE] + reach > edge : p.z0[IE] - reach < edge;
+            const bool held = out_in_it && std::any_of(p.oncoming.begin(), p.oncoming.end(), [&](size_t k) {
+                const Track& tr = p.tracks[k];
+                if (tr.t.empty() || tr.speed > 0.5) return false;
+                const double ahead = tr.s[0] - tr.ext_s[0] - p.front0;
+                return ahead > 0.0 && ahead < PEEK_HELD_REACH && (left ? tr.e[0] > edge : tr.e[0] < edge);
+            });
+            if (held) {
+                peek = 1;
+                peek_back_gap = gap + opt.peek_back;
+                out.notes.push_back("peek: oncoming traffic stopped for the car out in its lane, backing up into ours");
+            }
+        }
         if (peek == 1) {
             // room behind: to the nearest thing behind the car and across its width, now and as predicted
             const double half = 0.5 * body.width + 0.5;
@@ -145,10 +169,10 @@ Constraints::Result Constraints::build(const Percept& p, const Scene& sc, const 
             }
             else if (p.v0 < 0.3) {
                 peek = 2;
-                // forward as far as it backed up (all of the run if it is out of its lane, to straighten)
-                const double backed = std::max(0.0, gap - (peek_back_gap - opt.peek_back));
-                const double run = astray ? opt.peek_run : std::min(opt.peek_run, backed);
-                peek_gap = std::max(gap - run, std::min(gap, opt.peek_min_gap));
+                // forward to `peek_min_gap` short of the blocker: the pass from there is the shortest (29 Nov: from
+                // where it had backed up to, 13-22 m off, routes 4, 5 and 38 waited out gaps in the opposite flow
+                // they would have fitted from 8 m off)
+                peek_gap = std::min(gap, opt.peek_min_gap);
             }
         }
         out.peeking = peek != 0;

@@ -1,0 +1,8 @@
+== bench2drive_09 (attempt 1/1)  15:31:45
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 10.0 s simulated in 19.3 s wall clock, 0.518x real time, 0 irregular ticks
+   Completed: score 100.0, route 100.0%, penalty 1.00
+   video: 74 frames, 7.4 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_nov24/runs/009_OppositeVehicleRunningRedLight/videos/09_OppositeVehicleRunningRedLight.mp4
+
+1 routes: driving score 100.00, success rate 100.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_nov24/runs/009_OppositeVehicleRunningRedLight/res/merged.json

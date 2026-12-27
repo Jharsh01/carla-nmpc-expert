@@ -1,0 +1,8 @@
+== bench2drive_200 (attempt 1/1)  23:15:04
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 80.0 s simulated in 63.5 s wall clock, 1.259x real time, 0 irregular ticks
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 49.0, route 49.0%, penalty 1.00
+   video: 785 frames, 78.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/200_BlockedIntersection/videos/200_BlockedIntersection.mp4
+
+1 routes: driving score 48.96, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/200_BlockedIntersection/res/merged.json

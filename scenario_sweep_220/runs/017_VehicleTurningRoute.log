@@ -1,0 +1,8 @@
+== bench2drive_17 (attempt 1/1)  02:13:39
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 20.0 s simulated in 27.8 s wall clock, 0.720x real time, 0 irregular ticks
+   Completed: score 60.0, route 100.0%, penalty 0.60, collisions_vehicle
+   video: 141 frames, 14.1 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/017_VehicleTurningRoute/videos/17_VehicleTurningRoute.mp4
+
+1 routes: driving score 60.00, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/017_VehicleTurningRoute/res/merged.json

@@ -1,0 +1,8 @@
+== bench2drive_31 (attempt 1/1)  02:43:57
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 30.0 s simulated in 44.4 s wall clock, 0.675x real time, 0 irregular ticks
+   Completed: score 65.0, route 100.0%, penalty 0.65, collisions_layout
+   video: 375 frames, 37.5 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/031_ConstructionObstacle/videos/31_ConstructionObstacle.mp4
+
+1 routes: driving score 65.00, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/031_ConstructionObstacle/res/merged.json

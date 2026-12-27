@@ -120,14 +120,25 @@ class Sight:
         # left is that lane's right, and the car's way along it is backwards
         backwards = math.cos(math.radians(wp.transform.rotation.yaw - tr.rotation.yaw)) < 0.0
         distances, points, against = [], [], None
-        cur, d = wp, 0.0
+        cur, d, width = wp, 0.0, None
         while d <= REACH:
             side = cur.get_left_lane() if left != backwards else cur.get_right_lane()
-            if side is None or side.lane_type not in (self.carla.LaneType.Driving, self.carla.LaneType.Bidirectional):
+            if side is not None and side.lane_type in (self.carla.LaneType.Driving, self.carla.LaneType.Bidirectional):
+                if against is None:  # against the car
+                    against = math.cos(math.radians(side.transform.rotation.yaw - tr.rotation.yaw)) < 0.0
+                loc, width = side.transform.location, side.lane_width
+            elif cur.is_junction and width is not None:
+                # Through a junction, where the map has no lane beside the car's: the point a lane's width to that
+                # side of its own. The lane beside ended there, and the lane was taken as seen only that far: on
+                # routes 4, 36, 38, 70, 174 and 176 the sight stood at the junction 34-72 m ahead, an oncoming car was
+                # put there at the limit, and no way round was ever clear, though the opposite flow (Bench2Drive's
+                # OppositeActorFlow) starts there from rest.
+                r = cur.transform.get_right_vector()
+                k = -width if left != backwards else width
+                c = cur.transform.location
+                loc = self.carla.Location(x=c.x + k * r.x, y=c.y + k * r.y, z=c.z)
+            else:
                 break
-            if against is None:  # against the car
-                against = math.cos(math.radians(side.transform.rotation.yaw - tr.rotation.yaw)) < 0.0
-            loc = side.transform.location
             distances.append(d)
             points.append((loc.x, loc.y, loc.z + TARGET_HEIGHT))
             nxt = cur.previous(SPACING) if backwards else cur.next(SPACING)

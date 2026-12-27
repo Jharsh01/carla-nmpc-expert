@@ -27,6 +27,7 @@ private:
     std::map<int, double> stopped_since_;  // stop signs: when the car came to rest at the line
     std::set<int> released_;  // stop signs held at, and lights driven through on amber or in the dilemma zone
     std::set<int> seen_;  // lights already decided on
+    std::set<int> late_;  // lights stopped for at their last place (StopLine::at), too near their line to stop at
 };
 
 // The nearest gate ahead to stay behind at the end of each step (INF: none); never behind the front now.

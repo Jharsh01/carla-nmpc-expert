@@ -132,8 +132,13 @@ void classify(Percept& p, const Body& body, const PerceptionOptions& opt, const 
                 p.notes.push_back(fmt("merging in at %.1f s at s %.1f m, %.1f m/s", t_in, tr.s[i0] - tr.ext_s[i0], along));
             }
         }
+        // One wholly behind the car and in line with it is behind it, not one being passed: a car queued behind the ego
+        // at a red light (still long enough to count as parked) was a blocker "until passed" once the ego stood within
+        // 3 m of it, and the ego waited to go round it for good (routes 59 and 182, after backing up for a merge's run-up)
+        const bool in_line_behind = behind_now && std::fabs(tr.e[0] - z0[IE]) < tr.ext_e[0] + 0.5 * body.width;
         if (merges) {
-        } else if (still_kind && in_now && !far_side && !room_beside && tr.s[0] + tr.ext_s[0] > rear0 - 3.0) {  // until passed
+        } else if (still_kind && in_now && !far_side && !room_beside && !in_line_behind &&
+                   tr.s[0] + tr.ext_s[0] > rear0 - 3.0) {  // until passed
             p.blockers.push_back({tr.s[0] - tr.ext_s[0], tr.s[0] + tr.ext_s[0], k});
             p.notes.push_back(fmt("blocker at s %.1f m", tr.s[0]));
         } else if (crossing_kind && !inside.empty()) {
@@ -141,7 +146,13 @@ void classify(Percept& p, const Body& body, const PerceptionOptions& opt, const 
             for (size_t i : inside) c.s_lo = std::min(c.s_lo, tr.s[i] - tr.ext_s[i]), c.s_hi = std::max(c.s_hi, tr.s[i] + tr.ext_s[i]);
             p.crossers.push_back(c);
             p.notes.push_back(fmt("crosser in the lane from %.1f s to %.1f s at s %.1f m", c.t_in, c.t_out, c.s_lo));
-        } else if (!crossing_kind && !inside.empty() && !behind_now && (ahead_now || !in_now)) {
+        } else if (!crossing_kind && !inside.empty() && !behind_now && (ahead_now || !in_now) &&
+                   // not one coming the other way into the lane no further on than the ego's front is now: by then
+                   // the ego has moved on, and as a lead it is behind it (launch2_r10, 16.1 s: across the oncoming
+                   // lane in the turn, an oncoming car on the new road clipping the lane at the corner at 2 s was a
+                   // lead from then, the plan braked to -1 m/s, and the car it crossed ahead of hit it). Kept clear
+                   // of in space and time, as circles.
+                   !(opposed && !in_now && tr.s[inside.front()] - tr.ext_s[inside.front()] < front0)) {
             // a lead (or, opposed, one coming the wrong way down the lane); one cutting in counts from when it does.
             // Not one behind the car: reaching where the car is now is not cutting in, the car will have moved on.
             // One that overtakes and cuts in counts once it is level.
@@ -162,6 +173,8 @@ void classify(Percept& p, const Body& body, const PerceptionOptions& opt, const 
             // car behind the ego after a merge: its circles, driven on through the ego, sent the plan off the road)
         } else {
             add_circles(tr, project, opt.static_margin, p.movers);
+            // beside the lane, a parked car's door may open into it (not one in the lane: that one is gone round)
+            if (tr.door && !in_now && !far_side) add_door(tr, project, opt.door_reach, opt.static_margin, p.movers);
             if (still_kind) p.still.push_back(k);
             else add_circles(tr, project, opt.static_margin, p.moving);
             if (oncoming_traffic) p.oncoming.push_back(k);

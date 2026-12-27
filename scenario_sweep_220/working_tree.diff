@@ -1,0 +1,202 @@
+diff --git a/expert/agents/simlingo_nmpc_agent.py b/expert/agents/simlingo_nmpc_agent.py
+index 8012e7d..ba579b6 100644
+--- a/expert/agents/simlingo_nmpc_agent.py
++++ b/expert/agents/simlingo_nmpc_agent.py
+@@ -80,6 +80,11 @@ SPEED_TABLE_NEAR = 10.0  # [m]
+ # called it off half out and stopped beside the works (reg4_r4).
+ PDM_TARGET_RATIO = 0.72
+ LOOK_RANGE = 150.0  # [m] the world model reports vehicles this far off (and in line of sight)
++# An emergency vehicle behind in the car's lane within EV_REACH: the car moves to the next lane and keeps to it until
++# the vehicle is ahead (YieldToEmergencyVehicle: it follows the car in its lane at the car's speed plus 25 km/h and the
++# car fails unless it is ahead by the end; PDM-Lite moves over once it is within reach, autopilot.py)
++EV_REACH = 60.0  # [m]
++EV_SAME_LANE = 2.0  # [m] sideways, the vehicle is in the car's lane
+ SIMLINGO_LATENCY = 6  # ticks from SimLingo's camera frame to its prediction's use: on its own core of an L4
+                       # machine it takes 290 ms (60 preprocessing, 230 the model), so 300 ms would hold in real time
+ METRIC_EVERY = 200  # ticks between writes of SimLingo's metric_info.json (and at the end)
+@@ -314,6 +319,7 @@ class SimLingoNMPCAgent(LingoAgent):
+         self.route = Route(expertctl, carla, world, carla_map, frames.from_carla_xy(end.x, end.y), route_xy)
+         # vehicles reported to LOOK_RANGE: an overtake at 50 km/h needs 100-140 m of oncoming lane seen clear
+         self.actors = Actors(expertctl, carla, world, carla_map, self.hero, look_range=LOOK_RANGE)
++        self.yielding = False  # moving over for an emergency vehicle (EV_REACH)
+         self.sight = Sight(carla, world, carla_map, self.hero)
+         self.speed_limits = _speed_limit_table(carla_map.name.split("/")[-1])
+         self.params = expertctl.VehicleParams.from_file(os.path.join(REPO, "config", "vehicles", "mkz2020.json"))
+@@ -372,7 +378,15 @@ class SimLingoNMPCAgent(LingoAgent):
+         """The path for this plan and where SimLingo's part of it ends: the lane the car is in, unless SimLingo's path
+         leaves it. `route`: SimLingo's path in the car's frame now (y right)."""
+         self.on_turn = False
+-        lane = self.route.lane_path(frame)
++        # yielding to an emergency vehicle: begun when one is behind in the car's lane, over once none is behind
++        avoid = None
++        if self.yielding and self.actors.emergency_ahead(frame.x, frame.y, frame.psi):
++            self.yielding = False
++        if not self.yielding and self.actors.emergency_behind(frame.x, frame.y, frame.psi, EV_REACH, EV_SAME_LANE):
++            self.yielding = True
++        if self.yielding:  # where it is now, in any lane (the car's path leaves its lane only while it is in the car's)
++            avoid = self.actors.emergency_behind(frame.x, frame.y, frame.psi, LOOK_RANGE, math.inf)
++        lane = self.route.lane_path(frame, avoid=avoid)
+         if lane is not None:
+             s_now = lane.project(ego.x, ego.y)[0]
+             points = [lane.project(float(x), float(-y)) for x, y in route]
+@@ -380,7 +394,7 @@ class SimLingoNMPCAgent(LingoAgent):
+             # the lane's path too while the planner is peeking past a blocker and going round from there: its
+             # lanes, its room behind and the line it edges out to are the lane's, not those of a line that leaves it
+             # (not inside a junction on a turn already taken: there the car's lane is the one straight on)
+-            if (not self.intent.manoeuvre or (self.decision is not None and self.decision.keep_lane)) and \
++            if (not self.intent.manoeuvre or self.yielding or (self.decision is not None and self.decision.keep_lane)) and \
+                     not self.route.in_turn(frame):
+                 return lane, points[-1][0]
+         points = simlingo_ref.path_points(route)
+@@ -537,7 +551,8 @@ class SimLingoNMPCAgent(LingoAgent):
+                    "throttle": throttle, "brake": brake, "steer": steer, "label": self.decision.label,
+                    "step_ms": 1e3 * self.decision.wall_time if job else 0.0, "success": self.decision.plan.success,
+                    "holding": self.hold.failed_since is not None, "reverse": self.reversing, "on_turn": getattr(self, "on_turn", False),
+-                   "n_actors": len(self.actors.tracks), "notes": list(self.decision.notes) if job else []}
++                   "n_actors": len(self.actors.tracks), "notes": list(self.decision.notes) if job else [],
++                   "yielding": self.yielding}
+             true = frames.Frame.of(self.hero.get_transform())
+             row["pose"] = [round(true.x, 3), round(true.y, 3), round(true.psi, 5)]  # for the video and analysis only
+             row["held"] = [self.held_step, *(round(v, 3) for v in self.held_odometry.pose())]
+diff --git a/middle_layer/perception/sensors/actors.py b/middle_layer/perception/sensors/actors.py
+index 9c660dd..fde2f34 100644
+--- a/middle_layer/perception/sensors/actors.py
++++ b/middle_layer/perception/sensors/actors.py
+@@ -31,6 +31,7 @@ BRANCH_LOOK = 8.0
+ # Charger reports 3.0 x 3.9 m; on Town12 they came out 2.0 x 4.3 m, a car turned sideways): taken as parked cars of
+ # this size, along the actor's heading, as a detector would report them
+ PARKED_CAR = (4.8, 2.0)  # length, width [m]
++DRIVE_OVER_HEIGHT = 0.12  # an object lower than this is driven over (the MKZ's ground clearance is about 0.14 m) [m]
+ # A car intends to use a lane if it is in it, is predicted in it, reaches into it or is moving into it:
+ INTENT_SAMPLES = 4  # steps between the predicted points looked up on the map
+ INTENT_REACH = 0.3  # its body this far over a lane's edge is in that lane [m]
+@@ -70,6 +71,7 @@ class Track:
+         self.stopped_at_sign = -math.inf  # when it was last at rest at the stop sign ahead of it (STOP_DONE)
+         self.length = self.width = 0.0
+         self.mesh_car = False  # a parked car spawned as a static mesh (PARKED_CAR)
++        self.emergency = False  # an emergency vehicle (CARLA's special_type): yielded to (YieldToEmergencyVehicle)
+ 
+     def add(self, t, x, y, psi):
+         self.history.append((t, x, y, psi))
+@@ -183,6 +185,11 @@ class Actors:
+                 continue
+             if kind == "object" and max(actor.bounding_box.extent.x, actor.bounding_box.extent.y) < 0.15:
+                 continue  # litter, not obstacles
++            # Flat things the car drives over: lower than its ground clearance, or CARLA's road debris (ControlLoss puts
++            # static.prop.dirtdebris01-03 in the lane, 1.3-1.8 m across; held as blockers, route 80 waited behind the
++            # first for good, 14.4 %)
++            if kind == "object" and (2.0 * actor.bounding_box.extent.z < DRIVE_OVER_HEIGHT or "dirtdebris" in actor.type_id):
++                continue
+             if self.visibility and not self._visible(actor, eye):
+                 continue
+             track = self.tracks.get(actor.id) or Track(actor.id, kind)
+@@ -196,6 +203,7 @@ class Actors:
+             if actor.type_id == "static.prop.mesh":
+                 track.mesh_car = True
+                 track.length, track.width = PARKED_CAR
++            track.emergency = kind == "vehicle" and actor.attributes.get("special_type", "") == "emergency"
+             track.last_seen = t
+             track.actor = actor
+         # tracks lapse `keep` seconds after last seen; an actor the scenario has removed is gone at once. Only the list
+@@ -204,6 +212,26 @@ class Actors:
+         for aid in [a for a, tr in self.tracks.items() if t - tr.last_seen > self.keep or a not in present]:
+             del self.tracks[aid]
+ 
++    def emergency_behind(self, x, y, psi, reach, half_lane):
++        """The (x, y) of the nearest emergency vehicle behind the car (at x, y, heading psi, the library's frame) in its
++        lane (within half_lane sideways) and within `reach`, or None."""
++        best, best_d = None, reach
++        c, s = math.cos(psi), math.sin(psi)
++        for tr in self.tracks.values():
++            if not tr.emergency or not tr.history:
++                continue
++            _, tx, ty, _ = tr.history[-1]
++            along, side = (tx - x) * c + (ty - y) * s, -(tx - x) * s + (ty - y) * c
++            if along < -1.0 and -along < best_d and abs(side) < half_lane:
++                best, best_d = (tx, ty), -along
++        return best
++
++    def emergency_ahead(self, x, y, psi):
++        """Whether every emergency vehicle tracked is ahead of the car (none behind)."""
++        c, s = math.cos(psi), math.sin(psi)
++        return all((tr.history[-1][1] - x) * c + (tr.history[-1][2] - y) * s > 0.0
++                   for tr in self.tracks.values() if tr.emergency and tr.history)
++
+     # ---- prediction
+ 
+     def _parked(self, track, t, _behind=()):
+diff --git a/middle_layer/perception/sensors/map.py b/middle_layer/perception/sensors/map.py
+index efcc734..01bfbea 100644
+--- a/middle_layer/perception/sensors/map.py
++++ b/middle_layer/perception/sensors/map.py
+@@ -207,12 +207,24 @@ class Route:
+         s_end = path.project(*pts[-1])[0]
+         return path, s_end
+ 
+-    def lane_path(self, frame):
++    def lane_path(self, frame, avoid=None):
+         """The centre of the lane the car is in, from BEHIND metres behind it, along the lane past it. It does not go
+-        through the car: the car's offset from it stays the NMPC's to take out. None where the map has no lane."""
++        through the car: the car's offset from it stays the NMPC's to take out. None where the map has no lane.
++        `avoid`: a point (x, y, the library's frame) whose lane the car is to leave (an emergency vehicle behind): while
++        it is in the car's lane, the path is the lane beside it going the same way, the left first (as PDM-Lite moves
++        over); once the car is across, its own lane again is that one."""
+         wp = self._lane_at(frame.x, frame.y, frame.z, frame.psi)
+         if wp is None:
+             return None
++        if avoid is not None:
++            lx, ly = _xy(wp.transform.location)
++            lpsi = frames.from_carla_yaw(wp.transform.rotation.yaw)
++            side = -(avoid[0] - lx) * math.sin(lpsi) + (avoid[1] - ly) * math.cos(lpsi)
++            if abs(side) < 0.5 * wp.lane_width:  # it is in the car's lane: over to the next one
++                for nb in (wp.get_left_lane(), wp.get_right_lane()):
++                    if nb is not None and self._drivable(nb) and nb.lane_id * wp.lane_id > 0:
++                        wp = nb
++                        break
+         psi = frames.from_carla_yaw(wp.transform.rotation.yaw)
+         if math.cos(_angle(psi - frame.psi)) < 0.0:
+             # In the oncoming lane: the lane beside it that goes the car's way, the one to come back to. Kept to the
+@@ -390,6 +402,13 @@ class Route:
+                     lo, hi = min(lo, other["lo"]), max(hi, other["hi"])
+                     used.add(other["lane"])
+             self._ego_lanes.append(used)
++            # The band's edges too are the lanes it takes in cut here (todo 0b): other rows' lo and hi are across the
++            # path where those rows are, and half way into the next lane they fall short of its far edge (route 73, 24
++            # Nov: SimLingo's line leaning into the oncoming lane clipped the band to [-1.7, 3.0] where the lanes run
++            # to 4.4; the 1.6 m left beyond our lane was too narrow to go round in, and the car stood behind the SUV)
++            here = [(a, b) for a, b, _, key in row["cuts"] if key in (used or ())]
++            if row["lane"] is not None and here:
++                lo, hi = min(a for a, _ in here), max(b for _, b in here)
+             # Which part of the band runs the car's way (a lane change into the oncoming lane takes that lane in too):
+             # the lanes it takes in, cut here, across the path here. Not the other rows' lo and hi: each is across
+             # the path where that row is, and partway into the oncoming lane our lane's [lo, hi] from a row before
+diff --git a/nmpc/src/constraint/overtake.cpp b/nmpc/src/constraint/overtake.cpp
+index d9e2dfc..2a840f5 100644
+--- a/nmpc/src/constraint/overtake.cpp
++++ b/nmpc/src/constraint/overtake.cpp
+@@ -209,12 +209,23 @@ void overtake(const Constraints& cs, const Percept& p, const Scene& sc, bool lef
+         blockers_edge = std::max(blockers_edge, sign * tr.e[0] + tr.ext_e[0]);
+     }
+     const double reach = 0.5 * body.length + body.cg_to_center + 2.0;  // the body's ends, and the sampling
++    // Where the car is, an edge asks no more room than its body has now, back to the full margin over EASE_OFF ahead
++    // (todo 2a): beside a still thing nearer than static_margin the way round broke its corridor from the first step,
++    // could never be taken, and the car stood there for good (route 73, 24 Nov: level with the SUV whose door opens,
++    // SimLingo asking to go round, borrow_left with corridor slack 0.39 for 27 s).
++    constexpr double EASE_OFF = 8.0;  // [m]
++    const double body_half = 0.5 * body.width + cs.nmpc_opt.edge_margin + reach * std::fabs(std::sin(z0[IPSI]));
++    auto eased = [&](double s, double full, bool upper) {
++        const double w = std::clamp((s - s0) / EASE_OFF, 0.0, 1.0);
++        const double now = upper ? std::max(full, z0[IE] + body_half) : std::min(full, z0[IE] - body_half);
++        return (1.0 - w) * now + w * full;
++    };
+     auto edge = [&](const Track& tr, bool far_side) {
+         const bool upper = far_side == left;  // bounds hi (the left) or lo (the right)
+         for (size_t i = 0; i < cr.s.size(); ++i)
+             if (cr.s[i] > tr.s[0] - tr.ext_s[0] - reach && cr.s[i] < tr.s[0] + tr.ext_s[0] + reach) {
+-                if (upper) cr.hi[i] = std::min(cr.hi[i], tr.e[0] - tr.ext_e[0] - opt.static_margin);
+-                else cr.lo[i] = std::max(cr.lo[i], tr.e[0] + tr.ext_e[0] + opt.static_margin);
++                if (upper) cr.hi[i] = std::min(cr.hi[i], eased(cr.s[i], tr.e[0] - tr.ext_e[0] - opt.static_margin, true));
++                else cr.lo[i] = std::max(cr.lo[i], eased(cr.s[i], tr.e[0] + tr.ext_e[0] + opt.static_margin, false));
+             }
+     };
+     for (const Blocker& b : p.blockers) edge(p.tracks[b.track], false);

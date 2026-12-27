@@ -1,0 +1,8 @@
+== bench2drive_94 (attempt 1/1)  17:55:03
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 20.0 s simulated in 23.6 s wall clock, 0.846x real time, 0 irregular ticks
+   Completed: score 100.0, route 100.0%, penalty 1.00, route_dev
+   video: 199 frames, 19.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/094_MergerIntoSlowTraffic/videos/94_MergerIntoSlowTraffic.mp4
+
+1 routes: driving score 100.00, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/094_MergerIntoSlowTraffic/res/merged.json

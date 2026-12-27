@@ -1,0 +1,5 @@
+ expert/agents/simlingo_nmpc_agent.py      | 21 ++++++++++++++++++---
+ middle_layer/perception/sensors/actors.py | 28 ++++++++++++++++++++++++++++
+ middle_layer/perception/sensors/map.py    | 23 +++++++++++++++++++++--
+ nmpc/src/constraint/overtake.cpp          | 15 +++++++++++++--
+ 4 files changed, 80 insertions(+), 7 deletions(-)

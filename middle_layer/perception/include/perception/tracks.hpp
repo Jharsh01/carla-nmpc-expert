@@ -32,4 +32,8 @@ bool near_route(const Track& tr, double s0, double rear0, double look_ahead);
 // prediction's age (walkers faster).
 void add_circles(const Track& tr, const Projector& project, double static_margin, std::vector<Mover>& into);
 
+// A parked car's front door opened toward the path, `reach` out from its side, as one circle standing
+// still, added to `into`.
+void add_door(const Track& tr, const Projector& project, double reach, double static_margin, std::vector<Mover>& into);
+
 }  // namespace ex

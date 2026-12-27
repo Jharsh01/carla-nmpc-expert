@@ -1,0 +1,8 @@
+== bench2drive_182 (attempt 1/1)  08:06:09
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 60.0 s simulated in 60.9 s wall clock, 0.986x real time, 0 irregular ticks
+   Failed - Simulation crashed (watchdog: ego at rest for 30 s): score 0.0, route 0.0%, penalty 1.00
+   video: 412 frames, 41.2 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/182_VanillaSignalizedTurnEncounterGreenLight/videos/182_VanillaSignalizedTurnEncounterGreenLight.mp4
+
+1 routes: driving score 0.00, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220/runs/182_VanillaSignalizedTurnEncounterGreenLight/res/merged.json

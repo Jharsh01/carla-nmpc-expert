@@ -112,6 +112,12 @@ export CARLA_ROOT WORK_DIR=$SIMLINGO
 export SCENARIO_RUNNER_ROOT=$SIMLINGO/Bench2Drive/scenario_runner
 export PYTHONPATH="$SIMLINGO:$SIMLINGO/team_code:$CARLA_ROOT/PythonAPI/carla:$SIMLINGO/Bench2Drive/leaderboard:$SCENARIO_RUNNER_ROOT:$REPO/build/python:$REPO"
 export SIMLINGO_DEBUG=$debug SIMLINGO_COT=$cot SIMLINGO_FAST=$fast
+# B2D_PORT: the first of this run's 100 ports (default 20000); runs side by side on one GPU take 20000 + 100 k
+port=${B2D_PORT:-20000}
+kill_servers() {  # the CARLA servers whose RPC port is in [$1, $1 + 99] (b2d_evaluator.kill_servers_cmd)
+    ps -eo pid,args | awk -v lo="$1" -v hi="$(($1 + 99))" 'match($0, /-carla-rpc-port=[0-9]+/) {
+        p = substr($0, RSTART + 16, RLENGTH - 16) + 0; if (p >= lo && p <= hi) print $1 }' | xargs -r kill -9 2>/dev/null || true
+}
 export B2D_MAX_STOPPED=$max_stopped B2D_MAX_TIME=$max_time  # the watchdog, in scripts/b2d_evaluator.py
 if [[ $record == 1 ]]; then export B2D_VIDEO=1; else unset B2D_VIDEO; fi  # the cameras, in scripts/b2d_evaluator.py
 if [[ $live == 1 ]]; then
@@ -150,10 +156,10 @@ for i in "${ids[@]}"; do
             "$REPO/scripts/b2d_evaluator.py" \
             --routes="$route" --repetitions=1 --track=SENSORS --checkpoint="$res" --timeout=600 \
             --agent="$AGENT_FILE" --agent-config="$AGENT_CONFIG" \
-            --traffic-manager-seed="$seed" --port=20000 --traffic-manager-port=30000 \
+            --traffic-manager-seed="$seed" --port="$port" --traffic-manager-port="$((port + 10000))" \
             > "$out_root/out/$name.log" 2>&1 || true
-        # the leaderboard leaves its server behind when it is killed; only ours have -graphicsadapter
-        pkill -9 -f 'CarlaUE4.*-graphicsadapter' 2>/dev/null || true
+        # the leaderboard leaves its server behind when it is killed: this run's (its 100 ports from $port) only
+        kill_servers "$port"
         sleep 2
     done
     grep -a "Sync:" "$out_root/out/$name.log" | sed -n '1p;$p' | sed 's/^/   /' || true

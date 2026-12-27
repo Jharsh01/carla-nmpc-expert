@@ -506,8 +506,9 @@ std::vector<Scenario> scenarios(const Body& body) {
         out.push_back(sc);
     }
     {  // Bench2Drive route 4: a sign as wide as the lane hides the oncoming lane beyond it. SimLingo asks to go
-       // round; the lane is not seen far enough, so the car stops, backs up, edges over to the left of its lane to
-       // see past the sign, and goes round once it does.
+       // round. Once the car stopped, backed up and edged over to see past the sign; since an unseen oncoming car is
+       // taken to brake once it can see the car (overtake.cpp, 29 Nov), what it sees on the way up is enough and it
+       // goes round from there. It must get round, clear of the sign (the backing up itself: tests/test_core.py).
         Scenario sc{"peek_to_see", straight(), 8.0, 8.3, 45.0};
         sc.lanes = {two_way};
         sc.asks_change = 1;
@@ -523,8 +524,7 @@ std::vector<Scenario> scenarios(const Body& body) {
         sc.goal = [](const std::vector<std::array<double, 8>>& tr) -> std::string {
             const std::string reached = reach(100.0, 45.0)(tr);
             if (!reached.empty()) return reached;
-            const bool backed = std::any_of(tr.begin(), tr.end(), [](const auto& r) { return r[3] < -0.5; });
-            return backed ? "" : "went round without backing up to see";
+            return "";
         };
         out.push_back(sc);
     }
@@ -546,12 +546,20 @@ std::vector<Scenario> scenarios(const Body& body) {
     }
     // Route 8's junction lane alone: from rest 10 m before a right turn of 12.5 m radius, no traffic, the lane
     // 2.8 m wide (as the map gives it through the junction), 3.5 m, 5 m. How fast does the plan take the bend?
+    // tight_turn_j_*: the bend marked as a junction, where only grip limits it (turn.hpp; PDM-Lite: up to 18 m/s^2)
+    for (const bool junction : {false, true})
     for (double w : {2.8, 3.5, 5.0}) {
         const double r = 12.5, arc = 0.5 * M_PI * r;
         char name[40];
-        std::snprintf(name, sizeof name, "tight_turn_%.1f", w);
+        std::snprintf(name, sizeof name, junction ? "tight_turn_j_%.1f" : "tight_turn_%.1f", w);
         Scenario sc{name, Path::from_pieces({0.0, 0.0, 0.0}, {10.0, arc, 150.0}, {0.0, -1.0 / r, 0.0}, false), 0.0, 13.9, 8.0};
-        sc.lanes = {LaneSection{0.0, INF, -0.5 * w, 0.5 * w, 0.0, false, false, -0.5 * w, 0.5 * w}};
+        LaneSection lane{0.0, INF, -0.5 * w, 0.5 * w, 0.0, false, false, -0.5 * w, 0.5 * w};
+        if (!junction) sc.lanes = {lane};
+        else {
+            LaneSection in = lane, after = lane;
+            lane.s_to = in.s_from = 10.0, in.s_to = after.s_from = 10.0 + arc, in.junction = true;
+            sc.lanes = {lane, in, after};
+        }
         sc.road_lo = -0.5 * w, sc.road_hi = 0.5 * w;
         sc.goal = [arc](const std::vector<std::array<double, 8>>& tr) -> std::string {
             double v_bend = 0.0, t_out = -1.0, e_max = 0.0;

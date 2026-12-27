@@ -242,3 +242,33 @@ def test_a_band_out_into_the_oncoming_lane_says_which_part_runs_our_way():
         assert q.y + l.way_hi * math.cos(q.psi) == pytest.approx(own + 0.5 * W, abs=0.3)  # our lane's left edge
     straight = _at(route.lanes(_path([(-20.0, own), (60.0, own)]), frames.Frame(0.0, 0.0, 0.0)), 30.0)
     assert (straight.way_lo, straight.way_hi) == (pytest.approx(straight.lo), pytest.approx(straight.hi))
+
+
+@pytest.mark.parametrize("route_y, side", [(0.0, 0), (3.0, -1), (-3.0, 0)])
+def test_the_route_going_on_in_the_lane_beside_is_gone_over_to(route_y, side):
+    """Two lanes our way (the car in the left one) and an oncoming lane left of them: route points down the car's lane
+    are nothing; down the right lane (CARLA y +3), over to it; down the oncoming lane, nothing (not to be driven)."""
+    lanes = _road((1, 180.0, LaneType.Driving), (-1, 0.0, LaneType.Driving), (-2, 0.0, LaneType.Driving))
+    route = _route(lanes)
+    car_y = lanes[1].y  # CARLA y of the car's lane
+    route.route_xy = np.array([frames.from_carla_xy(x, car_y + route_y) for x in np.arange(30.0, 200.0, 50.0)])
+    frame = frames.Frame(10.0, -car_y, 0.0)
+    path = route.lane_path(frame)
+    assert route.route_side(path, frame) == side
+    if side:
+        over = route.lane_path(frame, over=side)
+        s, e = over.project(0.0, 0.0)
+        assert e == pytest.approx(-side * W, abs=0.05)  # the car a lane off it, on the far side from the move
+
+
+def test_moving_over_for_an_emergency_vehicle_goes_one_lane_over():
+    """Three lanes our way, the car in the right one and an ambulance behind it in that lane: the path is the middle
+    lane, one lane over (29 Nov: the offset to the ambulance, in metres, was read as a side to go over to, and the
+    path went two lanes over and back as the ambulance came up; routes 66-69 and 167 were struck)."""
+    lanes = _road((-1, 0.0, LaneType.Driving), (-2, 0.0, LaneType.Driving), (-3, 0.0, LaneType.Driving))
+    route = _route(lanes)
+    car_y = lanes[2].y
+    frame = frames.Frame(10.0, -car_y, 0.0)
+    path = route.lane_path(frame, avoid=frames.from_carla_xy(-10.0, car_y + 0.3))
+    s, e = path.project(0.0, 0.0)
+    assert e == pytest.approx(-W, abs=0.05)  # the car a lane to the right of it

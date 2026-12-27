@@ -1,0 +1,8 @@
+== bench2drive_19 (attempt 1/1)  15:01:52
+   [92mSync: synchronous_mode=True, fixed_delta_seconds=0.05 (ok)[0m
+   Sync: 140.0 s simulated in 173.9 s wall clock, 0.805x real time, 0 irregular ticks
+   Failed - Simulation crashed (watchdog: route over 150 s of simulation time): score 49.9, route 49.9%, penalty 1.00
+   video: 1129 frames, 112.9 s: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/019_EnterActorFlow/videos/19_EnterActorFlow.mp4
+
+1 routes: driving score 49.90, success rate 0.0 %  (Bench2Drive's numbers are over all 220 routes)
+merged results: /home/jharsh/Desktop/Carla_test/carla-nmpc-expert/scenario_sweep_220_30nov/runs/019_EnterActorFlow/res/merged.json
