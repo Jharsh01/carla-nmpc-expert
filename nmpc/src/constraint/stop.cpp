@@ -31,6 +31,9 @@ std::vector<Gate> StopRules::gates(const Percept& p, const Scene& sc, double a_r
         const double decel = v0 * v0 / (2.0 * std::max(0.1, to_line));
         switch (st.kind) {
             case StopLine::route_end: out.push_back({st.s, 0.0, INF, true, true}); break;
+            // not a route end: kept by the merge plans, which drop those (merge.cpp); route 136 (25 Dec), as a route end
+            // the stop short of the fork was dropped by the merge plan driven, and the car went on into the wrong branch
+            case StopLine::fork: out.push_back({st.s, 0.0, INF, true, false}); break;
             case StopLine::stop_sign:
                 if (released_.count(st.id)) break;
                 // at rest where the stop counts: the car's centre near the trigger area's centre when the map

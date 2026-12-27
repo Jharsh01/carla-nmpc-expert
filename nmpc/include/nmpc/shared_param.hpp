@@ -75,7 +75,9 @@ struct PerceptionOptions {
     // A car parked beside the lane may open its door into it: its front door, open this far out from its side, is
     // kept clear of as well. Bench2Drive routes 74 and 76 (VehicleOpensDoorTwoWays): the door opens once the ego is
     // 3 s away; driven past 1.0 m off the car's side, the ego hit it at 8-10 m/s.
-    double door_reach = 1.1;  // [m]
+    // (off, 27 Dec: only for a car parked on its own, door_alone, which matched Bench2Drive's door scenario and no
+    // street; on every parked car beside the lane it narrowed rows of them shut, route 7)
+    double door_reach = 0.0;  // [m] (was 1.1)
     // Only for a car parked on its own: no other parked car this near it (the door car of routes 74-76 had none
     // within 99 m; parked rows are 5.5 m apart).
     double door_alone = 15.0;  // [m]
@@ -122,6 +124,8 @@ struct NmpcOptions {
     // in a junction (bend speeds, and the friction circle of a plan that reaches one): 0.9 of what the MKZ holds at
     // 10 m/s in CARLA (18.1 m/s^2), as PDM-Lite turns left across route 10's stream at 10 m/s, up to 18 m/s^2 (15 Nov:
     // at mu 1.6 the corner, radius ~5.1 m, was 8.9 m/s and the car braked in it in front of the car it crossed ahead of)
+    // (24 Dec: at 1.0, which kept routes 13, 86 and 88 off the cars stopped beside their turns, the left turns across a
+    // stream flipped between merge and cross every plan and stood: routes 45, 104, 214, which pass at 1.8)
     double junction_mu = 1.8;
     double w_speed = 1.0;
     double w_lane = 3.0;
@@ -182,6 +186,10 @@ struct ConstraintOptions : PerceptionOptions {
     // controls, saw route 10's cross-road queue brake; predicted 8 s on at its creep, it shut most of the stream's gaps.
     double cross_slow_speed = 5.0;  // [m/s] (route 10's queue crept at up to 4.4 m/s after its stop)
     double cross_slow_horizon = 2.5;  // [s]
+    // but a pedestrian or a bike, slower than that by nature, over this much: route 147 (30 Nov), DynamicObjectCrossing
+    // at 16.8 m/s, the walker stepping off the kerb was due on the path in 2.6 s, unseen one plan longer at 2.5 s, and
+    // the stop begun at 16.35 s struck it at 6.9 m/s (24 Dec)
+    double cross_walker_horizon = 4.0;  // [s]
     // and is on the ego's path where its body comes within this of the ego's sides (the ego on the path) [m]
     double cross_side = 0.5;
     // The corridor is the lane's band and this much either side where the band has no road edges (a junction, where
@@ -212,8 +220,9 @@ struct ConstraintOptions : PerceptionOptions {
     // 4 m/s^2), every tick. Replaying the planner on 50 logged stands (routes 4, 5, 36, 38, 70, 170, 172, 174, 176-178,
     // 29 Nov) against what the flow then did: 1 s and 3 m/s^2 went 24 times, route 4 in 2 of 5; 0.5 s and 4 m/s^2 went
     // 28 times, route 4 in all 5 at the first safe moment, none unsafe.
-    double unseen_react = 0.5;  // [s]
-    double unseen_decel = 4.0;  // [m/s^2]
+    // (27 Dec: a driver's 1 s and 3 m/s^2, not the 0.5 s and 4 m/s^2 of Bench2Drive's BasicAgents)
+    double unseen_react = 1.0;  // [s]
+    double unseen_decel = 3.0;  // [m/s^2]
     double unseen_gap = 6.0;  // [m]
     // an oncoming lane inside the band (SimLingo's path changing into it) counts as one to go round through when at
     // least this much of the band is oncoming on that side [m]

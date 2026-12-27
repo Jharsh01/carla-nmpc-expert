@@ -199,6 +199,14 @@ class Route:
         psi += frame.psi
         out = []
         wp = self._lane_at(x, y, frame.z, psi)
+        if wp is not None and math.cos(_angle(frames.from_carla_yaw(wp.transform.rotation.yaw) - psi)) < 0.0:
+            # Ending in an oncoming lane (SimLingo's line round a blocker): on along the lane beside it that goes the
+            # car's way, the one to come back to, as lane_path does. Along the oncoming lane, the band became that
+            # lane, the blocker beside it no longer one, the way round was dropped half done, and the car stood nose
+            # to nose with an oncoming car that had stopped for it (routes 172 and 177, 30 Nov: 30 s, both).
+            back = wp.get_left_lane()  # CARLA's left, of the oncoming lane: across the centre line
+            if self._drivable(back) and math.cos(_angle(frames.from_carla_yaw(back.transform.rotation.yaw) - psi)) > 0.0:
+                wp = back
         if wp is not None:
             lane_psi = frames.from_carla_yaw(wp.transform.rotation.yaw)
             forward = math.cos(_angle(lane_psi - psi)) >= 0.0  # the lane runs the way the car goes (not oncoming)
@@ -233,13 +241,16 @@ class Route:
         """Of the lanes a junction forks into, the one the route takes: whose end (followed through the junction)
         lies nearest one of the route's points, if within `near`; else None. Straight on, the lane path ran through
         route 8's junction, where the route turns right, until SimLingo's own path turned some 19 m before it: the
-        cars coming down the lane the route turns into were seen as merging only 3.5 s before they came in."""
+        cars coming down the lane the route turns into were seen as merging only 3.5 s before they came in.
+        Followed to the junction's end, up to 400 m: highway interchanges are single junctions 140 m and more long
+        (Town13, routes 94, 95, 136, 140), and at 80 m in, both lanes of the fork there were still beside each other,
+        neither near a route point; the straight one was kept, the route's exit missed ("deviated from the route")."""
         if self.route_xy is None:
             return None
         best, best_d = None, near
         for b in branches:
             w = b
-            for _ in range(40):
+            for _ in range(200):
                 if not w.is_junction:
                     break
                 nxt = [n for n in w.next(2.0) if n.road_id == w.road_id and n.lane_id == w.lane_id] or w.next(2.0)
@@ -682,6 +693,18 @@ class Route:
             out.append({"kind": "merge" if merges else "cross", "s_lo": min(points[i][0][0] for i in hit),
                         "s_hi": max(points[i][0][0] for i in hit), "lead_in": float(hit[0]), "sight": float(sight)})
         return out
+
+    def junction_ahead(self, path, s_ego, frame, look_ahead=80.0, step=2.0):
+        """Arc length on the path of the first point ahead of s_ego that is in a junction, within look_ahead; None if
+        there is none (or the car is in one)."""
+        s = s_ego
+        while s <= min(s_ego + look_ahead, path.length):
+            q = path.pose(s)
+            wp = self._waypoint(*frame.to_world(q.x, q.y), frame.z)
+            if wp is not None and wp.is_junction:
+                return None if s == s_ego else s
+            s += step
+        return None
 
     def stops(self, path, s_ego, frame, look_ahead=80.0):
         """The stop lines ahead of s_ego on the path: red and amber lights (their state now), stop signs, the route's

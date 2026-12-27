@@ -17,6 +17,6 @@ struct MoverSlot {
 // The opt.n_movers movers nearest the plan guessed (s_plan, e_plan at the steps' ends `times`), nearest first.
 std::vector<MoverSlot> nearest_movers(const std::vector<Mover>& movers, const std::vector<double>& times,
                                       const std::vector<double>& s_plan, const std::vector<double>& e_plan,
-                                      const Body& body, const NmpcOptions& opt);
+                                      const Body& body, const NmpcOptions& opt, const double* z0 = nullptr);
 
 }  // namespace ex

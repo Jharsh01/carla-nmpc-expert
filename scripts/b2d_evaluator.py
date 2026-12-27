@@ -44,6 +44,7 @@ cpus.pin("main")  # before any thread starts: they all inherit it
 base = int(next(a.split("=", 1)[1] for a in sys.argv[1:] if a.startswith("--port=")))
 MAX_STOPPED = float(os.environ.get("B2D_MAX_STOPPED") or 0.0)  # [s] at rest before the route is stopped; 0: off
 RED_QUEUE = 40.0  # [m] a red light this far ahead along the lane: waiting in its queue, not stuck
+RED_PASSED = 10.0  # [m] a red light whose line is this far behind the ego: stopped across it, waiting
 MAX_TIME = float(os.environ.get("B2D_MAX_TIME") or 0.0)  # [s] of simulation time before the route is stopped; 0: off
 STOPPED_SPEED = 0.1  # [m/s] under which the ego counts as at rest
 FIXED_DT = 0.05  # [s] the leaderboard's step
@@ -246,6 +247,11 @@ def install_watchdog(evaluator):
             wp = CarlaDataProvider.get_map().get_waypoint(ego.get_location())
             if wp is not None:
                 lights = CarlaDataProvider.get_world().get_traffic_lights_from_waypoint(wp, RED_QUEUE)
+                # nor standing just past the line of a red light, stopped across it on amber (route 109, 25 Dec: 1 m
+                # past the line, the light red for 31 s, stopped as stuck after 30)
+                back = wp.previous(RED_PASSED)
+                if back:
+                    lights = list(lights) + list(CarlaDataProvider.get_world().get_traffic_lights_from_waypoint(back[0], RED_PASSED))
                 at_red = any(light.get_state() == carla.TrafficLightState.Red for light in lights)
         if moving or at_red:
             self._stopped_since = None

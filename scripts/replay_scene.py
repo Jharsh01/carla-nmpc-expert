@@ -32,7 +32,9 @@ def scene(r):
         sc.v_traffic = r["v_traffic"]
     sc.v_ref_t, sc.v_ref = r["v_ref_t"], r["v_ref"]
     sc.line_s, sc.line_e = r["line_s"], r["line_e"]
-    sc.lanes = [expertctl.LaneSection(*l) for l in r["lanes"]]
+    # logs before 24 Dec have no junction flag: a section with no road edges either side is a junction's
+    sc.lanes = [expertctl.LaneSection(*l) if len(l) > 14 else
+                expertctl.LaneSection(*l, l[7] == -math.inf and l[8] == math.inf) for l in r["lanes"]]
     actors = []
     for aid, kind, length, width, parked, stays_out, t, x, y, psi, *more in r["actors"]:
         a = expertctl.Actor()
@@ -55,6 +57,7 @@ def main():
     ap.add_argument("t1", type=float)
     ap.add_argument("set", nargs="*", help="planner options, name=value")
     ap.add_argument("--notes", action="store_true", help="print the planner's notes too")
+    ap.add_argument("--park", default="", help="actor ids to replay as parked, comma separated")
     ap.add_argument("--drop", default="", help="actor ids to leave out of every scene, comma separated")
     ap.add_argument("--unslack", type=float, default=0.0,
                     help="narrow the band by this much either side where it has no road edges (scenes logged on 13 "
@@ -80,6 +83,9 @@ def main():
         if a.drop:
             gone = {int(i) for i in a.drop.split(",")}
             r = dict(r, actors=[x for x in r["actors"] if x[0] not in gone])
+        if a.park:
+            held = {int(i) for i in a.park.split(",")}
+            r = dict(r, actors=[x[:4] + [True] + x[5:] if x[0] in held else x for x in r["actors"]])
         if a.unslack:
             lanes = []
             for l in r["lanes"]:

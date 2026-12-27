@@ -223,7 +223,7 @@ def test_a_car_queued_behind_a_parked_car_on_the_lane_centre_is_parked():
     their lane's centre: held up by a parked car for good, so parked too, to be gone round."""
     from types import SimpleNamespace as NS
     world, tracks = _still_cars([0.0, 10.0], off_centre=0.05)
-    tracks[1].actor.get_control = lambda: NS(hand_brake=True)
+    tracks[1].actor.get_light_state = lambda: 3  # hazard lights (a handbrake is not read: a car cannot see it)
     assert world._parked(tracks[1], 10.0)
     assert world._parked(tracks[0], 10.0)
 
@@ -235,3 +235,22 @@ def test_a_track_just_begun_has_the_speed_carla_reports():
     track.add(0.0, 0.0, 0.0, 0.0)
     assert track.velocity() == pytest.approx((0.0, 17.0))  # CARLA's y is to the right
     assert track.still_since is None
+
+
+def test_a_car_at_rest_facing_against_its_lane_is_parked():
+    """Route 177: an oncoming car came round the obstacle into the car's lane and stopped nose to nose with it, on the
+    lane's centre: not traffic held up in that lane (it faces against it), so parked, to be gone round. One facing
+    along its lane, or only just stopped, or in a junction, is judged as before."""
+    from types import SimpleNamespace as NS
+    world, tracks = _still_cars([10.0], off_centre=0.05)
+    wp = world.map.get_waypoint()
+    wp.is_junction, wp.transform.rotation = False, NS(yaw=90.0)
+    actor = tracks[0].actor
+    actor.get_transform = lambda: NS(rotation=NS(yaw=-95.0))  # 175 deg off its lane
+    assert world._parked(tracks[0], 10.0)
+    assert not world._parked(tracks[0], 1.0)  # at rest only 1 s
+    actor.get_transform = lambda: NS(rotation=NS(yaw=95.0))  # along its lane: traffic
+    assert not world._parked(tracks[0], 10.0)
+    actor.get_transform = lambda: NS(rotation=NS(yaw=-95.0))
+    wp.is_junction = True
+    assert not world._parked(tracks[0], 10.0)

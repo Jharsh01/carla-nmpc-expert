@@ -359,7 +359,7 @@ Plan UrbanNMPC::solve(const Problem& pr) {
     for (int k = 0; k <= N; ++k) s_plan[k] = m.w0[m.x_at(k) + IS], e_plan[k] = m.w0[m.x_at(k) + IE];
 
     // movers: the n_m nearest to the plan at any step (movers.cpp)
-    const std::vector<MoverSlot> slots = nearest_movers(pr.movers, times, s_plan, e_plan, body, opt);
+    const std::vector<MoverSlot> slots = nearest_movers(pr.movers, times, s_plan, e_plan, body, opt, z0.data());
     const int n_used = static_cast<int>(slots.size());
 
     // the lead (follow.cpp), the stop and yield gates (stop.cpp), the passing gates (crossing.cpp) at each step

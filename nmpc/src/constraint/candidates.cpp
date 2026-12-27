@@ -12,6 +12,9 @@
 
 namespace ex {
 
+constexpr double PEEK_HELD_REACH = 35.0;  // [m] an oncoming car stopped this far ahead of the front has stopped for the car (BasicAgent: 10 m + 1.6 s)
+
+
 Constraints::Result Constraints::build(const Percept& p, const Scene& sc, const std::string& last_label) {
     Result out;
     const std::vector<Gate> stop_gates = stops.gates(p, sc, nmpc_opt.a_ref, opt, out.notes);
@@ -125,6 +128,25 @@ Constraints::Result Constraints::build(const Percept& p, const Scene& sc, const 
             peek_back_gap = gap + opt.peek_back;
             out.notes.push_back(astray ? "peek: out of the lane, backing up into it"
                                        : "peek: the lane to go into is not seen far enough, backing up to see past the blocker");
+        }
+        // Edged out and waited on: an oncoming car stopped ahead, in that lane, for the car's nose out in it
+        // (Bench2Drive's opposite flows are BasicAgents and brake for anything in their lane), and each waited on the
+        // other until the watchdog (route 178, 25 Dec: two cars stopped 9 and 19 m ahead). Back into the lane, as
+        // from a way round withdrawn, and let them by.
+        if (peek == 2 && p.v0 < 0.3) {
+            const double edge = left ? (w_lo < w_hi ? w_hi : here.hi) : (w_lo < w_hi ? w_lo : here.lo);
+            const bool out_in_it = left ? p.z0[IE] + reach > edge : p.z0[IE] - reach < edge;
+            const bool held = out_in_it && std::any_of(p.oncoming.begin(), p.oncoming.end(), [&](size_t k) {
+                const Track& tr = p.tracks[k];
+                if (tr.t.empty() || tr.speed > 0.5) return false;
+                const double ahead = tr.s[0] - tr.ext_s[0] - p.front0;
+                return ahead > 0.0 && ahead < PEEK_HELD_REACH && (left ? tr.e[0] > edge : tr.e[0] < edge);
+            });
+            if (held) {
+                peek = 1;
+                peek_back_gap = gap + opt.peek_back;
+                out.notes.push_back("peek: oncoming traffic stopped for the car out in its lane, backing up into ours");
+            }
         }
         if (peek == 1) {
             // room behind: to the nearest thing behind the car and across its width, now and as predicted

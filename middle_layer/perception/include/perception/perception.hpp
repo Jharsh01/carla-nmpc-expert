@@ -37,6 +37,9 @@ struct Actor {
     Kind kind = vehicle;
     double length = 4.8, width = 2.0;  // [m]
     bool parked = false;  // a vehicle that will not move off: parked, crashed, broken down
+    // A vehicle at rest beside or behind the ego a while, waiting on it (a flow car stopped level with the ego half out
+    // in its lane): kept clear of as it stands (tracks.cpp), not as a mover whose reach grows over the horizon.
+    bool waiting = false;
     // A car with no intent to use the lanes the ego is using (on the map: expert/world_model): left out of the plan,
     // but for what would take the ego into its lane (borrowing the left lane).
     bool stays_out = false;
@@ -69,7 +72,7 @@ struct LaneSection {
 };
 
 struct StopLine {
-    enum Kind { red_light, amber_light, stop_sign, route_end };
+    enum Kind { red_light, amber_light, stop_sign, route_end, fork };  // fork: short of a junction the route leaves the car's lane in, the lane to go into taken (agent)
     int id = 0;
     Kind kind = red_light;
     double s = 0.0;  // along the route [m]

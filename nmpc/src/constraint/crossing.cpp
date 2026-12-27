@@ -84,7 +84,8 @@ void cross(const Constraints& cs, const Percept& p, const Scene& sc, const std::
         if (tr == nullptr) continue;
         const Actor& a = *tr->actor;
         Way w{&x, {}, a.kind == Actor::walker || a.kind == Actor::bike};
-        const double until = tr->speed < opt.cross_slow_speed ? opt.cross_slow_horizon : INF;
+        const double until = w.vulnerable ? opt.cross_walker_horizon
+                             : tr->speed < opt.cross_slow_speed ? opt.cross_slow_horizon : INF;
         // PDM-Lite's growth of a moving car's box with how far ahead it is forecast (autopilot.py
         // predict_other_actors_bounding_boxes: length x max(1.2, 1.5 t/2 s), width x max(1.0, 1.3 t/2 s) above 1 m/s).
         // The fixed THEIR_END/THEIR_SIDE alone were under PDM-Lite's from 0.8 s on, and with cross_buffer 0 a gap

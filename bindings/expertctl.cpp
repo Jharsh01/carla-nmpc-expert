@@ -189,6 +189,7 @@ PYBIND11_MODULE(expertctl, m) {
         .def_readwrite("length", &ex::Actor::length)
         .def_readwrite("width", &ex::Actor::width)
         .def_readwrite("parked", &ex::Actor::parked)
+        .def_readwrite("waiting", &ex::Actor::waiting)
         .def_readwrite("stays_out", &ex::Actor::stays_out)
         .def_readwrite("emergency", &ex::Actor::emergency)
         .def_readwrite("t", &ex::Actor::t)
@@ -230,7 +231,8 @@ PYBIND11_MODULE(expertctl, m) {
         .value("red_light", ex::StopLine::red_light)
         .value("amber_light", ex::StopLine::amber_light)
         .value("stop_sign", ex::StopLine::stop_sign)
-        .value("route_end", ex::StopLine::route_end);
+        .value("route_end", ex::StopLine::route_end)
+        .value("fork", ex::StopLine::fork);
     stop.def(py::init([](int id, ex::StopLine::Kind kind, double s, double at) { return ex::StopLine{id, kind, s, at}; }),
              py::arg("id"), py::arg("kind"), py::arg("s"), py::arg("at") = -ex::INF)
         .def_readwrite("at", &ex::StopLine::at)
@@ -290,7 +292,7 @@ PYBIND11_MODULE(expertctl, m) {
     BFIELD(pool); BFIELD(look_ahead); BFIELD(gate_margin); BFIELD(gate_buffer); BFIELD(blocker_range); BFIELD(blocker_overlap); BFIELD(static_margin); BFIELD(door_reach); BFIELD(door_alone);
     BFIELD(oncoming_gap); BFIELD(oncoming_accel); BFIELD(assume_unseen); BFIELD(unseen_react); BFIELD(unseen_decel); BFIELD(unseen_gap); BFIELD(lane_gap); BFIELD(merge_time); BFIELD(pass_progress); BFIELD(stop_hold); BFIELD(stop_sign_reach); BFIELD(dilemma_decel); BFIELD(hysteresis); BFIELD(w_out_of_lane);
     BFIELD(pass_penalty); BFIELD(slack_ok); BFIELD(slack_contact); BFIELD(slack_wait); BFIELD(hold_lane); BFIELD(hold_lane_min_speed);
-    BFIELD(overtake_over_limit); BFIELD(peek_back); BFIELD(peek_run); BFIELD(peek_over); BFIELD(peek_min_gap); BFIELD(peek_rear_gap); BFIELD(peek_speed); BFIELD(merge_gap); BFIELD(merge_lead_gap); BFIELD(merge_lag); BFIELD(ev_stop_margin); BFIELD(merge_run_up); BFIELD(merge_a_lat); BFIELD(merge_chaser_brake); BFIELD(ignore_mergers); BFIELD(cross_buffer); BFIELD(cross_forecast); BFIELD(cross_speed_max); BFIELD(cross_wait_margin); BFIELD(cross_hard_decel); BFIELD(cross_hard_lag); BFIELD(cross_slow_speed); BFIELD(cross_slow_horizon); BFIELD(cross_side); BFIELD(junction_slack); BFIELD(junction_cut);
+    BFIELD(overtake_over_limit); BFIELD(peek_back); BFIELD(peek_run); BFIELD(peek_over); BFIELD(peek_min_gap); BFIELD(peek_rear_gap); BFIELD(peek_speed); BFIELD(merge_gap); BFIELD(merge_lead_gap); BFIELD(merge_lag); BFIELD(ev_stop_margin); BFIELD(merge_run_up); BFIELD(merge_a_lat); BFIELD(merge_chaser_brake); BFIELD(ignore_mergers); BFIELD(cross_buffer); BFIELD(cross_forecast); BFIELD(cross_speed_max); BFIELD(cross_wait_margin); BFIELD(cross_hard_decel); BFIELD(cross_hard_lag); BFIELD(cross_slow_speed); BFIELD(cross_slow_horizon); BFIELD(cross_walker_horizon); BFIELD(cross_side); BFIELD(junction_slack); BFIELD(junction_cut);
 #undef BFIELD
 
     py::class_<ex::PathIntent>(m, "PathIntent")

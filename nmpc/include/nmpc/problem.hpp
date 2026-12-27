@@ -61,6 +61,8 @@ struct Mover {
     double radius = 1.0;  // [m]
     double growth = 0.0;  // the radius grows by this much per second of prediction [m/s]
     double margin = NAN;  // clearance kept to it [m]; NaN: NmpcOptions::margin
+    bool held_at_rest = false;  // a parked car: from rest, kept no nearer than it is (movers.cpp); not an object,
+                                // whose mesh may stand out of its box (route 155, 25 Dec: crept into the sign)
 };
 
 // A car ahead in the lane: where its rear is along the route at times t (its speed is taken from these).

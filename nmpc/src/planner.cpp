@@ -17,6 +17,7 @@ struct Planner::Impl {
     bool keep_lane = false;
     double hold_lane_until = -1.0;  // [s] keep_lane, the lane change called off until then (slack_contact)
     double round_until = -1.0;  // [s] just back from a way round: no lane change called off until then
+    double back_since = -1.0;  // [s] since when the plans, at rest in contact, back up first
 };
 
 Planner::Planner(Path route_, VehicleParams params, Body body_, UrbanNMPC::Options nmpc_options, Options o)
@@ -51,6 +52,7 @@ void Planner::reset() {
     m.keep_lane = false;
     m.hold_lane_until = -1.0;
     m.round_until = -1.0;
+    m.back_since = -1.0;
     m.constraints.reset();
 }
 
@@ -218,6 +220,39 @@ Decision Planner::step(const Scene& sc) {
     m.last_label = out.label;
     out.reverse = built.reverse;
     out.reverse_delta = built.reverse_delta;
+    // At rest in contact (the corridor or a mover), the plan chosen backs up (and then goes on): v >= -1 m/s is
+    // its only bound, but the car does not back up on a plan, it brakes at rest, and the next plan is the same. Route
+    // 7 (25 Dec): angled out of a parking space, 0.16 m into the circles of the car parked beside, every plan backed
+    // 0.7 m at full lock and came forward; the car stood 30 s. Backed up here instead, as for peeking, once the plans
+    // have asked it for BACK_HOLD (not while peeking: that is edging out on purpose; 3 s: at a red light or a junction a car
+    // passing close ends the contact within 1 s, routes 98, 208), by what they back (BACK_AT_LEAST to BACK_MAX), never nearer than peek_rear_gap to anything.
+    {
+        constexpr double BACK_MIN = 0.2, BACK_AT_LEAST = 0.5, BACK_MAX = 1.5, BACK_HOLD = 3.0, BACK_LOOK = 1.5;  // [m] x3, [s] x2
+        const Plan& pl = cands[best].plan;
+        double back = 0.0;
+        int k_back = 0;
+        if (out.reverse <= 0.0 && !built.peeking && std::fabs(p.v0) < 0.1 && pl.success && contact(cands[best]) > opt.slack_ok)
+            for (int k = 0; k <= nmpc.N && pl.times[k] - pl.times[0] <= BACK_LOOK; ++k)
+                if (pl.x(k, IS) - s0 < back) back = pl.x(k, IS) - s0, k_back = k;
+        if (back < -BACK_MIN) {
+            if (m.back_since < 0.0) m.back_since = sc.t;
+            const double half = 0.5 * body.width + 0.5;
+            double room = INF;
+            for (const Track& tr : p.tracks)
+                for (size_t i = 0; i < tr.t.size(); ++i)
+                    if (tr.s[0] < p.s0 && std::fabs(tr.e[i] - p.z0[IE]) < tr.ext_e[i] + half)
+                        room = std::min(room, p.rear0 - (tr.s[i] + tr.ext_s[i]) - opt.peek_rear_gap);
+            if (sc.t - m.back_since >= BACK_HOLD && room > BACK_AT_LEAST) {
+                out.reverse = std::min({std::max(-back, BACK_AT_LEAST), room, BACK_MAX});  // the agent backs from 0.3
+                out.reverse_delta = pl.x(k_back / 2, IDELTA);
+                char buf[96];
+                std::snprintf(buf, sizeof buf, "at rest in contact, the plan backs up %.1f m first: backing up", -back);
+                out.notes.push_back(buf);
+            }
+        } else if (out.reverse <= 0.0) {
+            m.back_since = -1.0;
+        }
+    }
     out.emergency_stop = built.emergency_stop;
     // SimLingo's line leaves the lane, and even staying back along it runs into something: a car alongside in the
     // lane it goes to (route 140: 1.0-1.4 m into the car beside it, 2 s, then hit). The lane change is called off for

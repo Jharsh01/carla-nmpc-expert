@@ -13,6 +13,9 @@ namespace ex {
 
 namespace {
 
+constexpr double MERGE_BEHIND_SOON = 3.0;  // [s] a car behind predicted on the path this soon is one coming up behind
+
+
 constexpr double DT = 0.1, T_CHECK = 10.0;  // the ego and the stream are compared this far ahead [s]
 
 // A track's value at time t: interpolated, and beyond its end carried on at the rate it ends with.
@@ -61,12 +64,20 @@ void merge(const Constraints& cs, const Percept& p, const Scene& sc, const std::
     // (Not the cars queued behind the ego on the road it came by: only once it is past where the stream comes in.)
     double entry = INF;
     for (const Merger& m : p.mergers) entry = std::min(entry, m.s_in - opt.gate_margin);
+    // or in the lane the path goes over into, coming up on it: route 121 (25 Dec), half over, the car behind in that
+    // lane 3.4 m to the side was neither a merger any more nor within 2.5 m of the ego, and the plan went in ahead
+    // of it unchecked and was struck from behind
+    auto on_path_soon = [&](const Track& tr) {
+        for (size_t i = 0; i < tr.t.size() && tr.t[i] <= MERGE_BEHIND_SOON; ++i)
+            if (std::fabs(tr.e[i]) < 1.5) return true;
+        return false;
+    };
     std::vector<const Track*> behind_all;
     if (last_label.rfind("merge:", 0) == 0 && (p.mergers.empty() || p.front0 >= entry))
         for (const Track& tr : p.tracks)
             if ((tr.actor->kind == Actor::vehicle || tr.actor->kind == Actor::bike) && !tr.actor->parked &&
                 tr.s[0] < p.s0 && p.rear0 - (tr.s[0] + tr.ext_s[0]) < 40.0 && tr.cos_rel > 0.5 && tr.speed > 1.0 &&
-                std::fabs(tr.e[0] - p.z0[IE]) < 2.5 &&
+                (std::fabs(tr.e[0] - p.z0[IE]) < 2.5 || on_path_soon(tr)) &&
                 std::none_of(p.mergers.begin(), p.mergers.end(), [&](const Merger& m) { return m.id == tr.actor->id; }))
                 behind_all.push_back(&tr);
     std::sort(behind_all.begin(), behind_all.end(), [](auto* a, auto* b) { return a->s[0] > b->s[0]; });

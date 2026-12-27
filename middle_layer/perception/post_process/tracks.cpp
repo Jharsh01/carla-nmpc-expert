@@ -43,7 +43,7 @@ bool near_route(const Track& tr, double s0, double rear0, double look_ahead) {
 void add_circles(const Track& tr, const Projector& project, double static_margin, std::vector<Mover>& into) {
     const Actor& a = *tr.actor;
     const bool walker = a.kind == Actor::walker;
-    const bool still = a.kind == Actor::object || a.parked;
+    const bool still = a.kind == Actor::object || a.parked || a.waiting;
     const int n = a.length > 3.0 ? 3 : 1;
     const double r = n == 3 ? std::hypot(a.length / 6.0, 0.5 * a.width) : 0.5 * std::max(a.length, a.width);
     for (int c = 0; c < n; ++c) {
@@ -52,6 +52,7 @@ void add_circles(const Track& tr, const Projector& project, double static_margin
         mv.radius = r;
         mv.growth = still ? 0.0 : walker ? 0.3 : 0.1;
         if (still) mv.margin = static_margin;
+        mv.held_at_rest = a.kind == Actor::vehicle && (a.parked || a.waiting);
         for (size_t i = 0; i < a.t.size(); ++i) {
             const auto [s, e] = project(a.x[i] + d * std::cos(a.psi[i]), a.y[i] + d * std::sin(a.psi[i]));
             mv.t.push_back(a.t[i]);

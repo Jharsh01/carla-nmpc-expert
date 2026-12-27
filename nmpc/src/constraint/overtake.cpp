@@ -128,6 +128,10 @@ void overtake(const Constraints& cs, const Percept& p, const Scene& sc, bool lef
             const Track& tr = p.tracks[k];
             const size_t n = tr.t.size();
             if (from_behind && tr.s[0] - tr.ext_s[0] >= front0) continue;  // ahead of the car now
+            // one at rest behind the car (its front behind the car's rear) cannot come up beside it: the car only
+            // draws away. Route 155 (24 Dec): a car turned into the left lane 3 m behind the car edged out to see,
+            // stopped there for it, and each waited on the other for 30 s.
+            if (from_behind && tr.speed < 0.5 && tr.s[0] + tr.ext_s[0] < rear0) continue;
             for (size_t i = 0; i < n && tr.t[i] <= horizon; ++i)
                 if (conflict(tr.t[i], tr.s[i], tr.e[i], tr.ext_s[i], tr.ext_e[i])) return true;
             if (n >= 2 && tr.t[n - 1] < horizon) {  // beyond the prediction, on at the speed it ends with
