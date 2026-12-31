@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 640" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Architecture of SimLingo with an urban NMPC</title>
+<desc id="d">Camera images go to SimLingo, which gives a path and speeds. CARLA ground truth goes through the middle layer, which gives a scene. The planner builds candidate manoeuvres, solves an NMPC for each in parallel and picks one. Actuation turns the plan into throttle, brake and steer for the car.</desc>
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker>
+<style>
+.h{font-size:18px;font-weight:650;fill:#0f172a}.b{font-size:14px;fill:#475569}.g{font-size:13px;font-weight:650;letter-spacing:.06em;fill:#64748b}
+.l{font-size:14px;fill:#334155;font-weight:550}.c{font-size:14px;font-weight:600;fill:#1e3a8a;text-anchor:middle}
+.m{text-anchor:middle}.w{fill:none;stroke:#475569;stroke-width:2;marker-end:url(#a)}
+</style>
+</defs>
+<rect x="1" y="1" width="1238" height="638" rx="14" fill="#fff" stroke="#e2e8f0" stroke-width="2"/>
+
+<!-- CARLA -->
+<rect x="24" y="40" width="196" height="530" rx="12" fill="#f8fafc" stroke="#cbd5e1"/>
+<text x="122" y="68" class="g m">CARLA</text>
+<g fill="#fff" stroke="#94a3b8" stroke-width="1.5"><rect x="40" y="105" width="164" height="80" rx="8"/><rect x="40" y="265" width="164" height="80" rx="8"/></g>
+<rect x="40" y="435" width="164" height="80" rx="8" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="122" y="140" class="h m">Camera</text><text x="122" y="163" class="b m">front view</text>
+<text x="122" y="300" class="h m">Car state</text><text x="122" y="323" class="b m">speed, IMU, steering</text>
+<text x="122" y="470" class="h m">Ground truth</text><text x="122" y="493" class="b m">actors, map, lights</text>
+
+<!-- SimLingo -->
+<rect x="282" y="90" width="226" height="110" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="395" y="122" class="h m">SimLingo</text><text x="395" y="147" class="b m">vision-language model</text><text x="395" y="167" class="b m">published checkpoint</text><text x="395" y="188" class="b m">2 Hz</text>
+
+<!-- middle layer -->
+<rect x="282" y="395" width="226" height="160" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="395" y="426" class="h m">Middle layer</text><text x="395" y="451" class="b m">keeps what sensors could see,</text><text x="395" y="471" class="b m">tracks and predicts actors,</text><text x="395" y="491" class="b m">classifies them by lane</text>
+<text x="395" y="517" class="b m" style="fill:#c2410c;font-weight:600">privileged stand-in</text><text x="395" y="537" class="b m" style="fill:#c2410c;font-weight:600">for perception</text>
+
+<!-- planner -->
+<rect x="640" y="40" width="336" height="530" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="808" y="68" class="g m" style="fill:#1d4ed8">PLANNER + NMPC · C++ · 5 Hz</text>
+<g fill="#fff" stroke="#93c5fd" stroke-width="1.5"><rect x="660" y="90" width="296" height="110" rx="8"/><rect x="660" y="230" width="296" height="135" rx="8"/><rect x="660" y="395" width="296" height="90" rx="8"/><rect x="660" y="515" width="296" height="40" rx="8"/></g>
+<text x="808" y="120" class="h m">Reference</text><text x="808" y="144" class="b m">lane change: SimLingo's path</text><text x="808" y="164" class="b m">turn: the junction lane SimLingo picks</text><text x="808" y="184" class="b m">otherwise: the lane's centre</text>
+<text x="808" y="258" class="h m">Candidate manoeuvres</text>
+<g fill="#dbeafe"><rect x="676" y="274" width="82" height="32" rx="16"/><rect x="767" y="274" width="82" height="32" rx="16"/><rect x="858" y="274" width="82" height="32" rx="16"/><rect x="676" y="316" width="82" height="32" rx="16"/><rect x="767" y="316" width="173" height="32" rx="16"/></g>
+<text x="717" y="295" class="c">keep lane</text><text x="808" y="295" class="c">go first</text><text x="899" y="295" class="c">cross</text><text x="717" y="337" class="c">merge</text><text x="853" y="337" class="c">overtake left / right</text>
+<text x="808" y="424" class="h m">One NMPC each, in parallel</text><text x="808" y="448" class="b m">lane, movers, follow, stop, grip …</text><text x="808" y="468" class="b m">CasADi + FATROP</text>
+<text x="808" y="541" class="h m">Choose the best plan</text>
+<path class="w" d="M808 200V228"/><path class="w" d="M808 365V393"/><path class="w" d="M808 485V513"/>
+
+<!-- actuation -->
+<rect x="1046" y="250" width="170" height="110" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+<text x="1131" y="284" class="h m">Actuation</text><text x="1131" y="309" class="b m">measured MKZ tables</text><text x="1131" y="336" class="b m">20 Hz</text>
+
+<!-- flows -->
+<path class="w" d="M204 145H280"/><path class="w" d="M204 475H280"/>
+<path class="w" d="M508 145H658"/><text x="574" y="116" class="l m">path,</text><text x="574" y="134" class="l m">speeds</text>
+<path class="w" d="M204 305H638"/><text x="430" y="295" class="l m">state in the car's own frame</text>
+<path class="w" d="M508 475H580V340H658"/><text x="572" y="498" class="l m">scene</text>
+<path class="w" d="M956 535H1010V305H1044"/><text x="1020" y="445" class="l">acceleration,</text><text x="1020" y="464" class="l">wheel angle</text>
+<path class="w" d="M1131 360V605H122V572"/><text x="626" y="596" class="l m">throttle, brake, steer</text>
+</svg>

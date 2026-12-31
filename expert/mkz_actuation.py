@@ -11,7 +11,6 @@ Steering: the angle over the measured road-wheel angle per unit steer at the cur
 and the tyres together), negated, as CARLA steers right for positive steer.
 """
 import json
-import math
 
 import numpy as np
 

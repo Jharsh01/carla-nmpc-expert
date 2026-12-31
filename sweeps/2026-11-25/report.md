@@ -8,7 +8,7 @@ the row, the way-round corridor eased where the car is). Same settings as the 44
 scripts/run_bench2drive.sh --agent simlingo_nmpc --routes <r> --tries 1 --no-cot --fast --video   # 30 s at rest / 70 s total, 10 min cap
 ```
 
-Rerun: `bash scenario_sweep_220/run_all.sh` (skips routes with a result). Rebuild the data: `python3 tools/collect.py`
+Rerun: `bash sweeps/2026-11-25/run_all.sh` (skips routes with a result). Rebuild the data: `python3 tools/collect.py`
 (runs.json), `python3 tools/classify.py` (causes.json).
 
 ## Summary
@@ -179,7 +179,7 @@ Each rerun route's latest run (49 routes, 26-28 Nov, default code) in place of i
 **81.4 → 85.3, 147 → 159 pass (72.3 %)**. New passes since the 26 Nov estimate: 182, 43, 44. The rule also takes
 the latest single runs that fell: 4 (100 → 27.3), 208 (sweep 100 → 51.5), 29 (100 → 85.5) and 106 (60 → 23.9, the
 same before the changes, on the 27 Nov baseline), which together cost about 0.8 points. With those four at their
-better runs the estimate would be about 86.1 and 162 pass. Regenerate: `python3 scenario_sweep_220/tools/bytype_update.py`.
+better runs the estimate would be about 86.1 and 162 pass. Regenerate: `python3 sweeps/2026-11-25/tools/bytype_update.py`.
 
 ### By scenario type, updated to 28 Nov
 
@@ -253,7 +253,7 @@ merges into (merge candidates waiting 7 s for their gap), before the fallback fi
 ### Estimate over the 220
 
 Each rerun route's latest run in place of its sweep result: **81.4 → 87.2, 147 → 169 pass (76.8 %)**. Averaging the
-28 Nov repeats instead: 87.2, 168.4 (76.6 %). Regenerate: `python3 scenario_sweep_220/tools/bytype_update.py`.
+28 Nov repeats instead: 87.2, 168.4 (76.6 %). Regenerate: `python3 sweeps/2026-11-25/tools/bytype_update.py`.
 
 ### By scenario type, updated 28 Nov (b)
 

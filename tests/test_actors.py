@@ -221,7 +221,6 @@ def test_cars_at_rest_on_the_lane_centre_without_hazard_lights_are_traffic():
 def test_a_car_queued_behind_a_parked_car_on_the_lane_centre_is_parked():
     """Route 39 (StaticCutIn): the car that cut in stands behind a car of the static queue (handbrake on), both on
     their lane's centre: held up by a parked car for good, so parked too, to be gone round."""
-    from types import SimpleNamespace as NS
     world, tracks = _still_cars([0.0, 10.0], off_centre=0.05)
     tracks[1].actor.get_light_state = lambda: 3  # hazard lights (a handbrake is not read: a car cannot see it)
     assert world._parked(tracks[1], 10.0)

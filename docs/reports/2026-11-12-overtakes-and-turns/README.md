@@ -1,7 +1,7 @@
 # Overtakes past a hidden lane, and merging at a junction, 12 November 2026
 
 Summary of the work on lane-band-worker-timing, with `--agent simlingo_nmpc --no-cot --fast` on Town12, one run per
-row. The detail behind each finding is in [learnings.md](../../learnings.md); open work is in [todo.md](../../todo.md).
+row. The detail behind each finding is in [learnings.md](../../learnings.md).
 
 ## Result
 

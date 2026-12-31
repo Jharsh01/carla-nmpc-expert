@@ -17,7 +17,7 @@ namespace py = pybind11;
 using namespace ex;
 
 PYBIND11_MODULE(expertctl, m) {
-    m.doc() = "carla-expert-nmpc: paths, vehicle parameters, the NMPC, its planner and the middle layer's scene types";
+    m.doc() = "carla-nmpc-expert: paths, vehicle parameters, the NMPC, its planner and the middle layer's scene types";
 
     py::class_<VehicleParams> params(m, "VehicleParams");
     params.def(py::init<>()).def_static("from_file", &VehicleParams::from_file).def("L", &VehicleParams::L);

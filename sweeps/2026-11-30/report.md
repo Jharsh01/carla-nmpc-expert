@@ -8,7 +8,7 @@ scripts/run_bench2drive.sh --agent simlingo_nmpc --routes <r> --tries 1 --no-cot
 # watchdog: 30 s at rest or 150 s of simulation time; 10 min wall cap per route
 ```
 
-Rerun: `bash scenario_sweep_220_30nov/run_all.sh` (skips routes with a result). Rebuild the data:
+Rerun: `bash sweeps/2026-11-30/run_all.sh` (skips routes with a result). Rebuild the data:
 `python3 tools/collect.py` (runs.json), `python3 tools/classify.py` (causes.json), `python3 tools/official.py`
 (official.json). Videos of 219 routes are in `videos/` (route 152 hung and has none).
 

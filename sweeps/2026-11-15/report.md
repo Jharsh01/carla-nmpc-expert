@@ -1,5 +1,7 @@
 # Scenario sweep: simlingo_nmpc on one route of each Bench2Drive type
 
+*The videos linked below are not in the repository (`*.mp4` is ignored by git), so their links do not open here.*
+
 Run 15 Nov 2026, 05:53–09:08, on commit `b012cdd` (branch `lane-band-worker-timing`). One route per type, 39 types (the 44 minus the five highway and yielding ones: YieldToEmergencyVehicle, MergerIntoSlowTraffic, MergerIntoSlowTrafficV2, HighwayExit, SequentialLaneChange). Each route is the one tried before where there was one, otherwise the first of its five.
 
 ```

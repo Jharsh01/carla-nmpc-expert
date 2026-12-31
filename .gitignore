@@ -1,30 +1,21 @@
-# environments and builds (setup.sh)
+# environments, builds and downloads (external may be a symlink, so no trailing slash)
 .venv/
 build/
 build-*/
-external/
+external
 __pycache__/
 *.py[cod]
 .pytest_cache/
 
 # outputs
-
+results/
 *.mp4
 
-# editors
+# raw run outputs of the sweeps (large), also where they were before the sweeps moved to sweeps/
+sweeps/*/runs/*/
+/scenario_sweep*/
+
+# editors and the OS
 .vscode/
 .idea/
 .DS_Store
-
-# shared downloads, possibly a symlink
-external
-
-
-# outputs
-results/
-
-# scenario sweep raw run outputs (large)
-scenario_sweep/runs/*/
-scenario_sweep_220/runs/*/
-scenario_sweep_nov24/runs/*/
-scenario_sweep_220_30nov/runs/*/

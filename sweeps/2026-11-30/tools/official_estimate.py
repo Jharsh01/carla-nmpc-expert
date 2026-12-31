@@ -1,9 +1,9 @@
 """The estimate over the 220 routes by Bench2Drive's own success rule (tools/merge_route_json.py): status Completed
 or Perfect and no infraction but min_speed_infractions; route_dev too fails a route. Per route the latest test run
-in results/pdmgap (its res/*.json record), else the 25 Nov sweep (scenario_sweep_220/runs.json)."""
+in results/pdmgap (its res/*.json record), else the 25 Nov sweep (sweeps/2026-11-25/runs.json)."""
 import glob, json, os, re, time
 
-sw = {x['route']: x for x in json.load(open('scenario_sweep_220/runs.json'))}
+sw = {x['route']: x for x in json.load(open('sweeps/2026-11-25/runs.json'))}
 cut = time.mktime((2026, 11, 25, 18, 0, 0, 0, 0, -1))
 latest = {}
 for d in glob.glob('results/pdmgap/r*_*/res/bench2drive_*.json'):

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run all 44 dev routes in order, one at a time. Resumable: skips routes whose result already exists.
-cd "$(dirname "$0")/.."
-S=scenario_sweep_nov24
+cd "$(dirname "$0")/../.."
+S=sweeps/2026-11-24
 echo "sweep start $(date '+%F %T') on $(git rev-parse --short HEAD) + working tree"
 for i in $(seq 1 44); do
   read r t < <(sed -n "${i}p" $S/routes.txt)

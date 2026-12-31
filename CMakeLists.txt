@@ -1,4 +1,4 @@
-# carla-expert-nmpc: the NMPC and its planner (nmpc/), the middle layer's perception (middle_layer/), their offline
+# carla-nmpc-expert: the NMPC and its planner (nmpc/), the middle layer's perception (middle_layer/), their offline
 # closed-loop scenarios (sim/urban), and the Python module expertctl the Bench2Drive agents use.
 #
 #   cmake -S . -B build && cmake --build build -j && ctest --test-dir build
