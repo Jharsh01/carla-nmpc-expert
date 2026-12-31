@@ -2,7 +2,7 @@
 
 Summary of the work on lane-band-worker-timing, with `--agent simlingo_nmpc --no-cot --fast` on Town12. The full write-up
 is [report.html](report.html), published at https://claude.ai/artifact/NAqPJAdvLePbPfWX9SYWEF. The detail behind each
-finding is in [learnings.md](../../learnings.md), and open work is in [todo.md](../../todo.md).
+finding is in [learnings.md](../../learnings.md).
 
 ## Result
 

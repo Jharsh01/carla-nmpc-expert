@@ -1,6 +1,6 @@
 import json,re,glob,os,collections
-sw={x['route']:x for x in json.load(open('scenario_sweep_220/runs.json'))}
-rep=open('scenario_sweep_220/report.md').read()
+sw={x['route']:x for x in json.load(open('sweeps/2026-11-25/runs.json'))}
+rep=open('sweeps/2026-11-25/report.md').read()
 sec=rep.split('\n## By scenario type\n')[1].split('## The 73')[0]
 pdm={}
 for l in sec.splitlines():

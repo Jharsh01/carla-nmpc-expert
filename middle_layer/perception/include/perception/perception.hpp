@@ -40,8 +40,8 @@ struct Actor {
     // A vehicle at rest beside or behind the ego a while, waiting on it (a flow car stopped level with the ego half out
     // in its lane): kept clear of as it stands (tracks.cpp), not as a mover whose reach grows over the horizon.
     bool waiting = false;
-    // A car with no intent to use the lanes the ego is using (on the map: expert/world_model): left out of the plan,
-    // but for what would take the ego into its lane (borrowing the left lane).
+    // A car with no intent to use the lanes the ego is using (on the map: middle_layer/perception/sensors): left out
+    // of the plan, but for what would take the ego into its lane (borrowing the left lane).
     bool stays_out = false;
     // An emergency vehicle: it does not give way, so the ego never goes in ahead of it at a merge or a crossing.
     bool emergency = false;
@@ -50,7 +50,8 @@ struct Actor {
 };
 
 // The road along a stretch of the route [s_from, s_to): the ego lane's boundaries and what lies beyond them, as the
-// map has it there (expert/world_model/route.py): whether there is a lane either side, and which way it runs.
+// map has it there (middle_layer/perception/sensors/map.py): whether there is a lane either side, and which way it
+// runs.
 struct LaneSection {
     double s_from = 0.0, s_to = INF;  // [m]
     double lo = -1.75, hi = 1.75;  // e_y of the ego lane's right and left boundaries [m]
@@ -109,7 +110,8 @@ struct Scene {
     std::vector<LaneSection> lanes;  // empty: one 3.5 m lane centred on the route
     std::vector<Actor> actors;
     std::vector<StopLine> stops;
-    // How far ahead of the car it can see along the lane beside its own on each side [m] (expert/world_model/sight.py):
+    // How far ahead of the car it can see along the lane beside its own on each side [m]
+    // (middle_layer/perception/sensors/sight.py):
     // a car not reported may be anywhere beyond. INF: not limited (or no lane there).
     double sight_left = INF, sight_right = INF;
     // The side SimLingo's line leaves the lane to (+1 left, -1 right, 0 it keeps to the lane; PathIntent::asks): with

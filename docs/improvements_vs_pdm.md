@@ -1,6 +1,6 @@
 # Closing the gap to PDM-Lite
 
-Tracks the work on the scenarios PDM-Lite passes and SimLingo + NMPC does not (from `scenario_sweep/report.md`,
+Tracks the work on the scenarios PDM-Lite passes and SimLingo + NMPC does not (from `sweeps/2026-11-15/report.md`,
 15 Nov, and PDM-Lite's run in `../bench2drive_PDM_Results/pdm_lite`). Newest entry at the bottom of each section.
 
 Starting point: branch `lane-band-worker-timing` at `a65d129`, plus the uncommitted 22 Nov changes (routes 114
@@ -73,7 +73,7 @@ CARLA being shut down, not by the agent, and is not a result). Route 10 with cha
 
 ### 24 Nov — the crossing commitment
 
-**Sweep first.** All 44 types, one route each, on this code (`scenario_sweep_nov24/report.md`): 31/44 pass, mean
+**Sweep first.** All 44 types, one route each, on this code (`sweeps/2026-11-24/report.md`): 31/44 pass, mean
 84.8 (85.5 on the 15 Nov 39; 82.2 then). Changes 1-3 did not hold on one run: 103 at 60, 10 at 60, and 18 at 25
 (a pedestrian), all the same way.
 

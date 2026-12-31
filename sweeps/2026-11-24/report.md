@@ -2,14 +2,14 @@
 
 Run 24 Nov 2026, 14:36–16:12, on `a65d129` plus the uncommitted working tree (the 22 Nov route 114/18 fixes and
 junction changes 1-3 of `docs/improvements_vs_pdm.md`; exact diff in `working_tree.diff`). One route per type: the
-39 routes of the 15 Nov sweep (`../scenario_sweep/report.md`) plus, for the first time, one route of each of the five
+39 routes of the 15 Nov sweep (`../2026-11-15/report.md`) plus, for the first time, one route of each of the five
 highway/yield types (66, 22, 135, 128, 117). Same settings as 15 Nov:
 
 ```
 scripts/run_bench2drive.sh --agent simlingo_nmpc --routes <r> --tries 1 --no-cot --fast --video   # watchdog 30 s at rest / 70 s total, 10 min cap
 ```
 
-Rerun: `bash scenario_sweep_nov24/run_all.sh` (skips routes that already have a result); `python3 tools/collect.py` rebuilds `runs.json`.
+Rerun: `bash sweeps/2026-11-24/run_all.sh` (skips routes that already have a result); `python3 tools/collect.py` rebuilds `runs.json`.
 
 ## Summary
 

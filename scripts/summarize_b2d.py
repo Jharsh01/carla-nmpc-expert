@@ -63,7 +63,7 @@ def main():
     merged = json.load(open(os.path.join(res_dir, "merged.json")))
 
     n = len(rows)
-    lines = ["# PDM-Lite on Bench2Drive", "",
+    lines = ["# Bench2Drive results", "",
              f"- routes with a result: {n} of 220" + ("" if n == 220 else " (Bench2Drive's numbers are over all 220)")
              + (f"; {len(missing)} run without one (listed at the end)" if missing else ""),
              f"- **driving score {merged['driving score']:.2f}**, **success rate {100 * merged['success rate']:.1f} %** "
